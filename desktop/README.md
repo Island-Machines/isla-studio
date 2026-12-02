@@ -23,7 +23,7 @@ caches and logs.
 After installation, CPU training works offline. WebView2 setup needs internet if
 that runtime is missing. NVIDIA support remains an optional download from the
 Train page; it requires a supported NVIDIA GPU and driver. Those packages, caches
-and `studio.log` live in `%LOCALAPPDATA%/technologies.isla.studio`. Optional packages
+and `studio.log` live in `%LOCALAPPDATA%/com.islandmachines.studio`. Optional packages
 are kept outside the installation so app upgrades preserve them.
 
 This initial installer is unsigned. Windows may show an unknown publisher warning.
@@ -47,9 +47,9 @@ their logic to Rust. See [Architecture](../docs/architecture.md) and the
 | Contents | Default location |
 | --- | --- |
 | User robots, runs, policies and settings | `Documents/Isla Studio/{robots,runs,policies,settings}` |
-| Server log, replaced at each start | `%LOCALAPPDATA%/technologies.isla.studio/studio.log` |
-| Caches | `%LOCALAPPDATA%/technologies.isla.studio/cache` |
-| Optional packages for bundled Python 3.13 | `%LOCALAPPDATA%/technologies.isla.studio/python313-packages` |
+| Server log, replaced at each start | `%LOCALAPPDATA%/com.islandmachines.studio/studio.log` |
+| Caches | `%LOCALAPPDATA%/com.islandmachines.studio/cache` |
+| Optional packages for bundled Python 3.13 | `%LOCALAPPDATA%/com.islandmachines.studio/python313-packages` |
 | GPU installer output | `Documents/Isla Studio/runs/gpu-install.log` |
 
 Documents follows Windows' configured location, including redirection. The shell

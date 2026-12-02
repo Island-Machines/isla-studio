@@ -190,6 +190,6 @@ Survival in short MuJoCo simulation runs does not establish long-term physical f
 
 ## Primary Technical References
 
-[1] MuJoCo Documentation: <link href="https://mujoco.readthedocs.io/en/stable/XMLreference.html" color="#087E8B">Joint Armature, Tendon Stiffness & Constraint Modeling</link>.<br/>[2] ODrive Robotics: <link href="https://docs.odriverobotics.com/v/latest/manual/control.html" color="#087E8B">ODrive Motor Control Conventions & Current Limits</link>.<br/>[3] Isla Technologies Engineering Repository: <code>output/engineering/luma1_macro_update/</code>.
+[1] MuJoCo Documentation: <link href="https://mujoco.readthedocs.io/en/stable/XMLreference.html" color="#087E8B">Joint Armature, Tendon Stiffness & Constraint Modeling</link>.<br/>[2] ODrive Robotics: <link href="https://docs.odriverobotics.com/v/latest/manual/control.html" color="#087E8B">ODrive Motor Control Conventions & Current Limits</link>.<br/>[3] Island Machines Engineering Repository: <code>output/engineering/luma1_macro_update/</code>.
 
 Document compiled 09 November 2026. This review provides the formal prototype quotation specification for Luma-1.

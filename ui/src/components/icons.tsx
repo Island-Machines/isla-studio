@@ -1,4 +1,4 @@
-// One line family: Tabler's outline icons (MIT) and Isla's own
+// One line family: Tabler's outline icons (MIT) and Island Machines' own
 // humanoid and actuator, plus the few controls the app needs, drawn in the same
 // 24-unit grid and stroke. Never a Unicode glyph standing in for an icon.
 

@@ -15,164 +15,164 @@
     <material name="carbon_fiber_dark_gray" specular="0.35" shininess="0.45" rgba="0.18 0.19 0.2 1" />
     <material name="visor_screen_tinted_black" shininess="0.9" rgba="0.015 0.02 0.03 0.6" />
     <material name="eye_led" emission="0.9" />
-    <mesh name="hip_yaw_left_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\hip_yaw_left_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="hip_yaw_right_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\hip_yaw_right_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="hip_roll_left_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\hip_roll_left_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="hip_roll_right_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\hip_roll_right_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="hip_pitch_right_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\hip_pitch_right_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="hip_pitch_left_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\hip_pitch_left_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="knee_pitch_left_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\knee_pitch_left_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="knee_pitch_right_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\knee_pitch_right_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="right-foot-M16-shaft-circlip_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\right-foot-M16-shaft-circlip_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="left-foot-M16-shaft-circlip_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\left-foot-M16-shaft-circlip_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="MR105ZZ-LR_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\MR105ZZ-LR_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="MR105ZZ-LL_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\MR105ZZ-LL_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="left-ankle-joint-M5-circlip_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\left-ankle-joint-M5-circlip_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="right-ankle-joint-M5-circlip_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\right-ankle-joint-M5-circlip_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="MR105ZZ-RL_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\MR105ZZ-RL_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="MR105ZZ-RR_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\MR105ZZ-RR_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="MR104ZZ-LLL_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\MR104ZZ-LLL_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="MR104ZZ-LLR_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\MR104ZZ-LLR_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="MR104ZZ-LRL_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\MR104ZZ-LRL_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="MR104ZZ-LRR_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\MR104ZZ-LRR_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="left-ankle-joint-M4-circlip_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\left-ankle-joint-M4-circlip_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="MR104ZZ-RRR_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\MR104ZZ-RRR_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="MR104ZZ-RRL_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\MR104ZZ-RRL_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="MR104ZZ-RLR_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\MR104ZZ-RLR_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="MR104ZZ-RLL_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\MR104ZZ-RLL_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="right-ankle-joint-M4-circlip_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\right-ankle-joint-M4-circlip_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="left-hip-pitch-connector_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\left-hip-pitch-connector_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="left-hip-pitch-connector-cover_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\left-hip-pitch-connector-cover_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="left-thigh-carbon-rod_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\left-thigh-carbon-rod_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="left-thigh-carbon-rod-1_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\left-thigh-carbon-rod-1_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="right-hip-pitch-connector-cover_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\right-hip-pitch-connector-cover_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="right-thigh-carbon-rod_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\right-thigh-carbon-rod_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="right-thigh-carbon-rod-1_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\right-thigh-carbon-rod-1_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="right-hip-pitch-connector_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\right-hip-pitch-connector_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="right-hip-yaw-connector_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\right-hip-yaw-connector_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="left-hip-yaw-connector_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\left-hip-yaw-connector_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="right-hip-roll-connector_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\right-hip-roll-connector_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="left-foot_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\left-foot_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="left-knee-pitch-connector-cover_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\left-knee-pitch-connector-cover_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="left-foot-connector-L_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\left-foot-connector-L_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="left-knee-pitch-connector_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\left-knee-pitch-connector_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="left-hip-roll-connector_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\left-hip-roll-connector_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="right-knee-pitch-connector-cover_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\right-knee-pitch-connector-cover_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="left-ankle-bracket_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\left-ankle-bracket_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="left-shin-carbon-rod-1_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\left-shin-carbon-rod-1_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="left-shin-carbon-rod_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\left-shin-carbon-rod_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="right-knee-pitch-connector_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\right-knee-pitch-connector_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="left-foot-connector-R_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\left-foot-connector-R_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="left-anke-163010-Bearing-L_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\left-anke-163010-Bearing-L_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="right-foot-ankle-joint-R_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\right-foot-ankle-joint-R_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="right-foot-sole_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\right-foot-sole_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="right-ankle-M16-shaft_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\right-ankle-M16-shaft_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="left-ankle-M16-shaft_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\left-ankle-M16-shaft_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="right-foot-connector-L_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\right-foot-connector-L_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="right-shin-carbon-rod_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\right-shin-carbon-rod_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="left-knee-bracket_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\left-knee-bracket_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="left-foot-sole_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\left-foot-sole_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="left-foot-ankle-M5-shaft_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\left-foot-ankle-M5-shaft_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="right-foot_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\right-foot_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="left-foot-ankle-joint-R_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\left-foot-ankle-joint-R_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="right-ankle-163010-Bearing-R_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\right-ankle-163010-Bearing-R_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="left-ankle-163010-Bearing-R_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\left-ankle-163010-Bearing-R_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="right-shin-carbon-rod-1_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\right-shin-carbon-rod-1_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="right-ankle-163010-Bearing-L_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\right-ankle-163010-Bearing-L_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="base_link" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\base_link.stl" scale="0.001 0.001 0.001" />
-    <mesh name="right-knee-bracket_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\right-knee-bracket_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="right-foot-connector-R_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\right-foot-connector-R_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="right-foot-M5-shaft_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\right-foot-M5-shaft_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="right-foot-ankle-joint-L_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\right-foot-ankle-joint-L_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="right-foot-damper-M4-shaft_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\right-foot-damper-M4-shaft_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="right-ankle-bracket_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\right-ankle-bracket_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="left-foot-damper-M4-shaft_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\left-foot-damper-M4-shaft_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="left-foot-ankle-joint-L_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\left-foot-ankle-joint-L_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="right-shoulder-pitch_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\right-shoulder-pitch_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="left-shoulder-pitch_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\left-shoulder-pitch_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="left-shoulder-roll_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\left-shoulder-roll_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="left-shoulder-roll-CRBTF305AT-Bearing_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\left-shoulder-roll-CRBTF305AT-Bearing_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="right-shoulder-roll-CRBTF305AT-Bearing_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\right-shoulder-roll-CRBTF305AT-Bearing_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="right-shoulder-roll_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\right-shoulder-roll_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="90deg-bracket_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\90deg-bracket_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="90deg-bracketMirror_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\90deg-bracketMirror_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="shoulder-yaw-right_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\shoulder-yaw-right_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="shoulder-yaw-left_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\shoulder-yaw-left_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="elbow-pitch-left_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\elbow-pitch-left_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="elbow-pitch-right_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\elbow-pitch-right_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="wrist-pitch-left_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\wrist-pitch-left_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="wrist-pitch-right_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\wrist-pitch-right_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="battery_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\battery_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="back-cover_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\back-cover_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="back-cover-right-holder_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\back-cover-right-holder_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="back-cover-left-holder_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\back-cover-left-holder_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="torso-cover-right_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\torso-cover-right_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="torso-cover-left_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\torso-cover-left_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="torso-plate-right_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\torso-plate-right_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="torso-plate-left_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\torso-plate-left_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="waist-bottom-plate_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\waist-bottom-plate_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="visor_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\visor_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="visor-screen_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\visor-screen_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="eye-R_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\eye-R_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="eye-L_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\eye-L_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="shoulder-roll-bracket-right_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\shoulder-roll-bracket-right_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="shoulder-roll-bracket-left_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\shoulder-roll-bracket-left_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="shoulder-yaw-right-bracket_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\shoulder-yaw-right-bracket_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="shoulder-yaw-right-bracket-cover-F_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\shoulder-yaw-right-bracket-cover-F_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="shoulder-yaw-right-bracket-cover-R_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\shoulder-yaw-right-bracket-cover-R_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="shoulder-yaw-left-bracket_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\shoulder-yaw-left-bracket_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="shoulder-yaw-left-bracket-cover-F_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\shoulder-yaw-left-bracket-cover-F_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="shoulder-yaw-left-bracket-cover-R_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\shoulder-yaw-left-bracket-cover-R_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="waist-holder_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\waist-holder_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="elbow-pitch-right-bracket_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\elbow-pitch-right-bracket_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="elbow-pitch-left-bracket_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\elbow-pitch-left-bracket_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="18mm-CF-tube-shin-right-R_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\18mm-CF-tube-shin-right-R_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="18mm-CF-tube-shin-right-F_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\18mm-CF-tube-shin-right-F_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="18mm-CF-tube-shin-left-R_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\18mm-CF-tube-shin-left-R_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="18mm-CF-tube-shin-left-F_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\18mm-CF-tube-shin-left-F_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="upper-shin-inner-right_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\upper-shin-inner-right_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="upper-shin-outer-right_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\upper-shin-outer-right_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="upper-shin-inner-left_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\upper-shin-inner-left_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="upper-shin-outer-left_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\upper-shin-outer-left_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="lower-shin-inner-right_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\lower-shin-inner-right_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="lower-shin-outer-right_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\lower-shin-outer-right_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="lower-shin-inner-left_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\lower-shin-inner-left_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="lower-shin-outer-left_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\lower-shin-outer-left_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="upper-shin-cover-right_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\upper-shin-cover-right_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="lower-shin-cover-right_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\lower-shin-cover-right_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="upper-shin-cover-left_1" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\upper-shin-cover-left_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="lower-shin-cover-left_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\lower-shin-cover-left_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="torso-support-rod-1_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\torso-support-rod-1_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="torso-support-rod-2_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\torso-support-rod-2_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="frontal-cover_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\frontal-cover_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="frontal-cover-upper-part_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\frontal-cover-upper-part_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="wrist-pitch-left-bracket_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\wrist-pitch-left-bracket_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="wrist-pitch-right-bracket_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\wrist-pitch-right-bracket_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="left-foot-ankle-front-M5-shaft_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\left-foot-ankle-front-M5-shaft_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="MR105ZZ-LLF_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\MR105ZZ-LLF_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="left-ankle-joint-front-M5-circlip-1_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\left-ankle-joint-front-M5-circlip-1_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="MR105ZZ-LRF_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\MR105ZZ-LRF_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="left-foot-damper-front-M4-shaft_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\left-foot-damper-front-M4-shaft_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="MR104ZZ-LLRF_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\MR104ZZ-LLRF_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="left-ankle-joint-front-M4-circlip_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\left-ankle-joint-front-M4-circlip_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="MR104ZZ-LRLF_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\MR104ZZ-LRLF_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="MR104ZZ-LLLF_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\MR104ZZ-LLLF_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="MR104ZZ-LRRF_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\MR104ZZ-LRRF_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="left-foot-front-damper-bracket-L_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\left-foot-front-damper-bracket-L_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="left-foot-front-damper-bracket-R_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\left-foot-front-damper-bracket-R_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="right-foot-front-damper-bracket-R_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\right-foot-front-damper-bracket-R_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="right-foot-front-damper-bracket-L_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\right-foot-front-damper-bracket-L_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="right-foot-ankle-front-M5-shaft-_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\right-foot-ankle-front-M5-shaft-_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="MR105ZZ-RRF_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\MR105ZZ-RRF_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="left-ankle-joint-front-M5-circlip_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\left-ankle-joint-front-M5-circlip_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="MR105ZZ-RLF_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\MR105ZZ-RLF_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="right-foot-damper-front-M4-shaft_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\right-foot-damper-front-M4-shaft_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="MR104ZZ-RRLF_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\MR104ZZ-RRLF_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="right-ankle-joint-front-M4-circlip_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\right-ankle-joint-front-M4-circlip_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="MR104ZZ-RLLF_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\MR104ZZ-RLLF_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="MR104ZZ-RRRF_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\MR104ZZ-RRRF_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="MR104ZZ-RLRF_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\MR104ZZ-RLRF_1.stl" scale="0.001 0.001 0.001" />
-    <mesh name="waist_yaw_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\isla-technologies\isla-studio\robots\luma_1\source\meshes\waist_yaw_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="hip_yaw_left_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\hip_yaw_left_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="hip_yaw_right_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\hip_yaw_right_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="hip_roll_left_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\hip_roll_left_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="hip_roll_right_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\hip_roll_right_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="hip_pitch_right_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\hip_pitch_right_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="hip_pitch_left_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\hip_pitch_left_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="knee_pitch_left_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\knee_pitch_left_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="knee_pitch_right_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\knee_pitch_right_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="right-foot-M16-shaft-circlip_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\right-foot-M16-shaft-circlip_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="left-foot-M16-shaft-circlip_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\left-foot-M16-shaft-circlip_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="MR105ZZ-LR_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\MR105ZZ-LR_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="MR105ZZ-LL_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\MR105ZZ-LL_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="left-ankle-joint-M5-circlip_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\left-ankle-joint-M5-circlip_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="right-ankle-joint-M5-circlip_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\right-ankle-joint-M5-circlip_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="MR105ZZ-RL_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\MR105ZZ-RL_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="MR105ZZ-RR_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\MR105ZZ-RR_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="MR104ZZ-LLL_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\MR104ZZ-LLL_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="MR104ZZ-LLR_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\MR104ZZ-LLR_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="MR104ZZ-LRL_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\MR104ZZ-LRL_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="MR104ZZ-LRR_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\MR104ZZ-LRR_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="left-ankle-joint-M4-circlip_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\left-ankle-joint-M4-circlip_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="MR104ZZ-RRR_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\MR104ZZ-RRR_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="MR104ZZ-RRL_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\MR104ZZ-RRL_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="MR104ZZ-RLR_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\MR104ZZ-RLR_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="MR104ZZ-RLL_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\MR104ZZ-RLL_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="right-ankle-joint-M4-circlip_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\right-ankle-joint-M4-circlip_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="left-hip-pitch-connector_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\left-hip-pitch-connector_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="left-hip-pitch-connector-cover_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\left-hip-pitch-connector-cover_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="left-thigh-carbon-rod_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\left-thigh-carbon-rod_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="left-thigh-carbon-rod-1_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\left-thigh-carbon-rod-1_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="right-hip-pitch-connector-cover_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\right-hip-pitch-connector-cover_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="right-thigh-carbon-rod_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\right-thigh-carbon-rod_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="right-thigh-carbon-rod-1_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\right-thigh-carbon-rod-1_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="right-hip-pitch-connector_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\right-hip-pitch-connector_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="right-hip-yaw-connector_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\right-hip-yaw-connector_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="left-hip-yaw-connector_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\left-hip-yaw-connector_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="right-hip-roll-connector_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\right-hip-roll-connector_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="left-foot_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\left-foot_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="left-knee-pitch-connector-cover_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\left-knee-pitch-connector-cover_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="left-foot-connector-L_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\left-foot-connector-L_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="left-knee-pitch-connector_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\left-knee-pitch-connector_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="left-hip-roll-connector_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\left-hip-roll-connector_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="right-knee-pitch-connector-cover_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\right-knee-pitch-connector-cover_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="left-ankle-bracket_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\left-ankle-bracket_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="left-shin-carbon-rod-1_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\left-shin-carbon-rod-1_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="left-shin-carbon-rod_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\left-shin-carbon-rod_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="right-knee-pitch-connector_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\right-knee-pitch-connector_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="left-foot-connector-R_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\left-foot-connector-R_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="left-anke-163010-Bearing-L_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\left-anke-163010-Bearing-L_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="right-foot-ankle-joint-R_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\right-foot-ankle-joint-R_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="right-foot-sole_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\right-foot-sole_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="right-ankle-M16-shaft_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\right-ankle-M16-shaft_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="left-ankle-M16-shaft_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\left-ankle-M16-shaft_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="right-foot-connector-L_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\right-foot-connector-L_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="right-shin-carbon-rod_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\right-shin-carbon-rod_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="left-knee-bracket_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\left-knee-bracket_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="left-foot-sole_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\left-foot-sole_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="left-foot-ankle-M5-shaft_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\left-foot-ankle-M5-shaft_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="right-foot_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\right-foot_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="left-foot-ankle-joint-R_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\left-foot-ankle-joint-R_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="right-ankle-163010-Bearing-R_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\right-ankle-163010-Bearing-R_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="left-ankle-163010-Bearing-R_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\left-ankle-163010-Bearing-R_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="right-shin-carbon-rod-1_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\right-shin-carbon-rod-1_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="right-ankle-163010-Bearing-L_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\right-ankle-163010-Bearing-L_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="base_link" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\base_link.stl" scale="0.001 0.001 0.001" />
+    <mesh name="right-knee-bracket_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\right-knee-bracket_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="right-foot-connector-R_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\right-foot-connector-R_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="right-foot-M5-shaft_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\right-foot-M5-shaft_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="right-foot-ankle-joint-L_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\right-foot-ankle-joint-L_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="right-foot-damper-M4-shaft_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\right-foot-damper-M4-shaft_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="right-ankle-bracket_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\right-ankle-bracket_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="left-foot-damper-M4-shaft_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\left-foot-damper-M4-shaft_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="left-foot-ankle-joint-L_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\left-foot-ankle-joint-L_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="right-shoulder-pitch_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\right-shoulder-pitch_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="left-shoulder-pitch_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\left-shoulder-pitch_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="left-shoulder-roll_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\left-shoulder-roll_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="left-shoulder-roll-CRBTF305AT-Bearing_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\left-shoulder-roll-CRBTF305AT-Bearing_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="right-shoulder-roll-CRBTF305AT-Bearing_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\right-shoulder-roll-CRBTF305AT-Bearing_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="right-shoulder-roll_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\right-shoulder-roll_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="90deg-bracket_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\90deg-bracket_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="90deg-bracketMirror_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\90deg-bracketMirror_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="shoulder-yaw-right_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\shoulder-yaw-right_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="shoulder-yaw-left_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\shoulder-yaw-left_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="elbow-pitch-left_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\elbow-pitch-left_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="elbow-pitch-right_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\elbow-pitch-right_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="wrist-pitch-left_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\wrist-pitch-left_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="wrist-pitch-right_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\wrist-pitch-right_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="battery_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\battery_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="back-cover_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\back-cover_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="back-cover-right-holder_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\back-cover-right-holder_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="back-cover-left-holder_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\back-cover-left-holder_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="torso-cover-right_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\torso-cover-right_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="torso-cover-left_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\torso-cover-left_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="torso-plate-right_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\torso-plate-right_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="torso-plate-left_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\torso-plate-left_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="waist-bottom-plate_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\waist-bottom-plate_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="visor_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\visor_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="visor-screen_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\visor-screen_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="eye-R_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\eye-R_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="eye-L_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\eye-L_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="shoulder-roll-bracket-right_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\shoulder-roll-bracket-right_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="shoulder-roll-bracket-left_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\shoulder-roll-bracket-left_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="shoulder-yaw-right-bracket_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\shoulder-yaw-right-bracket_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="shoulder-yaw-right-bracket-cover-F_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\shoulder-yaw-right-bracket-cover-F_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="shoulder-yaw-right-bracket-cover-R_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\shoulder-yaw-right-bracket-cover-R_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="shoulder-yaw-left-bracket_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\shoulder-yaw-left-bracket_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="shoulder-yaw-left-bracket-cover-F_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\shoulder-yaw-left-bracket-cover-F_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="shoulder-yaw-left-bracket-cover-R_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\shoulder-yaw-left-bracket-cover-R_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="waist-holder_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\waist-holder_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="elbow-pitch-right-bracket_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\elbow-pitch-right-bracket_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="elbow-pitch-left-bracket_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\elbow-pitch-left-bracket_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="18mm-CF-tube-shin-right-R_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\18mm-CF-tube-shin-right-R_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="18mm-CF-tube-shin-right-F_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\18mm-CF-tube-shin-right-F_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="18mm-CF-tube-shin-left-R_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\18mm-CF-tube-shin-left-R_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="18mm-CF-tube-shin-left-F_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\18mm-CF-tube-shin-left-F_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="upper-shin-inner-right_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\upper-shin-inner-right_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="upper-shin-outer-right_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\upper-shin-outer-right_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="upper-shin-inner-left_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\upper-shin-inner-left_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="upper-shin-outer-left_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\upper-shin-outer-left_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="lower-shin-inner-right_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\lower-shin-inner-right_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="lower-shin-outer-right_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\lower-shin-outer-right_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="lower-shin-inner-left_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\lower-shin-inner-left_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="lower-shin-outer-left_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\lower-shin-outer-left_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="upper-shin-cover-right_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\upper-shin-cover-right_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="lower-shin-cover-right_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\lower-shin-cover-right_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="upper-shin-cover-left_1" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\upper-shin-cover-left_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="lower-shin-cover-left_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\lower-shin-cover-left_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="torso-support-rod-1_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\torso-support-rod-1_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="torso-support-rod-2_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\torso-support-rod-2_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="frontal-cover_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\frontal-cover_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="frontal-cover-upper-part_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\frontal-cover-upper-part_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="wrist-pitch-left-bracket_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\wrist-pitch-left-bracket_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="wrist-pitch-right-bracket_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\wrist-pitch-right-bracket_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="left-foot-ankle-front-M5-shaft_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\left-foot-ankle-front-M5-shaft_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="MR105ZZ-LLF_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\MR105ZZ-LLF_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="left-ankle-joint-front-M5-circlip-1_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\left-ankle-joint-front-M5-circlip-1_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="MR105ZZ-LRF_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\MR105ZZ-LRF_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="left-foot-damper-front-M4-shaft_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\left-foot-damper-front-M4-shaft_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="MR104ZZ-LLRF_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\MR104ZZ-LLRF_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="left-ankle-joint-front-M4-circlip_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\left-ankle-joint-front-M4-circlip_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="MR104ZZ-LRLF_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\MR104ZZ-LRLF_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="MR104ZZ-LLLF_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\MR104ZZ-LLLF_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="MR104ZZ-LRRF_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\MR104ZZ-LRRF_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="left-foot-front-damper-bracket-L_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\left-foot-front-damper-bracket-L_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="left-foot-front-damper-bracket-R_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\left-foot-front-damper-bracket-R_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="right-foot-front-damper-bracket-R_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\right-foot-front-damper-bracket-R_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="right-foot-front-damper-bracket-L_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\right-foot-front-damper-bracket-L_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="right-foot-ankle-front-M5-shaft-_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\right-foot-ankle-front-M5-shaft-_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="MR105ZZ-RRF_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\MR105ZZ-RRF_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="left-ankle-joint-front-M5-circlip_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\left-ankle-joint-front-M5-circlip_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="MR105ZZ-RLF_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\MR105ZZ-RLF_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="right-foot-damper-front-M4-shaft_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\right-foot-damper-front-M4-shaft_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="MR104ZZ-RRLF_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\MR104ZZ-RRLF_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="right-ankle-joint-front-M4-circlip_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\right-ankle-joint-front-M4-circlip_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="MR104ZZ-RLLF_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\MR104ZZ-RLLF_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="MR104ZZ-RRRF_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\MR104ZZ-RRRF_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="MR104ZZ-RLRF_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\MR104ZZ-RLRF_1.stl" scale="0.001 0.001 0.001" />
+    <mesh name="waist_yaw_1" content_type="model/stl" file="C:\Users\Teh Bing Quan\Desktop\island_machines\isla-studio\robots\luma_1\source\meshes\waist_yaw_1.stl" scale="0.001 0.001 0.001" />
   </asset>
 
   <worldbody>

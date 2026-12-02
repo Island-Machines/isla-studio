@@ -184,7 +184,7 @@ export function App() {
   if (failure) {
     return (
       <div class="boot">
-        <div class="wordmark">ISLA TECHNOLOGIES</div>
+        <div class="wordmark">ISLAND MACHINES</div>
         <p class="t-title">Isla Studio could not start</p>
         <p class="t-meta">{failure}</p>
         <button class="btn" type="button" onClick={() => location.reload()}>Try again</button>
@@ -194,7 +194,7 @@ export function App() {
   if (!assets) {
     return (
       <div class="boot" aria-busy="true">
-        <div class="wordmark">ISLA TECHNOLOGIES</div>
+        <div class="wordmark">ISLAND MACHINES</div>
         <p class="boot-app">ISLA STUDIO</p>
         <div class="boot-bar"><Segments count={12} done={loading.value === 'Preparing meshes' ? 8 : 3} current /></div>
         <p class="t-meta" role="status">{loading.value}</p>
@@ -263,7 +263,7 @@ function TopBar() {
   return (
     <header class="topbar">
       <div class="brand">
-        <span class="wordmark">ISLA TECHNOLOGIES</span>
+        <span class="wordmark">ISLAND MACHINES</span>
         <span class="app-name">Isla Studio</span>
       </div>
       <span class="robot-readout num" title={`${m.robot.name} is loaded for training`}>

@@ -7,15 +7,15 @@
       "sha256": "7f573ebe992a992dc06eea8697520f5bc4875906a4d2bce76785846174720cd9"
     },
     {
-      "path": "C:\\Users\\Teh Bing Quan\\Desktop\\isla-technologies\\isla-studio\\robots\\luma_1\\robot.json",
+      "path": "C:\\Users\\Teh Bing Quan\\Desktop\\island_machines\\isla-studio\\robots\\luma_1\\robot.json",
       "sha256": "11368779022922bc12fd3744dbf3136b76d06da976ea85f3e7fe0cf128b4c2df"
     },
     {
-      "path": "C:\\Users\\Teh Bing Quan\\Desktop\\isla-technologies\\isla-studio\\robots\\luma_1\\source\\URDF.xml",
+      "path": "C:\\Users\\Teh Bing Quan\\Desktop\\island_machines\\isla-studio\\robots\\luma_1\\source\\URDF.xml",
       "sha256": "c79350f871e014da10fa9504aef2290188e16447080019c4f06ba834242989a3"
     },
     {
-      "path": "C:\\Users\\Teh Bing Quan\\Desktop\\isla-technologies\\isla-studio\\examples\\runs\\luma1-walk\\policy.json",
+      "path": "C:\\Users\\Teh Bing Quan\\Desktop\\island_machines\\isla-studio\\examples\\runs\\luma1-walk\\policy.json",
       "sha256": "2415bada46dafba53f64f56fa68895def03929a0bb4cb3aef3feeb0b33d10e30"
     }
   ],

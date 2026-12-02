@@ -12,7 +12,7 @@ first; use the standard launcher for training, import and design analysis.
 
 **WebView2 setup needs a connection.** The installer downloads Microsoft's WebView2 setup when the runtime is missing. Connect to the internet and run setup again. Once the desktop app and its runtime are installed, simulation and CPU training work offline.
 
-**"The installation is incomplete" or "Studio could not start."** Read the message in the startup window and copy `%LOCALAPPDATA%\technologies.isla.studio\studio.log` before reopening Studio: each launch replaces this log. Reinstall from the setup `.exe` if the message says files are missing. Python installed elsewhere on the computer is not used by the desktop app.
+**"The installation is incomplete" or "Studio could not start."** Read the message in the startup window and copy `%LOCALAPPDATA%\com.islandmachines.studio\studio.log` before reopening Studio: each launch replaces this log. Reinstall from the setup `.exe` if the message says files are missing. Python installed elsewhere on the computer is not used by the desktop app.
 
 **Studio stays on the startup screen.** The first start copies the bundled robot and examples and reads the model. If it fails or reports that startup took too long, keep the server log above for a report. Check that your Windows Documents folder is accessible; Studio needs to create **Documents/Isla Studio** there.
 
@@ -20,7 +20,7 @@ first; use the standard launcher for training, import and design analysis.
 
 **An example I deleted did not come back after reinstalling.** Bundled robots and examples are offered once. Reinstalling the app preserves your project folders and the record of examples you removed.
 
-**Where are GPU packages and logs?** Optional GPU packages are in `%LOCALAPPDATA%\technologies.isla.studio\python313-packages`, and caches are in the `cache` folder beside it. The GPU installation log is `runs/gpu-install.log` under **Documents/Isla Studio**. These are separate from the installed Python runtime. Packaged CPU training has been checked; packaged GPU training has not yet been verified.
+**Where are GPU packages and logs?** Optional GPU packages are in `%LOCALAPPDATA%\com.islandmachines.studio\python313-packages`, and caches are in the `cache` folder beside it. The GPU installation log is `runs/gpu-install.log` under **Documents/Isla Studio**. These are separate from the installed Python runtime. Packaged CPU training has been checked; packaged GPU training has not yet been verified.
 
 **How do I update or remove the app?** Stop any training and close Studio before running a newer setup file or uninstalling it through **Windows Settings → Apps**. The uninstaller's **Delete the application data** option removes local caches, logs and optional GPU packages; it keeps the projects in **Documents/Isla Studio**. See [Your files, updates and removal](getting-started.md#your-files-updates-and-removal).
 
@@ -94,4 +94,4 @@ first; use the standard launcher for training, import and design analysis.
 
 ## Still stuck?
 
-Open an [issue](https://github.com/Isla-Technologies/isla-studio/issues) with what you did, what you expected, what happened, your operating system and whether you used the desktop app or the source launcher. Include the relevant error and the end of the desktop `studio.log` or source terminal output. Check the excerpt for private paths or hardware details before posting it publicly.
+Open an [issue](https://github.com/Island-Machines/isla-studio/issues) with what you did, what you expected, what happened, your operating system and whether you used the desktop app or the source launcher. Include the relevant error and the end of the desktop `studio.log` or source terminal output. Check the excerpt for private paths or hardware details before posting it publicly.

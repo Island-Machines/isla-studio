@@ -7,7 +7,7 @@ resolver = "2"
 version = "0.1.0"
 edition = "2021"
 license = "MIT"
-authors = ["Isla Technologies"]
+authors = ["Island Machines"]
 
 [profile.release]
 strip = true

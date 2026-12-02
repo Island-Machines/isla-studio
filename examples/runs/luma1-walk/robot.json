@@ -3,7 +3,7 @@
   "version": 1,
   "id": "luma_1",
   "name": "Luma-1",
-  "about": "Isla Technologies' first humanoid: 19 actuators (36:1 macro, 54.54:1 micro), carbon-fibre rod legs, passive ankles on four shock absorbers.",
+  "about": "Island Machines' first humanoid: 19 actuators (36:1 macro, 54.54:1 micro), carbon-fibre rod legs, passive ankles on four shock absorbers.",
   "source": "source/URDF.xml",
   "frame": {
     "forward": "-y",

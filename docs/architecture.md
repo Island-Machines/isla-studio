@@ -53,7 +53,7 @@ The desktop installer includes CPU dependencies. Optional NVIDIA packages are do
 
 ## Data and compatibility
 
-Desktop projects live under **Documents/Isla Studio**; logs, caches and optional Python packages live under `%LOCALAPPDATA%/technologies.isla.studio`. Source projects use the checkout by default. The exact paths, overrides and migration steps are in [Install and start](getting-started.md#your-files-updates-and-removal) and the [desktop build guide](../desktop/README.md).
+Desktop projects live under **Documents/Isla Studio**; logs, caches and optional Python packages live under `%LOCALAPPDATA%/com.islandmachines.studio`. Source projects use the checkout by default. The exact paths, overrides and migration steps are in [Install and start](getting-started.md#your-files-updates-and-removal) and the [desktop build guide](../desktop/README.md).
 
 The Windows shell does not change robot profiles, policy files, training checkpoints or API formats. The Rust migration treats those formats and existing runs as compatibility requirements throughout the transition.
 

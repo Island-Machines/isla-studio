@@ -242,7 +242,7 @@ page('Software traceability, model conventions & references',
     sub('Primary Technical References'),
     '[1] MuJoCo Documentation: <link href="https://mujoco.readthedocs.io/en/stable/XMLreference.html" color="#087E8B">Joint Armature, Tendon Stiffness & Constraint Modeling</link>.<br/>'
     '[2] ODrive Robotics: <link href="https://docs.odriverobotics.com/v/latest/manual/control.html" color="#087E8B">ODrive Motor Control Conventions & Current Limits</link>.<br/>'
-    '[3] Isla Technologies Engineering Repository: <code>output/engineering/luma1_macro_update/</code>.',
+    '[3] Island Machines Engineering Repository: <code>output/engineering/luma1_macro_update/</code>.',
     note('Document compiled 09 November 2026. This review provides the formal prototype quotation specification for Luma-1.'))
 
 def footer(canvas, doc):
@@ -275,7 +275,7 @@ def story_from(pages):
 
 def build_pdf(filename, pages, footer_func):
     doc = SimpleDocTemplate(str(DEST / filename), pagesize=A4, leftMargin=48, rightMargin=48, topMargin=44, bottomMargin=54,
-                            title='Luma-1 Engineering Specification', author='Isla Technologies')
+                            title='Luma-1 Engineering Specification', author='Island Machines')
     doc.build(story_from(pages), onFirstPage=footer_func, onLaterPages=footer_func)
 
 # 1. Build Comprehensive 8-Page Engineering Report
@@ -316,7 +316,7 @@ brief_pages = [
         '3. Elastomeric bump-stop dimensions and engagement travel within the 32 mm stroke.<br/>'
         '4. Carbon tube wall thickness, fiber layup, insert bonding length, and clamp torque limits.',
         sub('Procurement & Quotation Notice'),
-        'This brief constitutes a formal prototype RFQ specification. Quantities for initial prototype batch: <b>8 carbon rods and 4 shock absorbers per robot</b> (recommend 2× sets for testing). Direct questions to Isla Technologies engineering.',
+        'This brief constitutes a formal prototype RFQ specification. Quantities for initial prototype batch: <b>8 carbon rods and 4 shock absorbers per robot</b> (recommend 2× sets for testing). Direct questions to Island Machines engineering.',
         note('All simulation verification records, CAD references, and test manifests are archived in the project engineering repository.')
     ])
 ]

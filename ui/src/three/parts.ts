@@ -87,7 +87,7 @@ export function edgesFor(geom: GeomMeta, assets: RobotAssets): THREE.BufferGeome
   return geometry;
 }
 
-/** Finishes of the CAD materials Isla's robots use. */
+/** Finishes of the CAD materials Island Machines' robots use. */
 const FINISHES: Record<string, THREE.MeshStandardMaterialParameters> = {
   component_white: { color: 0xcfcfcf, roughness: 0.52, metalness: 0.04 },
   carbon_fiber_dark_gray: { color: 0x24262a, roughness: 0.32, metalness: 0.35 },
