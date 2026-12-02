@@ -8,7 +8,7 @@ See [native development](native-development.md) and [migration status](rust-migr
 
 ### Windows desktop app
 
-On **64-bit Windows 10 or 11**, download the setup `.exe` from [GitHub Releases](https://github.com/Island-Machines/isla-studio/releases/latest), run it, then open **Isla Studio** from the Start menu. It installs for your Windows account and includes Python, MuJoCo, the interface, Luma-1 and the trained examples; you do not need to install Python, Node or Rust. Studio opens in its own desktop window. The installer sets up Microsoft WebView2 if it is missing, which needs an internet connection. The current installer is unsigned. See [release notes](release-notes.md) for the checks performed and remaining validation.
+On **64-bit Windows 10 or 11**, download the setup `.exe` from [GitHub Releases](https://github.com/Isla-Technologies/isla-studio/releases/latest), run it, then open **Isla Studio** from the Start menu. It installs for your Windows account and includes Python, MuJoCo, the interface, Luma-1 and the trained examples; you do not need to install Python, Node or Rust. Studio opens in its own desktop window. The installer sets up Microsoft WebView2 if it is missing, which needs an internet connection. The current installer is unsigned. See [release notes](release-notes.md) for the checks performed and remaining validation.
 
 Robots, training runs, policies and settings are kept in **Documents/Isla Studio**, separate from the installed app. Closing the window stops its local server cleanly. Training runs continue in their own processes, just as they do with the source launcher.
 
@@ -38,10 +38,10 @@ To uninstall, stop training, close Studio and remove **Isla Studio** through **W
 The source launcher runs on Windows, macOS and Linux. It needs **Python 3.10 or newer**; the first start installs everything else.
 
 1. Install Python from [python.org](https://www.python.org/downloads/). On Windows, tick **Add python.exe to PATH** in the installer. On Ubuntu or Debian, also run `sudo apt install python3-venv`.
-2. Download Isla Studio: on the [repository page](https://github.com/Island-Machines/isla-studio), choose **Code**, then **Download ZIP**, and unzip it anywhere. Or clone it:
+2. Download Isla Studio: on the [repository page](https://github.com/Isla-Technologies/isla-studio), choose **Code**, then **Download ZIP**, and unzip it anywhere. Or clone it:
 
    ```sh
-   git clone https://github.com/Island-Machines/isla-studio.git
+   git clone https://github.com/Isla-Technologies/isla-studio.git
    ```
 
 ## Start from source

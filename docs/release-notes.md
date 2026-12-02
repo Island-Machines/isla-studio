@@ -9,7 +9,7 @@ continue to provide simulation, training, evaluation, robot import, design tools
 and hardware workflows through the existing backend.
 
 Download the unsigned Windows x64 setup from
-[GitHub Releases](https://github.com/Island-Machines/isla-studio/releases/latest).
+[GitHub Releases](https://github.com/Isla-Technologies/isla-studio/releases/latest).
 It includes a private Python 3.13 runtime, MuJoCo 3.15.0, Luma-1 and both trained
 example runs. WebView2 setup needs internet if it is not already installed.
 macOS and Linux use the [source launchers](getting-started.md).
