@@ -4,14 +4,14 @@ Thank you for helping. Bug reports, fixes, robot profiles and documentation are 
 
 ## Reporting a problem
 
-Open an [issue](https://github.com/Isla-Technologies/isla-studio/issues) with what you did, what you expected, what happened, your operating system, and whether you use the desktop app or source launcher. For the desktop app, include the relevant end of `%LOCALAPPDATA%/com.islandmachines.studio/studio.log`; copy it before restarting because each launch replaces it. For the source launcher, include the Python version and relevant terminal output. For a robot that will not import or learn, attach its model or say where to find it. Remove private paths and hardware details from logs before posting them.
+Open an [issue](https://github.com/Island-Machines/isla-studio/issues) with what you did, what you expected, what happened, your operating system, and whether you use the desktop app or source launcher. For the desktop app, include the relevant end of `%LOCALAPPDATA%/com.islandmachines.studio/studio.log`; copy it before restarting because each launch replaces it. For the source launcher, include the Python version and relevant terminal output. For a robot that will not import or learn, attach its model or say where to find it. Remove private paths and hardware details from logs before posting them.
 
 ## Setting up
 
 You need Python 3.10 or newer to work on the core. Node 22 or newer is needed to build the interface or desktop app. The Windows desktop shell also needs Rust and the C++ build tools described in [desktop/README.md](desktop/README.md). End users of the installer do not need these build tools.
 
 ```sh
-git clone https://github.com/Isla-Technologies/isla-studio.git
+git clone https://github.com/Island-Machines/isla-studio.git
 cd isla-studio
 python -m venv .venv
 .venv/bin/python -m pip install -r requirements-dev.txt     # Windows: .venv\Scripts\python

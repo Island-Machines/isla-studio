@@ -94,4 +94,4 @@ first; use the standard launcher for training, import and design analysis.
 
 ## Still stuck?
 
-Open an [issue](https://github.com/Isla-Technologies/isla-studio/issues) with what you did, what you expected, what happened, your operating system and whether you used the desktop app or the source launcher. Include the relevant error and the end of the desktop `studio.log` or source terminal output. Check the excerpt for private paths or hardware details before posting it publicly.
+Open an [issue](https://github.com/Island-Machines/isla-studio/issues) with what you did, what you expected, what happened, your operating system and whether you used the desktop app or the source launcher. Include the relevant error and the end of the desktop `studio.log` or source terminal output. Check the excerpt for private paths or hardware details before posting it publicly.

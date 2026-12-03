@@ -50,12 +50,12 @@ It comes with **Luma-1**, Island Machines' 19-motor humanoid, and two of its tra
 
 ## Get started
 
-**Windows desktop app:** on Windows 10 or 11 (64-bit), download the setup `.exe` from [GitHub Releases](https://github.com/Isla-Technologies/isla-studio/releases/latest), install it, then open **Isla Studio** from the Start menu. Python, Luma-1 and its trained examples are included. Your robots, runs, policies and settings live in **Documents/Isla Studio**, separate from the installed app. The initial installer is unsigned. See [Install and start](docs/getting-started.md) for moving existing projects, [release notes](docs/release-notes.md) for validation and limitations, and [the desktop build guide](desktop/README.md) to build the installer from this checkout. macOS and Linux use the source launcher below.
+**Windows desktop app:** on Windows 10 or 11 (64-bit), download the setup `.exe` from [GitHub Releases](https://github.com/Island-Machines/isla-studio/releases/latest), install it, then open **Isla Studio** from the Start menu. Python, Luma-1 and its trained examples are included. Your robots, runs, policies and settings live in **Documents/Isla Studio**, separate from the installed app. The initial installer is unsigned. See [Install and start](docs/getting-started.md) for moving existing projects, [release notes](docs/release-notes.md) for validation and limitations, and [the desktop build guide](desktop/README.md) to build the installer from this checkout. macOS and Linux use the source launcher below.
 
 **From source, on Windows, macOS or Linux:**
 
 1. **Install Python 3.10 or newer** from [python.org](https://www.python.org/downloads/). On Windows, tick *Add python.exe to PATH* in the installer.
-2. **Download Isla Studio.** On this page choose *Code*, then *Download ZIP*, and unzip it. Or clone it with `git clone https://github.com/Isla-Technologies/isla-studio.git`.
+2. **Download Isla Studio.** On this page choose *Code*, then *Download ZIP*, and unzip it. Or clone it with `git clone https://github.com/Island-Machines/isla-studio.git`.
 3. **Start it:**
 
    | Computer | Do this |
@@ -110,4 +110,4 @@ Bug reports and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) ex
 
 Isla Studio's source and Luma-1's model in `robots/luma_1` are open source under the [MIT licence](LICENSE). It builds on [MuJoCo](https://github.com/google-deepmind/mujoco) (Apache 2.0); generated MuJoCo API declarations retain their [upstream licence](crates/isla-sim/LICENSE-MUJOCO). It ships the Michroma, Chakra Petch and Inter fonts (SIL Open Font License) and Tabler icons (MIT), each with its licence in `ui/src/brand`.
 
-Made by [Island Machines](https://github.com/Isla-Technologies) in Penang, Malaysia. Luma-1's actuators are open source too: the [Macro-Actuator](https://github.com/Isla-Technologies/macro-actuator) and the [Micro-Actuator](https://github.com/Isla-Technologies/micro-actuator).
+Made by [Island Machines](https://github.com/Island-Machines) in Penang, Malaysia. Luma-1's actuators are open source too: the [Macro-Actuator](https://github.com/Island-Machines/macro-actuator) and the [Micro-Actuator](https://github.com/Island-Machines/micro-actuator).
