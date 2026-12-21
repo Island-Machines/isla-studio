@@ -194,7 +194,14 @@ class GpuPhysics:
         mujoco.mj_forward(model, data)
         self.model = mjw.put_model(model, batch_sizes={name: count for name in VARIED})
         self.model.opt.warn_overflow = 0  # A fallen robot's solver may hit its limits: fine.
-        self.data = mjw.put_data(model, data, nworld=count, nconmax=CONTACTS, njmax=CONSTRAINTS)
+        # Upload only the integration state. MuJoCo 3.15 may expose unallocated
+        # solver scratch (e.g. efm_fluid) as a fresh, uninitialized NumPy array
+        # on every access. Let Warp allocate its own workspace for each world.
+        self.data = mjw.make_data(model, nworld=count, nconmax=CONTACTS, njmax=CONSTRAINTS)
+        signature = mujoco.mjtState.mjSTATE_INTEGRATION.value
+        state = np.empty(mujoco.mj_stateSize(model, signature))
+        mujoco.mj_getState(model, data, state, signature)
+        mjw.set_state(self.model, self.data, wp.array(np.tile(state, (count, 1)), dtype=float), signature)
         d = self.data
         self.qpos, self.qvel = cp.asarray(d.qpos), cp.asarray(d.qvel)
         self.sensors = cp.asarray(d.sensordata)
