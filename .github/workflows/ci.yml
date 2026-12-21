@@ -1,4 +1,4 @@
-name: Isla Studio
+name: Island Studio
 
 on:
   push:
@@ -52,7 +52,7 @@ jobs:
         run: python -m pytest -q
 
   ui:
-    name: Interface builds
+    name: Interface and classroom workflows
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -66,4 +66,15 @@ jobs:
           cache-dependency-path: ui/package-lock.json
       - run: npm ci
       - run: npx tsc --noEmit
+      - run: node --experimental-strip-types --test ../tests/swarm.mjs ../tests/completions.mjs
       - run: npx vite build
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: python -m pip install -r ../requirements.txt
+      - name: Classroom checks in Chrome
+        env:
+          PYTHON: python
+        run: npm run test:classroom

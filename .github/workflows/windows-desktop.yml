@@ -9,6 +9,7 @@ on:
       - "isla_rl/**"
       - "requirements*.txt"
       - "ui/**"
+      - "docs/programming.md"
       - "robots/**"
       - "examples/**"
       - ".github/workflows/windows-desktop.yml"
@@ -36,6 +37,6 @@ jobs:
         run: python scripts/check-desktop.py
       - uses: actions/upload-artifact@v4
         with:
-          name: isla-studio-windows-x64
+          name: island-studio-windows-x64
           path: desktop/target/release/bundle/nsis/*.exe
           if-no-files-found: error
