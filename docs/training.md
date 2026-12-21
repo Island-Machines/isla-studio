@@ -1,14 +1,18 @@
-# 3. Training
+# Training
 
 This chapter applies to the default backend. The Rust candidate currently ports
 policy execution and PPO/checkpoint math; its training environment, co-design
 and evaluator are unfinished. See [migration status](rust-migration.md).
 
-Training teaches the loaded robot a skill. Thousands of practice robots try it at once in simulation; the ones that do better shape the policy, and over millions of moves it learns to stand, walk or jump.
+**Start by inspecting an existing run.** Pick LUMA-1 in Home and load it for training, then select `luma1-walk`. You can inspect the curves, choose **Practice robots** to play a recording, or choose **Use in Program** to build a short sequence. None of these starts training.
+
+A policy learns through many practice attempts. New training consumes CPU or GPU time and disk space. Use it only when you have a question that an existing run or a short preview cannot answer. The existing LUMA-1 standing controller is separate from these lessons.
+
+The legged training environment supports LUMA-1 and the classroom quadruped. Check an imported robot's supports, actuators and axes before choosing a lesson. For a fixed base or wheeled robot, [Program](programming.md) offers joint or drive commands.
 
 The Windows desktop app includes everything needed to train on the processor. NVIDIA GPU support is an optional download from **Train**, under **New run**; see [GPU setup](getting-started.md#nvidia-gpu-support). The same training controls work in the desktop window and the browser version.
 
-In this chapter, `runs/` means **Documents/Isla Studio/runs** in the Windows desktop app, or the checkout's `runs/` folder when using the source launcher. See [Install and start](getting-started.md) before moving projects between them.
+In this chapter, `runs/` means **Documents/Island Studio/runs** in the Windows desktop app, or the checkout's `runs/` folder when using the source launcher. See [Install and start](getting-started.md) before moving projects between them.
 
 ## Start a run
 
@@ -61,8 +65,6 @@ Training runs as its own process. Closing the desktop window stops Studio's loca
 
 ## Watch and steer a policy
 
-![Luma-1 walking under its policy, steered forward with W](images/watch.webp)
-
 Choose a run and press **Watch policy**. The live robot now runs that policy in full physics.
 
 The **Anatomy** view shows each actuator inside the robot's shell. Its red glow grows with the motor's load in dark mode; light mode uses shading without glow. Click an actuator to inspect its readings, or use **Show every motor label** to keep all the names visible. The view follows the simulated robot while a policy runs; choose **Robot** only after connecting hardware to inspect its readings instead.
@@ -76,7 +78,7 @@ The **Anatomy** view shows each actuator inside the robot's shell. Its red glow 
 
 ![Sixteen practice robots of a walking run](images/practice-robots.webp)
 
-**Practice robots**, on the run's panel or above the live view, shows sixteen of the run's robots in a clip from their latest round of practice. Early in a run they fall about; later they walk together. **Live robot** goes back.
+Choose **Practice robots** to watch the latest recorded sample from the selected run. Its Play, Pause and Reset controls only affect that recording. **Simulation** returns to the individual live robot. Opening a different live tool also restores that view. Autoplay follows your [Settings](getting-started.md#settings-and-themes).
 
 ## Test a policy in full physics
 
@@ -84,8 +86,8 @@ The **Anatomy** view shows each actuator inside the robot's shell. Its red glow 
 
 Training uses simplified physics so that thousands of robots fit at once. Before hardware, test the policy in the live view's full physics, with 2 ms steps and every motor held to its torque-speed limit:
 
-1. Open **Deploy** and choose the run.
-2. Press **Test in full physics**. It takes a few minutes, and training carries on meanwhile.
+1. Choose **Evaluate** on a trained run, or open **Tools → Evaluate** and select the policy. If a report exists you can inspect it without starting another evaluation.
+2. When you need a fresh test, choose **Test in full physics**. This can take several minutes. Training processes can continue independently.
 
 A walking policy is asked for a ladder of speeds, then backward, sideways, turning and a curve. It is shoved from eight sides at growing strength, then roams on random commands for a minute. A jumping policy stands, is shoved, then jumps ten times. **Tried in full physics** then shows:
 
@@ -94,7 +96,7 @@ A walking policy is asked for a ladder of speeds, then backward, sideways, turni
 - how often it fell while roaming;
 - **What the parts went through**: each shock absorber's peak force, stroke and shaft speed, and each motor's peak torque and top speed.
 
-The report is saved as `runs/<run>/evaluation.json`.
+These results describe a simulation. Hardware requires independent review. The report is saved as `runs/<run>/evaluation.json`.
 
 ## Training from the command line in a source checkout
 

@@ -1,4 +1,4 @@
-# Contributing to Isla Studio
+# Contributing to Island Studio
 
 Thank you for helping. Bug reports, fixes, robot profiles and documentation are all welcome.
 
@@ -59,18 +59,25 @@ With the source launcher, `runs/`, `policies/`, `settings/`, `.cache/` and `.ven
 ```sh
 cd ui
 npm ci
-npm run dev       # Vite on http://localhost:5173, talking to Isla Studio's server on 8848
+npm run dev       # Vite on http://localhost:5173, talking to Island Studio's server on 8848
 npm run build     # type-check, then update ui/dist
+node --experimental-strip-types --test ../tests/swarm.mjs ../tests/completions.mjs
+npm run test:classroom    # local Chrome, no paired robot needed
+npm run test:workspace    # also checks the sibling LUMA-1 studies
 ```
 
-Commit the rebuilt `ui/dist` with your change: people who run Isla Studio do not need Node.
+Browser checks run from `ui/` using Node 22.13 or newer. They start a temporary server on port 8889 and expect a local Chrome installation. Set `PYTHON` to override the checkout's interpreter or `ISLAND_TEST_PORT` to select a free test port. Device mutations are blocked. Use a targeted test for routine interface changes so the walking scenarios only run when needed.
+
+Commit the rebuilt `ui/dist` with your change: people who run Island Studio do not need Node.
 
 Some things the interface holds to:
 
 - **Every control answers.** A control that cannot act yet says what to do first, through the `blocked` reason of `Action` or `Choice` in `ui/src/components/ui.tsx`. Never a silent disabled button.
 - **Plain words.** Say what happens in the user's terms: "moves", "falls", "practice robots", not jargon.
-- **Both themes.** Every colour is a token with a dark and a light value; check a change in both.
-- **Narrow screens.** Check a layout at 1280, 1440 and 1920 pixels wide.
+- **Appearance.** Check Education, Futuristic and High contrast in both light and dark modes. Honor reduced motion and keyboard-only use.
+- **Narrow screens.** Try laptop, tablet and phone widths including 320 px. Keep the main task readable with the keyboard open.
+
+The four guided lessons use the tagged Python snippets in [the programming guide](docs/programming.md). Keep the model and controller tags with each example. Rebuild the interface after changes. The classroom browser test checks all four programs through the editor without running a simulation.
 
 ## Windows desktop app
 
@@ -86,7 +93,7 @@ python scripts/build-desktop.py --skip-ui
 python scripts/check-desktop.py
 ```
 
-Check a fresh installation as well: load the bundled robot and example policy, use both themes, then close the window and confirm its backend exits. Stop test training before uninstalling the test copy. GPU and real-hardware checks are separate from the CPU/runtime smoke check; report which ones were actually run.
+Check a fresh installation as well: load the classroom models and example policy, check all three themes and System mode, then close the window and confirm its backend exits. Stop test training before uninstalling the test copy. GPU and real-hardware checks are separate from the CPU/runtime smoke check; report which ones were actually run.
 
 ## Sending a change
 

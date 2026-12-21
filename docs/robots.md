@@ -1,78 +1,57 @@
-# 2. Robots
+# Robots
 
-Import currently uses the default backend. The Rust candidate can open existing
-profiles, but its importer is unfinished; see [migration status](rust-migration.md).
+In **Home**, choose a model along the bottom to see its size, joint count and activities. **Robot details** expands the figures behind the model. **Create a program** opens a private workspace for this model. **Load for inspection** or **Load for training** changes the shared live model. Studio remembers the loaded model between sessions.
 
-## The hangar
+![Studio Quadruped and the model picker](images/hangar-robots.webp)
 
-![The hangar: Luma-1 on the turntable, its figures in the panel, and its bay below](images/hangar.webp)
+## Choose by activity
 
-The **Hangar** holds every robot Isla Studio knows. Each has a bay at the bottom; click one to put it on the turntable and look it over.
+| Model | First activity | Available controls | Limits |
+| --- | --- | --- | --- |
+| Studio Arm | Move the elbow, then open the gripper | Fixed-base hinge and slide targets, measured position and speed | Joint-space control. No inverse kinematics, grasp planner or locomotion training. |
+| Studio Rover | Hold Forward, turn, then edit the recording | Differential wheel drive, velocity, heading and displacement | Two equal powered wheels on one axle. No lateral command. |
+| Studio Quadruped | Compare front and rear foot loads | Joint poses, four support readings and legged policy training | No pretrained quadruped gait. Driving requires a compatible policy. |
+| LUMA-1 | Review historic standing or study five landings | Joint poses, example policies, locomotion training, design and paired Jetson tools | The historical balance reference and specialized walking study require the matching engineering workspace. |
 
-The panel shows the robot's figures: mass, height, motors, joints, peak torque and hip height. When the robot on the turntable is not the one loaded for training, each figure also shows the difference from the loaded one. Below them:
-
-- **Balance** says whether the robot can stand by holding its pose. Most robots cannot: they need a policy to balance. Until one runs, the live view hangs the robot in a **gantry**, as real robots hang during bring-up.
-- **Actuators** lists its motor types with their torque and gearing.
-- **Co-design** says which of its hardware values training may choose, if any. See [Design](hardware-design.md).
-
-**Train *robot*** (or **Load *robot* for training**) makes it the robot every page works on. Isla Studio remembers it for next time. **Remove from the hangar** deletes a robot you imported.
-
-Each robot is a folder in `robots/`: its model in `source/`, and its profile, `robot.json`. In the Windows desktop app, that folder is under **Documents/Isla Studio**. With the source launcher, it is under your Isla Studio checkout, unless you set `ISLA_ROBOTS` to another location.
-
-The desktop app copies the bundled Luma-1 into your own robots folder on first use. It preserves an existing robot with the same folder name, and does not put back a bundled robot you have deleted. Imported robots and profile edits belong in this writable folder, separate from the installed app. See [Install and start](getting-started.md) when moving projects from a source checkout.
+The arm, rover and quadruped are simulation models. The classroom launcher uses a virtual motor link for all robots. Model support and controller evaluation are separate from hardware validation.
 
 ## Bring your own robot
 
-![The import panel: choose the robot's folder, or give the path of its model file](images/import.webp)
+![The import screen with base mounting choices and model folder selection](images/import.webp)
 
-Isla Studio trains robots that walk on two feet: humanoids and other bipeds. It takes the robot's model as **MJCF** (`.xml`, MuJoCo's format) or **URDF** (`.urdf`), with its meshes as STL, OBJ or MSH files.
+1. In **Home**, choose **Import a robot**. Start with a trusted single-robot MJCF (`.xml` or `.mjcf`) or URDF (`.urdf`). Keep meshes together with the model. Include STL, OBJ or MSH files.
+2. Pick **Base mounting**. Start with **Detect from the model** or choose the intended mechanism explicitly.
+3. Use **Choose the robot's folder**, select the main model file and name the robot. The file path option refers to the computer running Studio.
+4. After import, inspect the geometry, orientation, joint limits, actuator assumptions and support locations. Try a small target in Program. Verify that the direction and units match your model.
 
-1. Open the **Hangar** and click the **Import a robot** bay.
-2. Either press **Choose the robot's folder** and pick the folder that holds the model and its meshes, or type the path of the model file under **From a file on the server's computer** and press **Import from this file**.
-3. Isla Studio reads the model and adds the robot to the hangar. Check what it found (below), then press **Train *robot***.
+### How mounting works
 
-In the Windows desktop app, the server is bundled on this computer, so the file path is a local Windows path. If you open browser Studio from another device, that field still refers to the computer running Studio; use the folder picker to send files from the device you are using.
+- **Fixed** fits an arm or mounted mechanism. The model must have no free joint. Studio keeps the base in place. A rotating or sliding joint can still be part of the mechanism.
+- **Legged** uses a floating base and ground supports. A model needs separate links that reach the floor in its initial pose. The importer prefers a named standing keyframe where present. Check which parts it identified as feet. A two-foot model can infer axes from the left and right names. A four-foot model assumes local +X forward and +Y left, and orders its supports front-left, front-right, rear-right and rear-left.
+- **Two driving wheels** fits a rover facing +X with +Y to its left. Use two powered, unlimited hinges along the local Y axis with equal cylindrical tires centered on one axle. Studio reads radius, spacing and direction from the model and derives left and right wheel speeds. A mesh alone is insufficient for wheel detection.
+- **Automatic** recognizes a pair of wheel-named unlimited joints and checks the wheel geometry. MJCF without a free joint otherwise defaults to fixed. For URDF, Studio estimates the mounting from the root and the lowest links. Override this choice if your model is ambiguous.
 
-The robot needs:
+Use one robot with at most one free joint. Studio supports motors on named hinge and slide joints. A sliding joint needs a finite position range in meters in the model. Position and servo limits must overlap. For models without appropriate actuators, the importer can generate simulated motors and estimate gains. Check the assumptions before interpreting the results. Ball joints, tendon transmissions, tracks, arbitrary wheel layouts and multiple independently moving robots are outside the current command model.
 
-- **Two feet that reach the floor** in its standing pose: the model's first keyframe, or its zero pose if it has none.
-- **A motor on every joint training should drive.** In MJCF, position or motor actuators. A URDF has no actuators MuJoCo can read, so Isla Studio puts a motor on each of its joints, as strong as the joint's `effort` limit.
-- **Its meshes inside its folder.** ROS-style `package://` paths are found too.
+## Check the profile
 
-Robots fixed to the world, such as robot arms, are refused: Isla Studio trains robots that balance.
+Studio keeps `robot.json` and the model's `source/` files under `robots/<id>/`. See [project locations](getting-started.md#your-files-updates-and-removal). On first use the desktop application offers each bundled model once. It preserves folders with matching names.
 
-![The hangar with Luma-1, Unitree G1, Unitree H1, Booster T1 and AgiBot X1](images/hangar-robots.webp)
-
-These robots import with no edits: Unitree G1 and H1 and Booster T1 from [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie), and AgiBot X1 from the URDF in [its training repository](https://github.com/AgibotTech/agibot_x1_train). Menagerie is a good place to find models of many robots.
-
-## What Isla Studio finds, and how to correct it
-
-Isla Studio reads off the model:
-
-| It finds | How |
+| Profile field | Check |
 | --- | --- |
-| The base | The body with the free joint (a URDF's root link). |
-| The standing pose | The model's first keyframe, or its zero pose. |
-| The feet | The parts that reach lowest, split into left and right. |
-| Which way it faces | Its feet reach further ahead of the ankles than behind. |
-| The motors | Every driven joint, with the model's torque limit and servo gains, or gains estimated from the torque. Each joint's limb comes from its name (hip, knee, shoulder…), and each limb gets its own CAN bus in a default motor map. |
+| `mount`, `frame` | Base behavior, forward axis and left axis |
+| `motors`, `operating_ranges` | Joint names, types, limits and the intended units |
+| `actuator_types` | Peak torque or force, gains, speed and any estimated values under `assumed` |
+| `feet` | Each support's label, link and sole |
+| `drive` | Wheel joints, axis signs, radius, track width and command ranges on a rover |
+| `name`, `about` | Labels and descriptions for Home |
 
-All of it is written to `robots/<robot>/robot.json` under your projects folder, which you can open in any text editor. In the desktop app, for example, Luma-1's profile is **Documents/Isla Studio/robots/luma_1/robot.json**. Close and reopen Studio after editing a profile by hand. The parts worth checking:
-
-| In `robot.json` | What to check |
-| --- | --- |
-| `name`, `about` | The name and description the hangar shows. |
-| `frame` | Which axis is forward and which is left, if the robot walks sideways. |
-| `feet` | The bodies that are the feet, if the wrong parts were found. |
-| `actuator_types` | Each motor type's `peak_torque`, servo gains `kp` and `kd`, and `no_load_speed`. Values estimated rather than read from the model are listed in `assumed`. |
-| `motors` | Each joint's motor type, CAN `bus` and `node`, `direction` and `zero`. You can also edit these on the **Robot** page. |
-
-Luma-1's `robots/luma_1/robot.json` is a complete example, with notes on where each value came from.
+Keep the original model and profile when you change an experiment. A saved program checks the model fingerprint. A geometry, joint or controller change may prevent replay with the edited model. Import a new model with a new name for a comparison. Studio protects models used by saved programs, including archived ones.
 
 ## The Robot page
 
-![The Robot page: Luma-1's mass, motors, actuator table and notes](images/robot.webp)
+![Robot details, actuators and the Anatomy panel](images/robot.webp)
 
-The **Robot** page shows the loaded robot's profile: its mass (from the CAD, plus any virtual mass for wiring and electronics), its actuators with their peak torque, gains and no-load speed, and the notes behind them. Its **Motor map** sets each motor's bus, node, direction (as is or reversed) and zero, and saves them to `robot.json`. You need the map right before you connect real hardware.
+Use **Tools → Robot** to see the loaded model's mass, joints, actuator types and notes. The motor map for physical hardware is unavailable in classroom sessions. Use the joint list in **Anatomy** or select the model to inspect one joint at a time.
 
-On pages with the **Anatomy** view, the robot's shell is transparent and its internal actuators are red, brighter as their torque rises relative to their rating. Click an actuator or a part to select it; targeting brackets frame the selected motor, and passive joints keep their diamond markers. The drawing uses the robot's own meshes where it can identify an actuator housing, with a simple actuator shape as a fallback. See [the screen tour](getting-started.md#the-screen).
+For the next exercise, [program a sequence](programming.md) or [explore a training run](training.md).

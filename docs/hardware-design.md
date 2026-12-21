@@ -1,9 +1,9 @@
-# 4. Design
+# Design
 
 Design analysis and co-design currently require the default backend. Their Rust
 ports are incomplete; see [migration status](rust-migration.md).
 
-Some robots have hardware you can still change: the length of a leg rod, the stiffness of a spring. The **Design** page lets you change it and see what the physics says before you build it. Co-design lets training choose it for you.
+Some robots have hardware you can still change: the length of a leg rod, the stiffness of a spring. The **Tools → Design** page lets you change it and see what the physics says before you build it. Co-design lets training choose it for you.
 
 The page works for robots whose `robot.json` lists hardware values to change. Luma-1 lists eight: its thigh and shin rod lengths, and the spring rate, damping and preload of the front and back shock absorbers at its ankles.
 
@@ -19,7 +19,7 @@ The anatomy view shows the actuators inside the shell. Click one to inspect its 
 - **Back to CAD** returns every value to the robot's CAD model.
 - **Use a run's design** fills in the design a design-search run chose. Save it to adopt it.
 
-Saved changes belong to the robot in your projects folder. In the Windows desktop app that is **Documents/Isla Studio/robots/**; with the source launcher it is the checkout's `robots/` folder, unless you configured another location. The desktop app's bundled Luma-1 is copied there on first start, so your saved design stays separate from the installed files.
+Saved changes belong to the robot in your projects folder. In the Windows desktop app that is **Documents/Island Studio/robots/**; with the source launcher it is the checkout's `robots/` folder, unless you configured another location. The desktop app's bundled Luma-1 is copied there on first start, so your saved design stays separate from the installed files.
 
 ## The parts list
 
@@ -41,7 +41,7 @@ A design search trains a walking policy while thousands of practice robots each 
 3. Press **Start training**. The run's panel shows the search's progress and the design it is converging on.
 4. When it finishes, open **Design**, choose the run under **Use a run's design**, check the parts list, and press **Save design**.
 
-A policy works best on the build it learned on. **Deploy** lists the design each policy trained for, and warns when it differs from the robot's saved design.
+A policy works best on the build it learned on. **Evaluate** lists the design each policy trained for, and warns when it differs from the robot's saved design.
 
 ### The example: how Luma-1's legs were chosen
 

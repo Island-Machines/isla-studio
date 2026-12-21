@@ -1,18 +1,18 @@
 # 1. Install and start
 
-These instructions describe the default Python backend. A Rust core candidate
-is available for development, but it does not yet support every workflow.
-See [native development](native-development.md) and [migration status](rust-migration.md).
+**For this source checkout**, use [Start from source](#start-from-source). The default classroom session uses a virtual motor link. A physical robot, a paired Jetson and GPU packages are all optional. The new features described here may be newer than the last packaged release.
 
 ## Install
 
 ### Windows desktop app
 
-On **64-bit Windows 10 or 11**, download the setup `.exe` from [GitHub Releases](https://github.com/Island-Machines/isla-studio/releases/latest), run it, then open **Isla Studio** from the Start menu. It installs for your Windows account and includes Python, MuJoCo, the interface, Luma-1 and the trained examples; you do not need to install Python, Node or Rust. Studio opens in its own desktop window. The installer sets up Microsoft WebView2 if it is missing, which needs an internet connection. The current installer is unsigned. See [release notes](release-notes.md) for the checks performed and remaining validation.
+For a packaged build on **64-bit Windows 10 or 11**, check the version and download the setup .exe from [GitHub Releases](https://github.com/Island-Machines/isla-studio/releases/latest), run it, then open **Island Studio** from the Start menu. It installs for your Windows account and includes Python, MuJoCo, the interface, Luma-1 and the trained examples; you do not need to install Python, Node or Rust. Studio opens in its own desktop window. The installer sets up Microsoft WebView2 if it is missing, which needs an internet connection. The current installer is unsigned. See [release notes](release-notes.md) for the checks performed and remaining validation.
 
-Robots, training runs, policies and settings are kept in **Documents/Isla Studio**, separate from the installed app. Closing the window stops its local server cleanly. Training runs continue in their own processes, just as they do with the source launcher.
+Robots, training runs, policies and settings are kept in **Documents/Island Studio**, separate from the installed app. Closing the window stops its local server cleanly. Training runs continue in their own processes, just as they do with the source launcher.
 
-If you already use the source launcher, your existing projects stay in that checkout. To use them in the desktop app, stop any training, close Studio, and copy the robots and runs you want, plus their policies and settings, into the matching folders in **Documents/Isla Studio**. Keep the originals until you have opened and checked the copies.
+Existing Windows installations keep using **Documents/Isla Studio** when that folder exists. New installations use **Documents/Island Studio**. The `ISLA_DESKTOP_DATA` override takes precedence. Studio never merges or moves either folder automatically. When both exist, the existing Isla folder wins. References to the project folder below apply to whichever location Studio uses.
+
+If you already use the source launcher, your existing projects stay in that checkout. To use them in the desktop app, stop any training, close Studio, and copy the robots and runs you want, plus their policies and settings, into the matching folders in **Documents/Island Studio**. Keep the originals until you have opened and checked the copies.
 
 The desktop app runs the simulation and training locally. Its Rust/Tauri shell manages the window, starts the bundled server and stops it when the window closes. The server, robot tools, training and hardware logic remain Python; MuJoCo supplies the physics, and the interface remains TypeScript. See [Architecture](architecture.md) for the current split and [Rust migration](rust-migration.md) for the separate native candidate's progress. [The desktop build guide](../desktop/README.md) covers building the installer. macOS and Linux desktop packages are not built yet.
 
@@ -22,23 +22,23 @@ The desktop app chooses its own local connection automatically. You do not need 
 
 | What | Windows desktop app | Source launcher |
 | --- | --- | --- |
-| Robots, runs, policies and settings | The matching folders in **Documents/Isla Studio** | `robots/`, `runs/`, `policies/` and `settings/` in the checkout, unless configured otherwise |
+| Robots, runs, policies and settings | The matching folders in **Documents/Island Studio** | `robots/`, `runs/`, `policies/` and `settings/` in the checkout, unless configured otherwise |
 | Cache | `%LOCALAPPDATA%\com.islandmachines.studio\cache` | `.cache/` in the checkout |
 | Startup and server log | `%LOCALAPPDATA%\com.islandmachines.studio\studio.log` | The terminal output |
 | Optional GPU packages | `%LOCALAPPDATA%\com.islandmachines.studio\python313-packages` | The checkout's `.venv` |
 
 Windows can place Documents inside OneDrive or another redirected folder; use your Windows Documents location. The desktop server log is replaced on each launch, so copy it before reopening Studio when reporting a failed start.
 
-To update the desktop app, stop any training, close Studio and run the newer setup `.exe`. There is no in-app updater. Keep a backup of **Documents/Isla Studio** before updating; projects and optional GPU packages are stored separately from the installation.
+To update the desktop app, stop any training, close Studio and run the newer setup `.exe`. There is no in-app updater. Keep a backup of **Documents/Island Studio** before updating; projects and optional GPU packages are stored separately from the installation.
 
-To uninstall, stop training, close Studio and remove **Isla Studio** through **Windows Settings → Apps**. The uninstaller's **Delete the application data** option removes local caches, logs and downloaded GPU packages. Your projects in **Documents/Isla Studio** are outside that application-data folder and are kept.
+To uninstall, stop training, close Studio and remove **Island Studio** through **Windows Settings → Apps**. The uninstaller's **Delete the application data** option removes local caches, logs and downloaded GPU packages. Your projects in **Documents/Island Studio** are outside that application-data folder and are kept.
 
 ### From source
 
 The source launcher runs on Windows, macOS and Linux. It needs **Python 3.10 or newer**; the first start installs everything else.
 
 1. Install Python from [python.org](https://www.python.org/downloads/). On Windows, tick **Add python.exe to PATH** in the installer. On Ubuntu or Debian, also run `sudo apt install python3-venv`.
-2. Download Isla Studio: on the [repository page](https://github.com/Island-Machines/isla-studio), choose **Code**, then **Download ZIP**, and unzip it anywhere. Or clone it:
+2. Download Island Studio: on the [repository page](https://github.com/Island-Machines/isla-studio), choose **Code**, then **Download ZIP**, and unzip it anywhere. Or clone it:
 
    ```sh
    git clone https://github.com/Island-Machines/isla-studio.git
@@ -46,17 +46,17 @@ The source launcher runs on Windows, macOS and Linux. It needs **Python 3.10 or 
 
 ## Start from source
 
-| Computer | Start Isla Studio |
+| Computer | Start Island Studio |
 | --- | --- |
 | Windows | Double-click `run.cmd`. |
 | macOS | Double-click `run.command`. The first time, right-click it and choose **Open**. Or run `sh run.sh` in Terminal. |
 | Linux | Run `sh run.sh` in a terminal. |
 
-The first start creates a private Python environment in the `.venv` folder and downloads what Isla Studio needs. This takes a few minutes and needs the internet. Later starts take seconds.
+The first start creates a private Python environment in the `.venv` folder and downloads what Island Studio needs. This takes a few minutes and needs the internet. Later starts take seconds.
 
-Your browser then opens **<http://localhost:8848>**. The screen is a page in your browser, but everything runs on your computer: nothing is uploaded.
+Your browser then opens **<http://localhost:8848>**. The server runs locally. Opening Device Manager does not initiate a connection. Selecting **Find Jetson** explicitly requests the paired device's status.
 
-To stop Isla Studio, close its terminal window or press Ctrl+C in it. Training runs keep going on their own, and Isla Studio picks them up when it starts again.
+To stop Island Studio, close its terminal window or press Ctrl+C in it. Training runs keep going on their own, and Island Studio picks them up when it starts again.
 
 ### Start options
 
@@ -64,16 +64,17 @@ Add options after the script's name, for example `run.cmd --port 8849`:
 
 | Option | What it does |
 | --- | --- |
-| `--host 0.0.0.0` | Lets other devices on your network open Isla Studio, such as a tablet beside the robot, at `http://<this computer's address>:8848`. |
 | `--port 8849` | Uses another port, if 8848 is taken. |
 | `--robot luma_1` | Loads this robot instead of the last one used. |
 | `--no-browser` | Starts without opening a browser. |
 
+Keep the default local address for personal and classroom use. Motion management, practice and the paired device require a local session. Studio has no classroom account server.
+
 ## NVIDIA GPU support
 
-An NVIDIA GPU trains about five times faster than a processor. Isla Studio can use one on Windows and Linux, with a current NVIDIA driver (CUDA 12). macOS trains on the processor.
+Performance varies with the robot, device and training settings. Island Studio can use an NVIDIA GPU on Windows and Linux with a current driver (CUDA 12). macOS trains on the processor.
 
-To install GPU support in either the desktop app or the source version, open **Train**, press **New run**, and press **Install NVIDIA GPU support**. It is a large download and takes a few minutes; Isla Studio tells you when it is done and whether the GPU is ready. The desktop app keeps these optional packages in the location above, separate from its bundled Python runtime. The Windows package has been checked with CPU training; GPU training in that package has not yet been verified.
+To install GPU support in either the desktop app or the source version, open **Train**, press **New run**, and press **Install NVIDIA GPU support**. It is a large download and takes a few minutes; Island Studio tells you when it is done and whether the GPU is ready. The desktop app keeps these optional packages in the location above, separate from its bundled Python runtime. The Windows package has been checked with CPU training; GPU training in that package has not yet been verified.
 
 For the source version, you can also install GPU support from a terminal in the checkout:
 
@@ -86,51 +87,57 @@ The first training run on a GPU spends a few minutes compiling before it starts.
 
 ## The screen
 
-![Isla Studio's Train page: the panel on the left, the live robot in the middle, the anatomy view and learning curves on the right](images/train.webp)
+Use **Home** to choose a model, **Program** to build a sequence, **Motions** to find a saved version and **Run** to rehearse it. **Train** opens experiments and **Device** opens the paired Jetson manager. **Tools** holds mechanical design, robot details, **Connect** and **Evaluate**. The toolbar displays the direct motor link separately from the Jetson connection.
 
-- **Top bar.** The six pages: **Hangar**, **Train**, **Design**, **Connect**, **Deploy** and **Robot** (keys 1 to 6). On the right, three lights show the simulation (SIM), the real robot (off, connected or armed) and whether training can use a GPU (GPU) or only the processor (CPU). Then the light and dark switch and the **E-STOP** button.
-- **Left panel.** The page's controls. The `–` button folds it away.
-- **Live view.** The robot in the live simulation, in full physics. Drag to orbit, scroll to zoom, double-click to frame the robot, and Shift-drag on the robot to push it. The toolbar above it pauses, resets and hangs the robot in a gantry, and switches between the live robot and the practice robots of a run.
-- **Anatomy.** An X-ray of the robot: its shell drawn as glass and edges, with red actuators inside. In the dark theme, an actuator glows brighter as its motor works harder; the light theme uses red shading without glow. A motor that does not reply turns grey, and a faulted one blinks. The passive ankle hinges keep their diamond markers. Click an actuator or a part to select it and read its details. The buttons show every motor's label, switch between the simulation's and the real robot's readings, enlarge it or make it full screen.
+**?** opens a guide to the current workspace, [four Python lessons](programming.md#lessons-in-studio), robot vocabulary, shortcuts and information about this computer. Use **Search** for an action or workspace. A bookmark selects a page without starting a motion.
 
-![The anatomy view, full screen, with every motor's angle labelled](images/anatomy.webp)
+![The command bar with a list of workspaces and shortcuts](images/command-bar.webp)
+
+### Settings and themes
+
+Use the gear near the right end of the toolbar, or press **Ctrl+,**. On a Mac, use **⌘** in place of **Ctrl**.
+
+![Settings with Education, Futuristic and High contrast choices](images/settings.webp)
+
+- **Education** is the first theme on a new installation. The labels and step colors help distinguish movement, waiting and returning home.
+- **Futuristic** keeps the original technical display, grid and red accents. A browser with an existing Isla Studio light or dark preference starts here.
+- **High contrast** strengthens outlines and text. All three themes support light, dark and **System** color mode.
+- **Code text size** adjusts the Python editor from 14 to 20 pixels.
+- **Reduce motion** stops automatic model rotation and pauses autoplay. Studio honors the system's reduced-motion setting. You can also turn **Autoplay previews** off separately.
+- **Single-key shortcuts** lets you disable number keys and letter controls. Esc stays active. **Restore defaults** resets presentation choices and leaves projects alone.
+
+The browser saves settings for the current site. Changing the host name, browser or port can select different preferences. The Windows shell uses `settings/appearance.json` in its project folder so the next launch can use a new port. The panel reports if it cannot save.
+
+![The original Futuristic appearance showing the quadruped](images/futuristic.webp)
 
 ### Keys
 
-| Key | What it does |
+| Keys | Action |
 | --- | --- |
-| W, A, S, D | While a policy runs: walk forward, left, back, right. |
-| Q, E | Turn left, turn right. |
-| Shift with W | Run, for policies that learned to run. |
-| J | Jump, for policies that learned to jump. |
-| Space | Pause or run the simulation. |
-| R | Reset the simulation. |
-| 1 to 6 | Go to a page. |
-| Ctrl K | Open the command bar. |
-| Esc | Emergency stop for a connected robot. |
+| 1, 0, 7, 8, 2, 9 | Home, Program, Motions, Run, Train, Device |
+| 3, 6, 4, 5 | Design, Robot, Connect, Evaluate |
+| Ctrl+K, Ctrl+, | Search commands, open Settings |
+| Ctrl+Space, Ctrl+Enter | Show suggestions, check Python in Program |
+| W A S D, Q E | Steer or turn in Drive practice or a compatible live policy. In Drive practice you can also use the arrows. |
+| Shift+W, J | Request running or a jump from a compatible live policy |
+| Space, R | Play or pause, reset the current live view or practice clip |
+| Esc | Dismiss a menu, release steering and request a stop on Studio's connected direct motor link |
 
-### The command bar
+Page and steering shortcuts pause in text fields. **Esc and E-stop cannot stop an independent Jetson process.** See [hardware boundaries](real-robot.md).
 
-Press **Ctrl K**, or click the bar at the bottom, and type what you want in plain words: "teach it to walk", "jump", "push it", "arm", "light mode". Choose a match with the arrow keys and Enter.
+### Inspect a robot
 
-![The command bar, listing commands such as teaching the robot to walk and run, pushing it, and walking forward](images/command-bar.webp)
+Drag to orbit the 3D model, scroll to zoom or double-click to reframe. On Train the left panel shows runs, the center shows the live robot or a recorded group, and the right side shows learning curves. Use the minus buttons to fold panels.
 
-### Light and dark
+In **Anatomy**, select a joint from the list, or select a part in the transparent view to inspect its readings. The toolbar can show labels, enlarge the panel or open it full screen. Anatomy follows one robot. Selecting **Practice robots** replaces it with a training clip and its own playback controls.
 
-The sun or moon button beside the E-stop switches between the dark and light themes (or type "light mode" in the command bar). Isla Studio remembers your choice; until you choose, it follows your computer's setting.
-
-![The Train page in the light theme](images/light.webp)
+![Anatomy with motor angle labels](images/anatomy.webp)
 
 ## Your first ten minutes
 
-Isla Studio comes with **Luma-1** and two of its trained runs, so you can see a trained robot before you train your own.
+1. In **Home**, choose **Studio Arm** and **Create a program**. Move the elbow slider and watch the target pose change. Choose **Add joint** to include the gripper. Try it in simulation to compare the trace with the target.
+2. Give it a name such as `first-reach`. Choose **Save version**, then **Run** and **Run simulation**.
+3. Choose **Home → Studio Rover → Run and drive → Drive practice**. Make a turn, inspect **Route**, then choose **Edit recording** to see what was recorded.
+4. For an optional reading exercise, choose **Train** on LUMA-1 and select `luma1-walk`. **Practice robots** plays a stored sample. It costs no new training.
 
-1. **Watch a trained robot walk.** Open **Train** and choose the run **luma1-walk**. Press **Watch policy**. Luma-1 leaves the gantry and balances on its own; hold **W** to walk forward, **A** and **D** to step sideways, **Q** and **E** to turn. Shift-drag on the robot to push it.
-
-   ![Luma-1 walking forward under the luma1-walk policy, a red arrow showing the command](images/watch.webp)
-
-2. **See how it learned.** On the right, the curves show its score rising and its falls dropping over 217 million moves of practice. Press **Practice robots** to watch sixteen of the robots it practised with.
-3. **See how it tested.** Open **Deploy** and choose **luma1-walk**. **Tried in full physics** shows its top speed, how far it can be shoved, and the loads on every motor and shock absorber.
-4. **Train your own.** Open **Train**, press **New run**, choose **Stand and recover**, and press **Start training**. On a laptop GPU it takes about ten minutes; on a processor, about twenty. Watch the falls curve drop, then press **Watch policy** to try it. See [Training](training.md).
-
-The other example, **luma1-leg-design**, is the run that chose Luma-1's leg rods and shock absorbers while it learned to walk. See [Design](hardware-design.md).
+Next, [edit a program in Python](programming.md), [bring your own robot](robots.md) or [review the LUMA-1 motion studies](motions.md).
