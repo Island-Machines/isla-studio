@@ -24,7 +24,7 @@ MUJOCO_LOG.TXT
 # CAD exports as they arrive: importing one copies it into robots/<id>/source.
 /*.zip
 
-# Studio's built interface (ui/dist) is kept: running Isla Studio needs no Node.
+# Studio's built interface (ui/dist) is kept: running Island Studio needs no Node.
 
 # Logs of a server started from a terminal.
 /*.log

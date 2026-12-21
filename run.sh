@@ -1,6 +1,6 @@
 #!/bin/sh
-# Start Isla Studio on Linux or macOS. The first start sets it up (needs the internet).
-# Options pass through, for example:  ./run.sh --host 0.0.0.0
+# Start Island Studio on Linux or macOS. The first start sets it up (needs the internet).
+# Options pass through, for example:  ./run.sh --port 8849
 set -e
 cd "$(dirname "$0")"
 
@@ -13,10 +13,10 @@ if [ ! -x .venv/bin/python ]; then
     fi
   done
   if [ -z "$PYTHON" ]; then
-    echo "Isla Studio needs Python 3.10 or newer: https://www.python.org/downloads/"
+    echo "Island Studio needs Python 3.10 or newer: https://www.python.org/downloads/"
     exit 1
   fi
-  echo "Setting up Isla Studio for the first time with $($PYTHON --version). This takes a few minutes."
+  echo "Setting up Island Studio for the first time with $($PYTHON --version). This takes a few minutes."
   if ! "$PYTHON" -m venv .venv; then
     echo "Creating the environment failed. On Ubuntu or Debian, install venv first: sudo apt install python3-venv"
     rm -rf .venv

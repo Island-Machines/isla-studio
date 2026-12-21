@@ -1,13 +1,13 @@
 [project]
 name = "isla-studio"
 version = "0.1.0"
-description = "Teach your legged robot to stand, walk and jump from your own computer: reinforcement learning in MuJoCo, hardware co-design, and running the result on the real robot."
+description = "Island Studio by Island Machines. Program and simulate robots, train locomotion policies and review versioned motions in MuJoCo."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
 authors = [{ name = "Island Machines" }]
-keywords = ["robotics", "reinforcement-learning", "mujoco", "humanoid", "legged-robots", "sim-to-real", "urdf", "ppo"]
+keywords = ["robotics", "reinforcement-learning", "mujoco", "education", "humanoid", "quadruped", "robot-arm", "differential-drive", "legged-robots", "sim-to-real", "urdf", "ppo"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
@@ -29,7 +29,7 @@ dependencies = [
 
 [project.optional-dependencies]
 gpu = ["warp-lang==1.18.0", "mujoco-warp==3.15.0", "cupy-cuda12x[ctk]>=13.3"]
-dev = ["pytest>=8", "httpx>=0.27", "ruff>=0.6"]
+dev = ["pytest>=8", "starlette>=1.7,<2", "httpx2>=2,<3", "ruff>=0.6"]
 
 [project.urls]
 Homepage = "https://github.com/Island-Machines/isla-studio"
@@ -39,6 +39,7 @@ Issues = "https://github.com/Island-Machines/isla-studio/issues"
 [project.scripts]
 # Works from a checkout installed with `pip install -e .`: robots, runs and the interface live beside the code.
 isla-studio = "isla_rl.server.__main__:main"
+island-studio = "isla_rl.server.__main__:main"
 
 [build-system]
 requires = ["setuptools>=77"]
@@ -57,4 +58,3 @@ select = ["E4", "E7", "E9", "F", "W", "I", "B", "UP"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-filterwarnings = ["ignore::DeprecationWarning", "ignore:Using `httpx`"]

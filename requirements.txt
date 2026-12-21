@@ -1,4 +1,4 @@
-# What Isla Studio needs to run, on Windows, macOS and Linux (Python 3.10 or newer).
+# What Island Studio needs to run, on Windows, macOS and Linux (Python 3.10 or newer).
 # The run scripts (run.cmd, run.sh, run.command) install these on the first start.
 mujoco==3.15.0
 numpy>=1.26,<3
