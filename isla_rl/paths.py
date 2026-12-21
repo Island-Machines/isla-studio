@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -20,3 +21,16 @@ DEFAULT_ROBOT = "luma_1"
 def ensure_dirs() -> None:
     for folder in (ROBOTS, RUNS, POLICIES, SETTINGS, CACHE):
         folder.mkdir(parents=True, exist_ok=True)
+
+
+def write_atomic(destination: Path, data: bytes) -> None:
+    """Publish complete files even if Studio is closing or another tab is reading."""
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    pending = tempfile.NamedTemporaryFile(delete=False, dir=destination.parent)
+    temp = Path(pending.name)
+    try:
+        with pending:
+            pending.write(data)
+        os.replace(temp, destination)
+    finally:
+        temp.unlink(missing_ok=True)

@@ -1,0 +1,103 @@
+<mujoco model="Studio Quadruped">
+  <compiler angle="radian"/>
+  <default>
+    <geom rgba=".82 .84 .86 1" mass=".04"/>
+    <joint damping=".05" armature=".003"/>
+  </default>
+  <asset>
+    <material name="bearing" rgba=".15 .16 .17 1"/>
+    <material name="ring" rgba=".96 .05 .05 1"/>
+  </asset>
+  <worldbody>
+    <body name="trunk" pos="0 0 .335">
+      <freejoint name="base"/>
+      <geom type="box" size=".203 .088 .053" mass="2.4"/>
+      <geom type="box" size=".126 .095 .036" material="bearing" mass=".42"/>
+      <geom type="box" pos="0 0 .055" size=".14 .069 .009"/>
+      <geom type="box" pos=".205 0 .025" size=".041 .084 .058" material="bearing" mass=".18"/>
+      <geom type="box" pos=".248 .035 .035" size=".004 .018 .008"/>
+      <geom type="box" pos=".248 -.035 .035" size=".004 .018 .008"/>
+      <geom type="box" pos="-.204 0 .015" size=".003 .05 .005" material="ring"/>
+      <body name="front_left_hip" pos="0.184 0.113 0">
+        <joint name="front_left_swing" axis="1 0 0" range="-.6 .6"/>
+        <geom type="cylinder" fromto="-.042 0 0 .042 0 0" size=".039" material="bearing"/>
+        <geom type="cylinder" fromto="-.043 0 0 .043 0 0" size=".024"/>
+        <body name="front_left_thigh" pos="0 0.038 0">
+          <joint name="front_left_hip_pitch" axis="0 1 0" range="-.85 1.15"/>
+          <geom type="cylinder" fromto="0 -.031 0 0 .031 0" size=".045" material="bearing"/>
+          <geom type="cylinder" fromto="0 -.032 0 0 .032 0" size=".030"/>
+          <geom type="capsule" fromto="0 0 0 .074 0 -.158" size=".027" mass=".24"/>
+          <body name="front_left_shin" pos=".074 0 -.158">
+            <joint name="front_left_knee" axis="0 1 0" range="-.72 1.15"/>
+            <geom type="cylinder" fromto="0 -.03 0 0 .03 0" size=".03" material="bearing"/>
+            <geom type="cylinder" fromto="0 -.031 0 0 .031 0" size=".017" material="ring"/>
+            <geom type="capsule" fromto="0 0 0 -.066 0 -.14" size=".015" material="bearing" mass=".12"/>
+            <body name="front_left_foot" pos="-.074 0 -.16">
+              <geom type="box" size=".029 .022 .017" material="bearing" mass=".055"/>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="front_right_hip" pos="0.184 -0.113 0">
+        <joint name="front_right_swing" axis="1 0 0" range="-.6 .6"/>
+        <geom type="cylinder" fromto="-.042 0 0 .042 0 0" size=".039" material="bearing"/>
+        <geom type="cylinder" fromto="-.043 0 0 .043 0 0" size=".024"/>
+        <body name="front_right_thigh" pos="0 -0.038 0">
+          <joint name="front_right_hip_pitch" axis="0 1 0" range="-.85 1.15"/>
+          <geom type="cylinder" fromto="0 -.031 0 0 .031 0" size=".045" material="bearing"/>
+          <geom type="cylinder" fromto="0 -.032 0 0 .032 0" size=".030"/>
+          <geom type="capsule" fromto="0 0 0 .074 0 -.158" size=".027" mass=".24"/>
+          <body name="front_right_shin" pos=".074 0 -.158">
+            <joint name="front_right_knee" axis="0 1 0" range="-.72 1.15"/>
+            <geom type="cylinder" fromto="0 -.03 0 0 .03 0" size=".03" material="bearing"/>
+            <geom type="cylinder" fromto="0 -.031 0 0 .031 0" size=".017" material="ring"/>
+            <geom type="capsule" fromto="0 0 0 -.066 0 -.14" size=".015" material="bearing" mass=".12"/>
+            <body name="front_right_foot" pos="-.074 0 -.16">
+              <geom type="box" size=".029 .022 .017" material="bearing" mass=".055"/>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="rear_right_hip" pos="-0.184 -0.113 0">
+        <joint name="rear_right_swing" axis="1 0 0" range="-.6 .6"/>
+        <geom type="cylinder" fromto="-.042 0 0 .042 0 0" size=".039" material="bearing"/>
+        <geom type="cylinder" fromto="-.043 0 0 .043 0 0" size=".024"/>
+        <body name="rear_right_thigh" pos="0 -0.038 0">
+          <joint name="rear_right_hip_pitch" axis="0 1 0" range="-.85 1.15"/>
+          <geom type="cylinder" fromto="0 -.031 0 0 .031 0" size=".045" material="bearing"/>
+          <geom type="cylinder" fromto="0 -.032 0 0 .032 0" size=".030"/>
+          <geom type="capsule" fromto="0 0 0 .074 0 -.158" size=".027" mass=".24"/>
+          <body name="rear_right_shin" pos=".074 0 -.158">
+            <joint name="rear_right_knee" axis="0 1 0" range="-.72 1.15"/>
+            <geom type="cylinder" fromto="0 -.03 0 0 .03 0" size=".03" material="bearing"/>
+            <geom type="cylinder" fromto="0 -.031 0 0 .031 0" size=".017" material="ring"/>
+            <geom type="capsule" fromto="0 0 0 -.066 0 -.14" size=".015" material="bearing" mass=".12"/>
+            <body name="rear_right_foot" pos="-.074 0 -.16">
+              <geom type="box" size=".029 .022 .017" material="bearing" mass=".055"/>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="rear_left_hip" pos="-0.184 0.113 0">
+        <joint name="rear_left_swing" axis="1 0 0" range="-.6 .6"/>
+        <geom type="cylinder" fromto="-.042 0 0 .042 0 0" size=".039" material="bearing"/>
+        <geom type="cylinder" fromto="-.043 0 0 .043 0 0" size=".024"/>
+        <body name="rear_left_thigh" pos="0 0.038 0">
+          <joint name="rear_left_hip_pitch" axis="0 1 0" range="-.85 1.15"/>
+          <geom type="cylinder" fromto="0 -.031 0 0 .031 0" size=".045" material="bearing"/>
+          <geom type="cylinder" fromto="0 -.032 0 0 .032 0" size=".030"/>
+          <geom type="capsule" fromto="0 0 0 .074 0 -.158" size=".027" mass=".24"/>
+          <body name="rear_left_shin" pos=".074 0 -.158">
+            <joint name="rear_left_knee" axis="0 1 0" range="-.72 1.15"/>
+            <geom type="cylinder" fromto="0 -.03 0 0 .03 0" size=".03" material="bearing"/>
+            <geom type="cylinder" fromto="0 -.031 0 0 .031 0" size=".017" material="ring"/>
+            <geom type="capsule" fromto="0 0 0 -.066 0 -.14" size=".015" material="bearing" mass=".12"/>
+            <body name="rear_left_foot" pos="-.074 0 -.16">
+              <geom type="box" size=".029 .022 .017" material="bearing" mass=".055"/>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+</mujoco>

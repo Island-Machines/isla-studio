@@ -1,0 +1,126 @@
+{
+  "format": "isla-robot",
+  "version": 1,
+  "id": "studio_quadruped",
+  "name": "Studio Quadruped",
+  "about": "A four-legged practice model. Explore diagonal foot contact, pose the legs or train a policy. Dimensions and servo settings are for simulation.",
+  "source": "source/model.xml",
+  "simulation_only": true,
+  "mount": "mobile",
+  "frame": {
+    "forward": "+x",
+    "left": "+y"
+  },
+  "base": "trunk",
+  "torso": "trunk",
+  "feet": [
+    {
+      "side": "front_left",
+      "body": "front_left_shin",
+      "sole": "front_left_foot"
+    },
+    {
+      "side": "front_right",
+      "body": "front_right_shin",
+      "sole": "front_right_foot"
+    },
+    {
+      "side": "rear_right",
+      "body": "rear_right_shin",
+      "sole": "rear_right_foot"
+    },
+    {
+      "side": "rear_left",
+      "body": "rear_left_shin",
+      "sole": "rear_left_foot"
+    }
+  ],
+  "actuator_types": {
+    "leg": {
+      "label": "Leg",
+      "peak_torque": 15,
+      "kp": 75,
+      "kd": 2.3,
+      "protocol": "simulation",
+      "assumed": [
+        "kp",
+        "kd",
+        "peak_torque"
+      ]
+    }
+  },
+  "motors": [
+    {
+      "joint": "front_left_swing",
+      "type": "leg",
+      "node": 1,
+      "group": "front_left_leg"
+    },
+    {
+      "joint": "front_left_hip_pitch",
+      "type": "leg",
+      "node": 2,
+      "group": "front_left_leg"
+    },
+    {
+      "joint": "front_left_knee",
+      "type": "leg",
+      "node": 3,
+      "group": "front_left_leg"
+    },
+    {
+      "joint": "front_right_swing",
+      "type": "leg",
+      "node": 4,
+      "group": "front_right_leg"
+    },
+    {
+      "joint": "front_right_hip_pitch",
+      "type": "leg",
+      "node": 5,
+      "group": "front_right_leg"
+    },
+    {
+      "joint": "front_right_knee",
+      "type": "leg",
+      "node": 6,
+      "group": "front_right_leg"
+    },
+    {
+      "joint": "rear_right_swing",
+      "type": "leg",
+      "node": 7,
+      "group": "rear_right_leg"
+    },
+    {
+      "joint": "rear_right_hip_pitch",
+      "type": "leg",
+      "node": 8,
+      "group": "rear_right_leg"
+    },
+    {
+      "joint": "rear_right_knee",
+      "type": "leg",
+      "node": 9,
+      "group": "rear_right_leg"
+    },
+    {
+      "joint": "rear_left_swing",
+      "type": "leg",
+      "node": 10,
+      "group": "rear_left_leg"
+    },
+    {
+      "joint": "rear_left_hip_pitch",
+      "type": "leg",
+      "node": 11,
+      "group": "rear_left_leg"
+    },
+    {
+      "joint": "rear_left_knee",
+      "type": "leg",
+      "node": 12,
+      "group": "rear_left_leg"
+    }
+  ]
+}

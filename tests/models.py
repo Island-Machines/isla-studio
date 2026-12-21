@@ -127,3 +127,25 @@ def mjcf_biped(folder: Path) -> Path:
 </mujoco>
 """, encoding="utf-8")
     return path
+
+
+def quadruped(folder: Path) -> Path:
+    """Four legs, each ending in a separate foot rigidly attached to the shin."""
+    legs = []
+    for end, x in (("front", 0.18), ("rear", -0.18)):
+        for side, y in (("left", 0.14), ("right", -0.14)):
+            name = f"{end}_{side}"
+            legs.append(f"""<body name="{name}_thigh" pos="{x} {y} 0">
+             <joint name="{name}_hip" axis="0 1 0" range="-1 1"/>
+             <geom type="box" size=".025 .025 .1" pos="0 0 -.1" mass=".2"/>
+             <body name="{name}_shin" pos="0 0 -.2">
+              <joint name="{name}_knee" axis="0 1 0" range="0 2"/>
+              <geom type="box" size=".025 .025 .1" pos="0 0 -.1" mass=".2"/>
+              <body name="{name}_foot" pos="0 0 -.22"><geom type="box" size=".03 .03 .02" mass=".08"/></body>
+             </body>
+            </body>""")
+    path = folder / "dog.xml"
+    path.write_text(f"""<mujoco model="dog"><compiler angle="radian"/><worldbody>
+    <body name="torso" pos="0 0 .44"><freejoint/><geom type="box" size=".2 .1 .05" mass="3"/>
+    {''.join(legs)}</body></worldbody></mujoco>""")
+    return path

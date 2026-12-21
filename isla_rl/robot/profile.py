@@ -116,7 +116,7 @@ class RobotProfile:
             folder, path = alias, alias / "robot.json"
         data = json.loads(path.read_text(encoding="utf-8"))
         if data.get("format") != FORMAT:
-            raise ValueError(f"{path} is not an Isla robot profile")
+            raise ValueError(f"{path} is not an Island Studio robot profile")
         profile = cls(folder.resolve(), data)
         profile.validate()
         return profile
@@ -149,6 +149,11 @@ class RobotProfile:
             if motor.direction not in (1, -1):
                 raise ValueError(f"Motor {motor.joint}: direction must be 1 or -1")
             joints.add(motor.joint)
+        if self.drive:
+            if self.fixed_base or self.feet or self.forward != "+x" or self.left != "+y":
+                raise ValueError("A differential drive requires a mobile base with +X forward and +Y left.")
+            if not all(self.drive.get(k, {}).get("joint") in joints for k in ("left", "right")):
+                raise ValueError("Both wheels need a motor.")
         seen = set()
         for motor in self.motors:
             key = (motor.bus, motor.node)
@@ -202,6 +207,25 @@ class RobotProfile:
     @property
     def mass(self) -> dict[str, Any]:
         return dict(self.data.get("mass", {}))
+
+    @property
+    def simulation_only(self) -> bool:
+        """The legacy motor link implements floating robots with rotary motors."""
+        return self.fixed_base or bool(self.drive) or bool(self.data.get("simulation_only"))
+
+    @property
+    def drive(self) -> dict | None:
+        """Two-wheel simulation kinematics, absent for position-only models."""
+        return self.data.get("drive")
+
+    def is_wheel(self, joint: str) -> bool:
+        drive = self.drive
+        return bool(drive and any(drive[k]["joint"] == joint for k in ("left", "right")))
+
+    @property
+    def fixed_base(self) -> bool:
+        """Existing legged profiles predate mount selection and use a floating base."""
+        return self.data.get("mount") == "fixed"
 
     @property
     def feet(self) -> list[dict[str, Any]]:
@@ -295,6 +319,9 @@ class RobotProfile:
             "frame": {"forward": self.forward, "left": self.left},
             "mass": self.mass,
             "feet": self.feet,
+            "drive": self.drive,
+            "fixed_base": self.fixed_base,
+            "simulation_only": self.simulation_only,
             "actuator_types": self.actuator_types,
             "motors": [m.to_dict() for m in self.motors],
             "operating_ranges": {k: list(v) for k, v in self.operating_ranges.items()},

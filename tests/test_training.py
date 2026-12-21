@@ -130,3 +130,17 @@ def test_watching_a_jump_policy():
     for _ in range(500):  # The jump clock runs out after the policy's jump time, 1 s.
         session._step()
     assert not session.frame()["jumping"] and math.isfinite(session.frame()["tilt"])
+
+
+def test_classroom_quadruped_saves_walk_and_replays():
+    dog = RobotProfile.load("studio_quadruped")
+    run = create_run("quadruped-smoke", TrainingSetup(robot=dog.id, skill="walk", robots=8, steps=8 * 24 * 2), dog)
+    messages = []
+    train(run, report=messages.append, device="cpu", swarm=False)
+    assert not [m for m in messages if m["type"] == "error"]
+    assert run.policy().robot == dog.id
+    session = LiveSession(dog)
+    session.set_policy(run.policy())
+    session.set_mode("policy")
+    session.step_offline()
+    assert np.isfinite(session.data.qpos).all()

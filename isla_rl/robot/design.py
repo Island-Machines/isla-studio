@@ -121,14 +121,18 @@ def solve_stand(model: mujoco.MjModel, profile: RobotProfile, info: BuildInfo) -
     stand = profile.stand
     qpos = model.qpos0.copy()
     base_body = model.body(info.base).id
+    keyframe = stand.get("keyframe")
+    if keyframe and mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_KEY, keyframe) >= 0:
+        qpos[:] = model.key(keyframe).qpos  # The robot's own standing pose.
+    if profile.fixed_base:
+        ctrl = qpos[model.jnt_qposadr[model.actuator_trnid[:, 0]]].copy()
+        np.clip(ctrl, *model.actuator_ctrlrange.T, out=ctrl)
+        return StandPose(qpos, ctrl, 0.0, 0.0, np.array([0.0, 0.0, -1.0]))
     free = next(
         j for j in range(model.njnt)
         if model.jnt_bodyid[j] == base_body and int(model.jnt_type[j]) == mujoco.mjtJoint.mjJNT_FREE.value
     )
     adr = model.jnt_qposadr[free]
-    keyframe = stand.get("keyframe")
-    if keyframe and mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_KEY, keyframe) >= 0:
-        qpos[:] = model.key(keyframe).qpos  # The robot's own standing pose.
     qpos[adr : adr + 2] = 0.0
     if not keyframe:
         qpos[adr + 2] = 0.0

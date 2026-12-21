@@ -110,8 +110,15 @@ def mesh_blob(profile: RobotProfile, built: Built) -> tuple[bytes, list[dict]]:
     key = _cache_key(profile, built)
     folder = paths.CACHE / profile.id
     blob_path, index_path = folder / f"meshes-{key}.bin", folder / f"meshes-{key}.json"
-    if blob_path.exists() and index_path.exists():
-        return blob_path.read_bytes(), json.loads(index_path.read_text(encoding="utf-8"))
+    try:
+        blob = blob_path.read_bytes()
+        index = json.loads(index_path.read_bytes())
+        if len(blob) >= 12 and isinstance(index, list) and len(index) == built.model.nmesh:
+            nv, nf, ne = np.frombuffer(blob, dtype=np.uint32, count=3)
+            if len(blob) == 12 * (1 + int(nv) + int(nf) + 2 * int(ne)):
+                return blob, index
+    except (FileNotFoundError, json.JSONDecodeError, UnicodeDecodeError):
+        pass
     model = built.model
     vertices, faces, edges, index = [], [], [], []
     v_off = f_off = e_off = 0
@@ -145,9 +152,8 @@ def mesh_blob(profile: RobotProfile, built: Built) -> tuple[bytes, list[dict]]:
     e_all = np.concatenate(edges) if edges else np.zeros((0, 3), np.float32)
     header = np.array([len(v_all), len(f_all), len(e_all) // 2], dtype=np.uint32)
     blob = header.tobytes() + v_all.tobytes() + f_all.tobytes() + e_all.tobytes()
-    folder.mkdir(parents=True, exist_ok=True)
-    blob_path.write_bytes(blob)
-    index_path.write_text(json.dumps(index), encoding="utf-8")
+    paths.write_atomic(blob_path, blob)
+    paths.write_atomic(index_path, json.dumps(index).encode())
     return blob, index
 
 
@@ -302,7 +308,7 @@ def meta(profile: RobotProfile, built: Built) -> dict:
             {
                 "body": b,
                 "joint": joint,
-                "label": "Pelvis" if b == model.body(info.base).id else _joint_label(joint_name) if joint_name else _label(name(mujoco.mjtObj.mjOBJ_BODY, b)),
+                "label": _label(info.base) if b == model.body(info.base).id else _joint_label(joint_name) if joint_name else _label(name(mujoco.mjtObj.mjOBJ_BODY, b)),
                 "members": members,
                 "mass": float(model.body_mass[members].sum()),
             }

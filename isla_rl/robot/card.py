@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import threading
 
 import mujoco
 import numpy as np
@@ -22,22 +23,30 @@ from .analysis import STAND_DRIFT, stand_drift
 from .build import build, measure
 from .profile import RobotProfile
 
-CARD_VERSION = 1
+_cache_lock = threading.Lock()
+CARD_VERSION = 4
 MAX_OUTLINE = 40  # Points per part outline.
 MIN_AREA = 2e-5  # m²: parts smaller than this in the view (bolts, washers) are left out.
 
 
 def card(profile: RobotProfile) -> dict:
     """The robot's numbers and blueprint, from the cache when nothing changed."""
-    profile_hash = hashlib.sha256(json.dumps(profile.data, sort_keys=True).encode()).hexdigest()[:12]
-    key = f"{measure(profile)['source_hash']}-{profile_hash}-{CARD_VERSION}"
-    path = paths.CACHE / profile.id / f"card-{key}.json"
-    if path.exists():
-        return json.loads(path.read_text(encoding="utf-8"))
-    result = _card(profile)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(result, separators=(",", ":")), encoding="utf-8")
-    return result
+    # Concurrent hangar requests share one build. Recover from interrupted writes
+    # without compiling a model on a background thread during server shutdown.
+    with _cache_lock:
+        try:
+            cad = measure(profile)
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            cad = measure(profile, refresh=True)
+        profile_hash = hashlib.sha256(json.dumps(profile.data, sort_keys=True).encode()).hexdigest()[:12]
+        key = f"{cad['source_hash']}-{profile_hash}-{CARD_VERSION}"
+        path = paths.CACHE / profile.id / f"card-{key}.json"
+        try:
+            return json.loads(path.read_bytes())
+        except (FileNotFoundError, json.JSONDecodeError, UnicodeDecodeError):
+            result = _card(profile)
+            paths.write_atomic(path, json.dumps(result, separators=(",", ":")).encode())
+        return result
 
 
 def _card(profile: RobotProfile) -> dict:
@@ -48,20 +57,23 @@ def _card(profile: RobotProfile) -> dict:
     mujoco.mj_kinematics(model, data)
     base = model.body(info.base).id
     types = profile.actuator_types
-    counts: dict[str, int] = {}
+    counts: dict[tuple[str, str], int] = {}
     for motor in info.motors:
-        counts[motor.type] = counts.get(motor.type, 0) + 1
+        unit = "N" if model.joint(motor.joint).type[0] == mujoco.mjtJoint.mjJNT_SLIDE.value else "N·m"
+        group = (motor.type, unit)
+        counts[group] = counts.get(group, 0) + 1
     actuators = [
         {
             "type": key,
+            "unit": unit,
             "label": types[key].get("label", key),
             "count": count,
             "peak_torque": float(types[key].get("peak_torque", 0.0)),
             "gear_ratio": types[key].get("gear_ratio"),
         }
-        for key, count in sorted(counts.items(), key=lambda item: -float(types[item[0]].get("peak_torque", 0.0)))
+        for (key, unit), count in sorted(counts.items(), key=lambda item: -float(types[item[0][0]].get("peak_torque", 0.0)))
     ]
-    drift = stand_drift(model, np.array(info.stand_qpos), np.array(info.stand_ctrl), base)
+    drift = 0.0 if profile.fixed_base else stand_drift(model, np.array(info.stand_qpos), np.array(info.stand_ctrl), base)
     return {
         "id": profile.id,
         "name": profile.name,
@@ -73,13 +85,16 @@ def _card(profile: RobotProfile) -> dict:
         "height": info.height,
         "hip_height": info.hip_height,
         "motors": len(info.motors),
-        "dof": int(model.nv - 6),
+        "fixed_base": profile.fixed_base,
+        "simulation_only": profile.simulation_only,
+        "dof": int(model.nv if profile.fixed_base else model.nv - 6),
         "passive": len(info.passive),
         "feet": len(info.feet),
+        "drive": profile.drive,
         "struts": len(info.struts),
         "rods": len(info.rods),
         "actuators": actuators,
-        "peak_torque": max((a["peak_torque"] for a in actuators), default=0.0),
+        "peak_torque": max((a["peak_torque"] for a in actuators if a["unit"] == "N·m"), default=0.0),
         "design": [p.label for p in profile.design.values()],
         "stands_alone": drift < STAND_DRIFT,
         "stand_drift": drift,

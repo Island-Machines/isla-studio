@@ -372,8 +372,16 @@ def build(
     _freeze_inertia(spec)
 
     base = profile.base or _first_body(spec)
-    if _ensure_free_joint(spec, base):
+    if purpose == "train" and not profile.feet:
+        raise ValueError("Locomotion training needs ground contacts at the feet. Use a joint program for a fixed base.")
+    if not profile.fixed_base and _ensure_free_joint(spec, base):
         _make_room_in_keys(spec, base)
+    if profile.drive:
+        from .wheels import detect
+
+        raw = spec.compile()
+        if detect(raw, raw.body(base).id) != profile.drive:
+            raise ValueError("The powered wheels or dimensions changed. Import the model again.")
     _collision(spec, profile, cad, purpose)
     virtual = _virtual_mass(spec, profile, cad)
     feet = _feet(spec, profile, cad)
@@ -384,7 +392,7 @@ def build(
         key.ctrl, key.act = [], []  # Sized for the model's own actuators, which may have changed.
     if purpose == "train":
         _strip_visuals(spec)
-    else:
+    elif not profile.fixed_base:
         _gantry(spec, base)
     if not any(key.name == STAND_KEY for key in spec.keys):
         spec.add_key(name=STAND_KEY)
@@ -492,7 +500,15 @@ def _collision(spec: mujoco.MjSpec, profile: RobotProfile, cad: dict, purpose: s
         floor.contype, floor.conaffinity = FLOOR_TYPE, FLOOR_AFFINITY
     if purpose != "display":
         return
+    rolling = set()
+    if profile.drive:
+        from .wheels import contacts
+
+        contacts(spec, profile.drive, profile.base, BODY_TYPE, BODY_AFFINITY)
+        rolling = {profile.base, profile.drive["left"]["body"], profile.drive["right"]["body"]}
     for box in cad["link_boxes"]:
+        if box["body"] in rolling:
+            continue
         geom = spec.body(box["body"]).add_geom(
             name=f"isla_box_{box['body']}",
             type=mujoco.mjtGeom.mjGEOM_BOX,
@@ -700,7 +716,9 @@ def _motors(spec: mujoco.MjSpec, profile: RobotProfile) -> list[MotorInfo]:
             actuator.trntype = mujoco.mjtTrn.mjTRN_JOINT
         kp, kd = float(kind.get("kp", 50.0)), float(kind.get("kd", 2.0))
         peak = float(kind.get("peak_torque", 20.0))
-        actuator.set_to_position(kp=kp, kv=kd)
+        if kind.get("joint_space"):
+            # Imported gains and limits are already expressed on the joint side.
+            actuator.gear = [1, 0, 0, 0, 0, 0]
         actuator.forcelimited = mujoco.mjtLimited.mjLIMITED_TRUE
         actuator.forcerange = [-peak, peak]
         if motor.joint in ranges:
@@ -711,6 +729,17 @@ def _motors(spec: mujoco.MjSpec, profile: RobotProfile) -> list[MotorInfo]:
             low, high = -math.pi, math.pi
         if low >= high:
             low, high = -math.pi, math.pi
+        if profile.is_wheel(motor.joint):
+            # The wheel target is angular velocity. A full turn must not hit a position stop.
+            drive = profile.drive
+            commands = drive["commands"]
+            high = (max(map(abs, commands["forward"])) + commands["turning"] * drive["track_m"] / 2) / drive["radius_m"]
+            low = -high
+            kp, kd = 0.0, max(0.1, kd)
+            actuator.gear = [1, 0, 0, 0, 0, 0]
+            actuator.set_to_velocity(kv=kd)
+        else:
+            actuator.set_to_position(kp=kp, kv=kd)
         actuator.ctrllimited = mujoco.mjtLimited.mjLIMITED_TRUE
         actuator.ctrlrange = [low, high]
         # Rotor inertia and joint losses, when the actuator type knows them; else the model's own.
@@ -774,6 +803,16 @@ def _stand(spec: mujoco.MjSpec, model: mujoco.MjModel, profile: RobotProfile, in
     from .design import solve_stand  # The solver also serves the design search.
 
     pose = solve_stand(model, profile, info)
+    if profile.drive:
+        state = mujoco.MjData(model)
+        state.qpos[:] = pose.qpos
+        mujoco.mj_forward(model, state)
+        axle = model.joint(profile.drive["left"]["joint"]).id
+        z = model.jnt_qposadr[_free_joint(model, info.base)] + 2
+        pose.qpos[z] += profile.drive["radius_m"] - state.xanchor[axle, 2]
+        for motor in info.motors:
+            if profile.is_wheel(motor.joint):
+                pose.ctrl[model.actuator(motor.actuator).id] = 0.0
     key = model.key(STAND_KEY).id
     model.key_qpos[key] = pose.qpos
     model.key_ctrl[key] = pose.ctrl

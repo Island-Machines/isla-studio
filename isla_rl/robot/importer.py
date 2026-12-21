@@ -1,13 +1,13 @@
-"""Bring any legged robot into the hangar: an MJCF or URDF model, its meshes, a detected profile.
+"""Bring a robot into the hangar: an MJCF or URDF model, its meshes, a detected profile.
 
 The platform needs to know a few things a model file does not say outright: which
-body is the base, where the feet are, which way the robot faces, how its motors
+body is the base, whether it is fixed, where the supports are, which way the robot faces, how its motors
 group into limbs and sit on CAN buses, and how it stands. The importer reads them
 off the model:
 
-- base: the body with the free joint (a URDF's root, which then gets one);
+- base: the body with the free joint or the root of the assembly;
 - stance: the model's own keyframe if it has one, else its zero pose;
-- feet: the parts that reach lowest, split into a left and a right group;
+- feet: the lowest links of a mobile model, grouped into alternating phases;
 - facing: feet reach further ahead of their ankles than behind, so the axis
   they point along is forward;
 - motors: every actuated joint, with the model's torque limit and servo gains (or
@@ -22,6 +22,7 @@ Everything detected is written to the robot's ``robot.json`` and can be correcte
 from __future__ import annotations
 
 import json
+import math
 import re
 import shutil
 import tempfile
@@ -32,6 +33,7 @@ import numpy as np
 
 from .. import paths
 from . import geometry as geo
+from . import wheels
 from .profile import FORMAT, RobotProfile
 
 MESH_EXTENSIONS = (".stl", ".obj", ".msh")
@@ -88,8 +90,8 @@ def limb(joint: str) -> str:
 
 def _load_spec(source: Path) -> mujoco.MjSpec:
     """Read MJCF or URDF. A URDF keeps its visual meshes and its root link (MuJoCo
-    drops the first and fuses the second into the world by default), and the root
-    gets the free joint a URDF cannot write."""
+    drops the first and fuses the second into the world by default). The builder
+    adds a free joint only when this is a mobile model."""
     if source.suffix.lower() != ".urdf":
         return mujoco.MjSpec.from_file(str(source))
     text = source.read_text(encoding="utf-8")
@@ -101,9 +103,6 @@ def _load_spec(source: Path) -> mujoco.MjSpec:
         fixed.write_text(text, encoding="utf-8")
         spec = mujoco.MjSpec.from_file(str(fixed))
     spec.compiler.fusestatic = False
-    root = spec.worldbody.first_body()
-    if root is not None and not any(j.type == mujoco.mjtJoint.mjJNT_FREE for j in root.joints):
-        root.add_freejoint(name=f"{root.name}_free")
     return spec
 
 
@@ -180,11 +179,24 @@ def _body_name(model: mujoco.MjModel, body: int) -> str:
     return mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_BODY, body) or f"body{body}"
 
 
-def _detect(model: mujoco.MjModel) -> dict:
+def _detect(model: mujoco.MjModel, mount: str) -> dict:
     """Base, stance, feet, facing, IMU and torso, read off a compiled model."""
     data = mujoco.MjData(model)
     free = [j for j in range(model.njnt) if int(model.jnt_type[j]) == mujoco.mjtJoint.mjJNT_FREE.value]
-    base = int(model.jnt_bodyid[free[0]]) if free else int(np.flatnonzero(model.body_parentid == 0)[1])
+    if mount not in ("auto", "fixed", "mobile", "wheels"):
+        raise ImportProblem("Choose automatic, fixed, legged or two-wheel mounting.")
+    if model.nbody < 2 or len(free) > 1:
+        raise ImportProblem("Choose a single robot with at most one free joint.")
+    if free and mount == "fixed":
+        raise ImportProblem("This model has a free joint. Choose mobile or remove that joint in the model.")
+    base = int(model.jnt_bodyid[free[0]]) if free else 1
+    if mount == "wheels":
+        try:
+            drive = wheels.detect(model,base)
+        except ValueError as exc:
+            raise ImportProblem(str(exc)) from None
+        return {"base":_body_name(model,base),"torso":None,"imu_site":None,"frame":{"forward":"+x","left":"+y"},
+                "mount":"wheels","drive":drive,"feet":[],"keyframe":None}
     keyframe = None
     if model.nkey:
         names = [mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_KEY, k) or "" for k in range(model.nkey)]
@@ -201,17 +213,11 @@ def _detect(model: mujoco.MjModel) -> dict:
     floor = min(float(p[:, 2].min()) for p in clouds.values())
     low = [b for b, p in clouds.items() if float(p[:, 2].min()) < floor + FOOT_BAND]
     low_links = {geo.link_of(model, b) for b in low}
-    if base in low_links or not free and len(low_links) == 1:
-        raise ImportProblem(
-            "This looks like a fixed-base robot: its base is its lowest part. "
-            "Isla Studio trains legged robots that stand on their own feet."
-        )
-
-    if len(low_links) != 2:
-        raise ImportProblem(
-            f"Found {len(low_links)} feet ({', '.join(_body_name(model, f) for f in low_links)}). "
-            "Isla Studio trains robots on two feet; set feet in robot.json for others."
-        )
+    fixed = mount == "fixed" or (mount == "auto" and not free and (base in low_links or len(low_links) < 2 or model.body_jntnum[base]))
+    if fixed:
+        low_links.clear()
+    elif base in low_links or not free and model.body_jntnum[base]:
+        raise ImportProblem("No separate ground supports found. Choose a fixed base or supply a mobile model with feet.")
     feet = {}  # Foot link: (sole body, middle of its low parts).
     for link in low_links:
         members = [b for b in low if geo.link_of(model, b) == link]
@@ -227,7 +233,19 @@ def _detect(model: mujoco.MjModel) -> dict:
     # Facing. Feet named left and right say which way is left, and so which way is
     # forward. Otherwise: from each ankle, the middle of the sole points to the toes.
     named = {_side(_body_name(model, link)): link for link in feet}
-    if set(named) == {"left", "right"}:
+    if len(feet) != 2:
+        # Additional supports are ordered across the front, then back in reverse.
+        # In a quadruped, the two diagonals alternate in the gait phase schedule.
+        left, forward = "+y", "+x"
+        points = {link: rotation.T @ (middle - data.xpos[base]) for link, (_, middle) in feet.items()}
+        order = sorted(feet, key=lambda link: (-points[link][0], -points[link][1], link))
+        if len(feet) == 4:
+            front = sorted(order[:2], key=lambda link: -points[link][1])
+            rear = sorted(order[2:], key=lambda link: points[link][1])
+            sides = dict(zip(front + rear, ("front_left", "front_right", "rear_right", "rear_left"), strict=True))
+        else:
+            sides = {link: f"support_{i + 1}" for i, link in enumerate(order)}
+    elif set(named) == {"left", "right"}:
         left = nearest(feet[named["left"]][1] - feet[named["right"]][1])
         forward = next(k for k, v in axes.items() if np.allclose(v, np.cross(axes[left], [0, 0, 1])))
         sides = {named["left"]: "left", named["right"]: "right"}
@@ -257,22 +275,24 @@ def _detect(model: mujoco.MjModel) -> dict:
     if torso is None and (site := site_named("torso", "chest", "trunk")) is not None:
         torso = _body_name(model, int(model.site_bodyid[model.site(site).id]))
     return {
+        "mount": "fixed" if fixed else "mobile",
         "base": _body_name(model, base),
         "torso": torso,
         "imu_site": site_named("imu"),
         "keyframe": keyframe,
         "frame": {"forward": forward, "left": left},
         "feet": [
-            {"side": sides[link], "body": _body_name(model, link), "sole": _body_name(model, sole)}
-            for link, (sole, _) in sorted(feet.items(), key=lambda item: sides[item[0]] != "left")
+            {"side": side, "body": _body_name(model, link), "sole": _body_name(model, feet[link][0])}
+            for link, side in sorted(sides.items(), key=lambda pair: pair[1] != "left")
         ],
     }
 
 
-def _motors(model: mujoco.MjModel) -> tuple[dict, list[dict]]:
+def _motors(model: mujoco.MjModel) -> tuple[dict, list[dict], dict]:
     """Actuator types (one per torque limit and gains) and the motors that use them."""
     types: dict[str, dict] = {}
     motors = []
+    ranges = {}
     nodes: dict[str, int] = {}
     for a in range(model.nu):
         if int(model.actuator_trntype[a]) != mujoco.mjtTrn.mjTRN_JOINT.value:
@@ -281,10 +301,25 @@ def _motors(model: mujoco.MjModel) -> tuple[dict, list[dict]]:
         if int(model.jnt_type[joint]) not in (mujoco.mjtJoint.mjJNT_HINGE.value, mujoco.mjtJoint.mjJNT_SLIDE.value):
             continue
         name = mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_JOINT, joint)
-        gear = abs(float(model.actuator_gear[a, 0])) or 1.0
+        transmission = float(model.actuator_gear[a, 0])
+        gear = abs(transmission)
+        if gear == 0:
+            raise ImportProblem(f"{name} has a zero transmission ratio.")
+        slide = int(model.jnt_type[joint]) == mujoco.mjtJoint.mjJNT_SLIDE.value
         servo = int(model.actuator_biastype[a]) == mujoco.mjtBias.mjBIAS_AFFINE.value and model.actuator_gainprm[a, 0] > 0
+        low, high = model.jnt_range[joint] if model.jnt_limited[joint] else (-math.inf, math.inf)
+        if servo and model.actuator_ctrllimited[a]:
+            first, last = sorted(model.actuator_ctrlrange[a] / transmission)
+            low, high = max(low, first), min(high, last)
+        if not math.isfinite(low) or not math.isfinite(high):
+            if slide:
+                raise ImportProblem(f"Add a position range in metres to sliding joint {name}.")
+            low, high = -math.pi, math.pi
+        if not low < high:
+            raise ImportProblem(f"Joint and servo ranges for {name} do not overlap.")
+        ranges[name] = [float(low), float(high)]
         if model.actuator_forcelimited[a]:
-            peak = float(np.abs(model.actuator_forcerange[a]).max())
+            peak = float(np.abs(model.actuator_forcerange[a]).max()) * gear
         elif not servo and model.actuator_ctrllimited[a]:
             peak = float(np.abs(model.actuator_ctrlrange[a]).max()) * gear
         elif model.jnt_actfrclimited[joint]:
@@ -292,13 +327,15 @@ def _motors(model: mujoco.MjModel) -> tuple[dict, list[dict]]:
         else:
             peak = 20.0
         if servo:
-            kp, kd = float(model.actuator_gainprm[a, 0]), max(0.0, float(-model.actuator_biasprm[a, 2]))
+            kp, kd = float(model.actuator_gainprm[a, 0]) * gear**2, max(0.0, float(-model.actuator_biasprm[a, 2])) * gear**2
         else:  # A torque motor: the gains a servo of this torque would hold the robot with.
             kp, kd = max(10.0, 1.2 * peak), max(0.3, 1.2 * peak / 30.0)
-        key = f"t{peak:g}_kp{kp:g}".replace(".", "p")
+        unit = "N" if slide else "N·m"
+        key = f"{'f' if slide else 't'}{peak:g}_kp{kp:g}_kd{kd:g}".replace(".", "p")
         if key not in types:
             types[key] = {
-                "label": f"{peak:g} N·m, kp {kp:g}",
+                "label": f"{peak:g} {unit}, kp {kp:g}",
+                "joint_space": True,
                 "peak_torque": round(peak, 3),
                 "kp": round(kp, 4),
                 "kd": round(kd, 4),
@@ -314,10 +351,10 @@ def _motors(model: mujoco.MjModel) -> tuple[dict, list[dict]]:
         motors.append({"joint": name, "type": key, "bus": bus, "node": nodes[bus], "direction": 1, "zero": 0.0, "group": group})
     if not motors:
         raise ImportProblem("No motor drives a joint. Add actuators to the model (MJCF <position> or <motor>).")
-    return types, motors
+    return types, motors, ranges
 
 
-def import_robot(source: str | Path, robot_id: str | None = None, name: str | None = None, about: str = "") -> RobotProfile:
+def import_robot(source: str | Path, robot_id: str | None = None, name: str | None = None, about: str = "", mount: str = "auto") -> RobotProfile:
     """Copy a model into ``robots/<id>/`` and write its detected profile."""
     source = Path(source).expanduser().resolve()
     if not source.is_file():
@@ -339,14 +376,30 @@ def import_robot(source: str | Path, robot_id: str | None = None, name: str | No
         folder = staging / "source"
         folder.mkdir()
         _copy_assets(spec, source, folder)
+        # Names are required by the profile, the viewer and saved programs.
+        for i, body in enumerate(spec.bodies[1:], 1):
+            if not body.name:
+                body.name = f"body_{i}"
+        for i, joint in enumerate(spec.joints):
+            if not joint.name:
+                joint.name = f"joint_{i}"
         added = _add_motors(spec)
+        for i, actuator in enumerate(spec.actuators):
+            if not actuator.name:
+                actuator.name = f"actuator_{i}"
         (folder / "model.xml").write_text(spec.to_xml(), encoding="utf-8", newline="\n")
         try:
             model = mujoco.MjSpec.from_file(str(folder / "model.xml")).compile()
         except Exception as error:  # noqa: BLE001
             raise ImportProblem(f"MuJoCo cannot compile the model: {error}") from None
-        detected = _detect(model)
-        types, motors = _motors(model)
+        # MJCF describes a fixed root explicitly. URDF has no floating-root
+        # convention, so its automatic mode infers mounting from the supports.
+        if mount == "auto" and sum("wheel" in model.joint(j).name.lower() and not model.jnt_limited[j] for j in range(model.njnt)) >= 2:
+            mount = "wheels"
+        if mount == "auto" and source.suffix.lower() != ".urdf" and not np.any(model.jnt_type == mujoco.mjtJoint.mjJNT_FREE.value):
+            mount = "fixed"
+        detected = _detect(model, mount)
+        types, motors, ranges = _motors(model)
         profile = {
             "format": FORMAT,
             "version": 1,
@@ -356,6 +409,9 @@ def import_robot(source: str | Path, robot_id: str | None = None, name: str | No
             "source": "source/model.xml",
             "imported_from": str(source),
             "frame": detected["frame"],
+            "mount": detected["mount"],
+            **({"drive": detected["drive"]} if "drive" in detected else {}),
+            "simulation_only": len(detected["feet"]) != 2 or bool(np.any(model.jnt_type == mujoco.mjtJoint.mjJNT_SLIDE.value)),
             "base": detected["base"],
             "torso": detected["torso"],
             "imu_site": detected["imu_site"],
@@ -363,7 +419,7 @@ def import_robot(source: str | Path, robot_id: str | None = None, name: str | No
             "feet": detected["feet"],
             "actuator_types": types,
             "motors": motors,
-            "operating_ranges": {},
+            "operating_ranges": ranges,
             "stand": {"keyframe": detected["keyframe"]} if detected["keyframe"] else {},
             "struts": {"items": []},
             "rods": {"items": []},
