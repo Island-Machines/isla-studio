@@ -27,8 +27,8 @@ function niceTicks(lo: number, hi: number, count = 3): number[] {
   return ticks;
 }
 
-export interface Metric {
-  key: keyof ProgressMessage;
+export interface Metric<T = ProgressMessage> {
+  key: keyof T;
   label: string;
   format: (v: number) => string;
   /** Lower is better: the chart says so in its title. */
@@ -43,7 +43,11 @@ export const METRICS: Metric[] = [
 ];
 
 /** One small multiple: a 2px line of the run in red, its latest value labelled at the end. */
-export function Curve({ history, metric, phases, width = 340, height = 74 }: { history: ProgressMessage[]; metric: Metric; phases: { step: number; label: string }[]; width?: number; height?: number }) {
+export function Curve<T extends { steps: number; total: number }>({
+  history, metric, phases, width = 340, height = 74, stepLabel = (step) => compact(step) + ' moves',
+}: {
+  history: T[]; metric: Metric<T>; phases: { step: number; label: string }[]; width?: number; height?: number; stepLabel?: (step: number) => string;
+}) {
   const pad = { l: 34, r: 8, t: 6, b: 16 };
   const points = history.filter((p) => p[metric.key] !== null && Number.isFinite(p[metric.key] as number));
   const xs = points.map((p) => p.steps);
@@ -60,7 +64,7 @@ export function Curve({ history, metric, phases, width = 340, height = 74 }: { h
   const path = points.map((p, i) => `${i ? 'L' : 'M'}${X(p.steps).toFixed(1)},${Y(p[metric.key] as number).toFixed(1)}`).join('');
   const area = points.length ? `${path}L${X(xs[xs.length - 1]).toFixed(1)},${Y(yLo)}L${X(xs[0]).toFixed(1)},${Y(yLo)}Z` : '';
   const hoverStep = crosshair.value;
-  const hovered = hoverStep === null ? null : points.reduce<ProgressMessage | null>((best, p) => (!best || Math.abs(p.steps - hoverStep) < Math.abs(best.steps - hoverStep) ? p : best), null);
+  const hovered = hoverStep === null ? null : points.reduce<T | null>((best, p) => (!best || Math.abs(p.steps - hoverStep) < Math.abs(best.steps - hoverStep) ? p : best), null);
   const shown = hovered ?? points[points.length - 1];
   const last = points[points.length - 1];
 
@@ -85,7 +89,7 @@ export function Curve({ history, metric, phases, width = 340, height = 74 }: { h
       <figcaption>
         <span class="curve-title">{metric.label}</span>
         <span class="curve-value num">{shown ? metric.format(shown[metric.key] as number) : '—'}</span>
-        {hovered ? <span class="curve-at num">at {compact(hovered.steps)} moves</span> : null}
+        {hovered ? <span class="curve-at num">at {stepLabel(hovered.steps)}</span> : null}
       </figcaption>
       <svg
         viewBox={`0 0 ${width} ${height}`}

@@ -1,3 +1,4 @@
+import {usePanelFold} from './usePanelFold';
 // The live charts panel, bottom right: the selected run's progress and its design search.
 
 import { useState } from 'preact/hooks';
@@ -7,7 +8,7 @@ import { Curve, DesignScatter, METRICS } from './charts';
 import { IconButton, Choice } from './ui';
 
 export function ChartsPanel() {
-  const [folded, setFolded] = useState(false);
+  const [folded, setFolded] = usePanelFold();
   const [tab, setTab] = useState<'progress' | 'design' | 'table'>('progress');
   const params = meta.value?.robot.design ?? {};
   const keys = Object.keys(params);
@@ -30,7 +31,7 @@ export function ChartsPanel() {
   if (folded) {
     return (
       <button class="charts-folded" type="button" onClick={() => setFolded(false)}>
-        Charts · {name}
+        Charts<span> · {name}</span>
       </button>
     );
   }

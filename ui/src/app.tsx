@@ -1,16 +1,15 @@
-// Isla Studio: the robot fills the screen, every tool floats over it.
+// Island Studio: the robot fills the screen, every tool floats over it.
 
-import { useSignalEffect } from '@preact/signals';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { api, ApiError } from './lib/api';
-import { connectLive, estop, jump, send, STEER, steerBlocked } from './lib/live';
+import { connectLive, jump, RELEASE_CONTROLS, send, STEER, steerBlocked } from './lib/live';
 import { loadRobot, type RobotAssets } from './lib/robot';
 import {
   activeRobot,
   activeRun,
-  connected,
+  clipPlaying,
+  clipRevision,
   design,
-  hangarPick,
   hardware,
   loading,
   meta,
@@ -22,30 +21,29 @@ import {
   status,
   viewMode,
   type PlatformStatus,
-  type Section,
 } from './lib/store';
 import { Anatomy } from './components/Anatomy';
 import { ChartsPanel } from './components/ChartsPanel';
-import { CommandBar } from './components/CommandBar';
+import { preferences } from './lib/theme';
+import { Navigation } from './components/Navigation';
+import { address, goTo, offline, overlay, pages, programFor, readAddress, sections } from './lib/navigation';
+import { lazy, Suspense } from 'preact/compat';
 import { Icon } from './components/icons';
-import { IconButton, Notice, Segments } from './components/ui';
-import { setTheme, theme } from './lib/theme';
+import { Notice, Segments } from './components/ui';
+import './styles/navigation.css';
 import { Viewport } from './components/Viewport';
 import { Connect } from './sections/Connect';
-import { Deploy } from './sections/Deploy';
+import { Evaluate } from './sections/Evaluate';
 import { Design } from './sections/Design';
 import { HangarSheet, HangarStage, Lineup } from './sections/Hangar';
 import { Robot } from './sections/Robot';
+import { Motions } from './sections/Motions';
+import { Device } from './sections/Device';
+import './styles/motions.css';
 import { Train } from './sections/Train';
 
-const SECTIONS: { key: Section; label: string }[] = [
-  { key: 'hangar', label: 'Hangar' },
-  { key: 'train', label: 'Train' },
-  { key: 'design', label: 'Design' },
-  { key: 'connect', label: 'Connect' },
-  { key: 'deploy', label: 'Deploy' },
-  { key: 'robot', label: 'Robot' },
-];
+const ProgramEditor = lazy(() => import('./sections/Program'));
+readAddress();
 
 export function App() {
   const [assets, setAssets] = useState<RobotAssets | null>(null);
@@ -69,22 +67,26 @@ export function App() {
     })();
   }, []);
 
-  // The address keeps the section, and the hangar's bay: #train, #hangar/luma_1.
+  // Keep shareable pages in history. Loading a link never starts a program.
+  const firstAddress = useRef(true);
   useEffect(() => {
-    const read = () => {
-      const [key, pick] = location.hash.slice(1).split('/');
-      if (SECTIONS.some((s) => s.key === key)) section.value = key as Section;
-      if (key === 'hangar' && pick) hangarPick.value = decodeURIComponent(pick);
-    };
-    read();
-    window.addEventListener('hashchange', read);
-    return () => window.removeEventListener('hashchange', read);
+    window.addEventListener('hashchange', readAddress);
+    return () => window.removeEventListener('hashchange', readAddress);
   }, []);
-  useSignalEffect(() => {
-    const pick = hangarPick.value;
-    const hash = section.value === 'hangar' && pick ? `#hangar/${encodeURIComponent(pick)}` : `#${section.value}`;
-    if (location.hash !== hash) history.replaceState(null, '', hash);
-  });
+  // Record the page before it is painted. Deferring this can make Back skip
+  // an editor when WebGL is still preparing the next viewport.
+  const hash = address();
+  useLayoutEffect(() => {
+    if (location.hash !== hash) {
+      if (firstAddress.current) history.replaceState(null, '', hash);
+      else history.pushState(null, '', hash);
+    }
+    firstAddress.current = false;
+  },[hash]);
+  useEffect(() => {
+    setPanel(true);
+    document.querySelector('.side')?.scrollTo(0, 0);
+  }, [section.value]);
 
   // Follow the server's robot: when the hangar loads another, the workspace is rebuilt around it.
   const wanted = activeRobot.value;
@@ -132,10 +134,37 @@ export function App() {
       if (event.key === 'Escape') {
         const hw = hardware.value;
         if (hw && (hw.state === 'armed' || hw.state === 'connected')) send({ type: 'hw.estop' });
+        window.dispatchEvent(new Event(RELEASE_CONTROLS));
         return;
       }
-      if (typing(event) || event.ctrlKey || event.metaKey || event.altKey) return;
       const key = event.key.toLowerCase();
+      if ((event.ctrlKey || event.metaKey) && key === 'k' && !(event.target as HTMLElement)?.isContentEditable) {
+        event.preventDefault();
+        overlay.value = 'search';
+        return;
+      }
+      if ((event.ctrlKey || event.metaKey) && key === ',') {
+        event.preventDefault();
+        overlay.value = 'settings';
+        return;
+      }
+      if (!preferences.value.shortcuts || typing(event) || overlay.value || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+      const page = sections.find(s => pages[s].key === key);
+      if (page) {
+        goTo(page);
+        return;
+      }
+      if (offline(section.value) || section.value==='hangar' || (key === ' ' && (event.target as HTMLElement)?.closest('button,summary,a,video'))) return;
+      if (viewMode.value === 'swarm') {
+        if (key === ' ' || key === 'r') {
+          event.preventDefault();
+          if (!event.repeat) {
+            if (key === ' ') clipPlaying.value = !clipPlaying.value;
+            else clipRevision.value++;
+          }
+        }
+        return;
+      }
       if (key === 'shift') {
         if (!held.has('shift')) {
           held.add('shift');
@@ -146,8 +175,6 @@ export function App() {
         send({ type: 'sim.play', playing: !simState.value.playing });
       } else if (key === 'r') {
         send({ type: 'sim.reset' });
-      } else if (['1', '2', '3', '4', '5', '6'].includes(key)) {
-        section.value = SECTIONS[Number(key) - 1].key;
       } else if ('wasdqe'.includes(key) && key.length === 1) {
         if (held.has(key) || event.repeat) return;
         const why = steerBlocked();
@@ -171,13 +198,26 @@ export function App() {
       held.clear();
       if (walking) steer();
     };
+    // Release steering when the live viewport gives way to an offline page.
+
+    const unsubscribe = section.subscribe((current) => {
+      if (current !== 'train') viewMode.value = 'live';
+      if (offline(current) || current==='hangar') blur();
+    });
+    const stopForClip = viewMode.subscribe(mode => { if (mode === 'swarm') blur(); });
+    const closeSteering = overlay.subscribe(open => { if (open) blur(); });
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
     window.addEventListener('blur', blur);
+    window.addEventListener(RELEASE_CONTROLS, blur);
     return () => {
+      unsubscribe();
+      closeSteering();
+      stopForClip();
       window.removeEventListener('keydown', down);
       window.removeEventListener('keyup', up);
       window.removeEventListener('blur', blur);
+      window.removeEventListener(RELEASE_CONTROLS, blur);
     };
   }, []);
 
@@ -185,7 +225,7 @@ export function App() {
     return (
       <div class="boot">
         <div class="wordmark">ISLAND MACHINES</div>
-        <p class="t-title">Isla Studio could not start</p>
+        <p class="t-title">Island Studio could not start</p>
         <p class="t-meta">{failure}</p>
         <button class="btn" type="button" onClick={() => location.reload()}>Try again</button>
       </div>
@@ -195,18 +235,34 @@ export function App() {
     return (
       <div class="boot" aria-busy="true">
         <div class="wordmark">ISLAND MACHINES</div>
-        <p class="boot-app">ISLA STUDIO</p>
-        <div class="boot-bar"><Segments count={12} done={loading.value === 'Preparing meshes' ? 8 : 3} current /></div>
+        <p class="boot-app">ISLAND STUDIO</p>
+        <div class="boot-bar"><Segments label="Loading robot" count={12} done={loading.value === 'Preparing meshes' ? 8 : 3} current /></div>
         <p class="t-meta" role="status">{loading.value}</p>
       </div>
     );
   }
 
   const current = section.value;
+  const robot=assets.meta.robot;
+  const unavailable= (!robot.feet.length && (current==='train' || current==='design' || current==='deploy')) ||
+    (robot.simulation_only && current==='connect');
   const hangar = current === 'hangar';
+  if (offline(current)) {
+    return (
+      <div class="app">
+        <Navigation />
+        {current === 'device' ? <Device /> : current === 'program' ? (
+          <Suspense fallback={<main class="studio-wait"><p role="status">Opening the program editor…</p></main>}>
+            <ProgramEditor />
+          </Suspense>
+        ) : <Motions runner={current === 'run'} />}
+        <Notice />
+      </div>
+    );
+  }
   return (
     <div class="app">
-      <TopBar />
+      <Navigation />
       <main class={`workspace${panel ? ' with-panel' : ''}${hangar ? ' in-hangar' : ''}`} key={assets.meta.robot.id}>
         {hangar ? <HangarStage panel={panel} /> : <Viewport assets={assets} />}
         {panel ? (
@@ -215,92 +271,44 @@ export function App() {
               <Icon name="fold" />
             </button>
             {hangar ? <HangarSheet /> : null}
+            {unavailable ? <div class="section">
+              <header class="section-head"><h1 class="t-headline">{pages[current].label}</h1></header>
+              <h2 class="t-title">{robot.name}</h2>
+              <p class="t-body">{current!=='connect'?'This tool evaluates balance and locomotion on mobile robots. Use Program to move this robot, read its sensors and inspect a simulated run.':'This model is set up for simulation only. Use Robot to inspect the joints or try a program on this computer.'}</p>
+              <button class="btn" onClick={()=>programFor(robot.id)}>Create a program</button>
+              <button class="btn ghost" onClick={()=>goTo('robot')}>Inspect joints</button>
+              <button class="text-control" onClick={()=>goTo('hangar')}>Choose another robot</button>
+            </div> : <>
             {current === 'train' ? <Train /> : null}
             {current === 'design' ? <Design /> : null}
             {current === 'connect' ? <Connect /> : null}
-            {current === 'deploy' ? <Deploy /> : null}
+            {current === 'deploy' ? <Evaluate /> : null}
             {current === 'robot' ? <Robot /> : null}
+            </>}
           </aside>
         ) : (
           <button class="side-unfold btn ghost" type="button" onClick={() => setPanel(true)}>
             <Icon name="chevron" />
-            {SECTIONS.find((s) => s.key === current)?.label}
+            {pages[current].label}
           </button>
         )}
         {hangar ? (
           <Lineup />
         ) : (
           <div class="right-col">
-            <Anatomy assets={assets} />
-            {current === 'train' ? <ChartsPanel /> : null}
+            {viewMode.value === 'live' && <Anatomy assets={assets} />}
+            {current === 'train' && !unavailable ? <ChartsPanel /> : null}
           </div>
         )}
-        <CommandBar />
         {switching ? (
           <div class="switching" role="status">
-            <Segments count={12} done={4} current />
-            <span>Loading {robots.value?.find((c) => c.id === switching)?.name ?? switching} for training</span>
+            <Segments label="Loading robot" count={12} done={4} current />
+            <span>Loading {robots.value?.find((c) => c.id === switching)?.name ?? switching}</span>
           </div>
         ) : null}
         {/* Elsewhere the notice sits under the live view's toolbar, which may wrap. */}
         {hangar ? <Notice /> : null}
       </main>
     </div>
-  );
-}
-
-/** Light or dark: names the mode it switches to, and shows that mode's icon. */
-function ThemeToggle() {
-  const next = theme.value === 'dark' ? 'light' : 'dark';
-  return <IconButton icon={next === 'light' ? 'sun' : 'moon'} label={`Switch to ${next} mode`} onClick={() => setTheme(next)} />;
-}
-
-function TopBar() {
-  const m = meta.value!;
-  const hw = hardware.value;
-  const hwState = hw?.state ?? 'disconnected';
-  const gpu = status.value?.gpu;
-  return (
-    <header class="topbar">
-      <div class="brand">
-        <span class="wordmark">ISLAND MACHINES</span>
-        <span class="app-name">Isla Studio</span>
-      </div>
-      <span class="robot-readout num" title={`${m.robot.name} is loaded for training`}>
-        {m.robot.name}
-        <span class="details"> · {m.info.total_mass.toFixed(1)} kg · {m.joints.filter((j) => j.motor).length} motors</span>
-      </span>
-      <nav class="tabs" role="tablist" aria-label="Sections">
-        {SECTIONS.map((s, i) => (
-          <button
-            key={s.key}
-            type="button"
-            role="tab"
-            aria-selected={section.value === s.key}
-            class={section.value === s.key ? 'on' : ''}
-            onClick={() => (section.value = s.key)}
-            title={`${s.label} (${i + 1})`}
-          >
-            {s.label}
-          </button>
-        ))}
-      </nav>
-      <div class="links">
-        <span class={`status ${connected.value ? 'ok' : 'fault'}`} title={connected.value ? 'Connected to the Isla Studio server' : 'Reconnecting to the server'}>
-          {connected.value ? 'Sim' : 'Offline'}
-        </span>
-        <span class={`status ${hwState === 'armed' ? 'busy' : hwState === 'connected' ? 'ok' : hwState === 'fault' ? 'fault' : 'off'}`}>
-          Robot {hwState === 'armed' ? 'armed' : hwState === 'connected' ? 'relaxed' : hwState === 'fault' ? 'stopped' : 'off'}
-        </span>
-        <span class={`status ${gpu?.ready ? 'ok' : 'off'}`} title={gpu?.ready ? gpu.name ?? '' : gpu?.problem ?? 'Processor'}>
-          {gpu?.ready ? 'GPU' : 'CPU'}
-        </span>
-      </div>
-      <ThemeToggle />
-      <button class="estop" type="button" onClick={estop} title="Emergency stop: relaxes every motor of the connected robot (Esc)">
-        <Icon name="stop" size={18} />
-        E-stop
-      </button>
-    </header>
   );
 }

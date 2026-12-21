@@ -52,11 +52,11 @@ export function Tested({ run }: { run: string }) {
       {busy ? (
         <>
           <Segments count={16} done={5} current label="Testing" />
-          <p class="t-meta">Testing now: every speed, shoves from eight sides, and the loads on every part. A few minutes.</p>
+          <p class="t-meta">Testing the policy in simulation. Results can take a few minutes.</p>
         </>
       ) : report ? null : (
         <p class="t-meta">
-          Not tested yet. The test puts the policy through every speed it learned, shoves it from eight sides, and records the forces on the shock absorbers and motors: the numbers to buy parts by.
+          No evaluation yet. This longer simulation measures performance and loads for the selected skill. You can keep working during the test.
         </p>
       )}
       {report ? <Results report={report} /> : null}

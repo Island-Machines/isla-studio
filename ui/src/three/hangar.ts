@@ -16,7 +16,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import type { RobotAssets } from '../lib/robot';
 import { staticRobot } from './parts';
-import { PALETTES, type Theme } from './theme';
+import { palette, type Theme, type Skin } from './theme';
 import { gridMaterial } from './viewport';
 
 const RED = 0xff2b2b;
@@ -27,7 +27,7 @@ const GLOW = new THREE.Color(SIGNAL.r * 7, SIGNAL.g, SIGNAL.b);
 /** The bay's own colours. By day (light) there is no bloom to carry a glow: plain accent
  * lines, a pale platform, and the light cone left out, as white light does not show on white. */
 const BAY = {
-  dark: { grid: [0.12, 0.24], disc: 0x0c0c0c, metalness: 0.75, roughness: 0.32, grey: 0x5c5c5c, dim: 0x2a2a2a, box: 0x3a3a3a, ground: 0x080808, fill: 0.2, shadow: 0.5 },
+  dark: { grid: [0.12, 0.24], disc: 0x0c0c0c, metalness: 0.4, roughness: 0.68, grey: 0x5c5c5c, dim: 0x2a2a2a, box: 0x3a3a3a, ground: 0x080808, fill: 0.2, shadow: 0.5 },
   light: { grid: [0.74, 0.56], disc: 0xd6d6d2, metalness: 0.15, roughness: 0.6, grey: 0x8e8e8a, dim: 0xc4c4c0, box: 0xb0b0ac, ground: 0x8f9092, fill: 0.5, shadow: 0.28 },
 } as const;
 const TURN = 0.1; // rad/s.
@@ -51,8 +51,11 @@ export class HangarView {
   readonly scene = new THREE.Scene();
   readonly camera: THREE.PerspectiveCamera;
   readonly controls: OrbitControls;
+  private framingAngle=0.5;
   private composer: EffectComposer;
   private turntable = new THREE.Group();
+  private environment: THREE.WebGLRenderTarget;
+  private shared=new Set<THREE.BufferGeometry>();
   private robot: THREE.Group | null = null;
   private platform: THREE.Group | null = null;
   private rig: THREE.Group | null = null;
@@ -72,8 +75,17 @@ export class HangarView {
   private resizeObserver: ResizeObserver;
   private raf = 0;
   private last = 0;
-  private holdUntil = 0;
-  private reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  private interacting = false;
+  private resumeTimer = 0;
+  private reduced = false;
+  private accent = RED;
+
+  setReducedMotion(reduced: boolean) {
+    if (this.reduced === reduced) return;
+    this.reduced = reduced;
+    this.requestDraw();
+    if (reduced && this.scanStart >= 0) this.scan(this.scanStart + SCAN_MS);
+  }
   private theme: Theme = 'dark';
   private grid: THREE.Mesh;
   private shadowFloor: THREE.Mesh;
@@ -87,13 +99,17 @@ export class HangarView {
     // No tone mapping: filmic curves turn a bright red orange. Lights stay below clipping instead.
     r.toneMapping = THREE.NoToneMapping;
     r.shadowMap.enabled = true;
-    r.shadowMap.type = THREE.PCFSoftShadowMap;
+    r.shadowMap.type = THREE.PCFShadowMap;
     r.localClippingEnabled = true;
     this.renderer = r;
     this.scene.background = new THREE.Color(0x050505);
     this.scene.fog = new THREE.Fog(0x050505, 6, 16);
     const pmrem = new THREE.PMREMGenerator(r);
-    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    const room=new RoomEnvironment();
+    this.environment=pmrem.fromScene(room,.04);
+    this.scene.environment=this.environment.texture;
+    room.dispose();
+    pmrem.dispose();
     this.scene.environmentIntensity = 0.12;
 
     this.camera = new THREE.PerspectiveCamera(30, 1, 0.05, 60);
@@ -103,8 +119,18 @@ export class HangarView {
     this.controls.dampingFactor = 0.08;
     this.controls.enablePan = false;
     this.controls.maxPolarAngle = Math.PI * 0.495;
-    this.controls.addEventListener('start', () => (this.holdUntil = Infinity));
-    this.controls.addEventListener('end', () => (this.holdUntil = performance.now() + RESUME_MS));
+    this.controls.addEventListener('change', this.requestDraw);
+    this.controls.addEventListener('start', () => {
+      clearTimeout(this.resumeTimer);
+      this.interacting = true;
+    });
+    this.controls.addEventListener('end', () => {
+      clearTimeout(this.resumeTimer);
+      this.resumeTimer = window.setTimeout(() => {
+        this.interacting = false;
+        if (!this.reduced && this.robot) this.requestDraw();
+      }, RESUME_MS);
+    });
 
     const grid = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), gridMaterial());
     grid.renderOrder = -1;
@@ -135,19 +161,17 @@ export class HangarView {
 
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(canvas);
-    canvas.addEventListener('dblclick', () => this.frameRobot());
+    canvas.addEventListener('dblclick', this.frameRobot);
     this.resize();
-    this.raf = requestAnimationFrame(this.loop);
   }
 
   /** Bring a robot into the bay. */
   show(assets: RobotAssets, design: Record<string, number>): void {
     if (this.robot) {
       this.turntable.remove(this.robot);
-      this.robot.traverse((o) => {
-        if (o instanceof THREE.Mesh) (o.material as THREE.Material).dispose();
-      });
+      disposeTree(this.robot,this.shared);
     }
+    this.shared=new Set(assets.solids);
     const robot = staticRobot(assets, design);
     const box = new THREE.Box3().setFromObject(robot);
     const center = box.getCenter(new THREE.Vector3());
@@ -157,6 +181,7 @@ export class HangarView {
     this.reach = Math.hypot(size.x, size.y) / 2;
     this.radius = Math.max(0.36, 0.62 * Math.hypot(size.x, size.y), 0.26 * this.height);
     this.front.copy(robot.userData.front as THREE.Vector3);
+    this.framingAngle=assets.meta.robot.fixed_base?1.25:0.55;
     this.robot = robot;
     this.turntable.add(robot);
     this.buildPlatform();
@@ -181,20 +206,22 @@ export class HangarView {
   }
 
   /** Recolour the bay for the dark or the light theme. */
-  setTheme(theme: Theme): void {
+  setTheme(theme: Theme, skin: Skin): void {
     this.theme = theme;
-    const p = PALETTES[theme];
+    this.requestDraw();
+    const p = palette(theme,skin);
+    this.accent = p.accent;
     (this.scene.background as THREE.Color).set(p.background);
     (this.scene.fog as THREE.Fog).color.set(p.background);
     const grid = (this.grid.material as THREE.ShaderMaterial).uniforms;
     // The bay is lit without tone mapping, so its floor needs less grey than the stage's to read the same.
-    [grid.minorGrey.value, grid.majorGrey.value] = BAY[theme].grid;
+    [grid.minorGrey.value, grid.majorGrey.value] = skin === 'education' ? (theme === 'light' ? [.84,.70] : [.21,.32]) : BAY[theme].grid;
     (this.shadowFloor.material as THREE.ShadowMaterial).opacity = BAY[theme].shadow;
     this.bloom.enabled = p.bloom > 0;
     // Added light shows on black but not on a pale ground: by day the scanner is painted on.
     for (const mesh of [this.scanRing, this.scanGlow]) {
       const material = mesh.material as THREE.MeshBasicMaterial;
-      material.blending = theme === 'light' ? THREE.NormalBlending : THREE.AdditiveBlending;
+      material.blending = !p.bloom ? THREE.NormalBlending : THREE.AdditiveBlending;
       material.needsUpdate = true;
     }
     (this.scanRing.material as THREE.MeshBasicMaterial).color.copy(this.glow());
@@ -206,7 +233,7 @@ export class HangarView {
 
   /** Red lines: brighter than white can be in the dark, for the bloom to take; the accent by day. */
   private glow(): THREE.Color {
-    return this.theme === 'light' ? new THREE.Color(PALETTES.light.accent) : GLOW.clone();
+    return this.theme === 'dark' && this.accent === RED ? GLOW.clone() : new THREE.Color(this.accent);
   }
 
   /** Room the HUD takes (px): the panel on the left, the bays along the bottom or the top. */
@@ -217,7 +244,8 @@ export class HangarView {
     this.frameRobot();
   }
 
-  frameRobot(): void {
+  private frameRobot = () => {
+    this.requestDraw();
     const w = this.canvas.clientWidth || 1, h = this.canvas.clientHeight || 1;
     const freeH = Math.max(120, h - this.inset.bottom - this.inset.top - 40);
     const freeW = Math.max(160, w - this.inset.left - 40);
@@ -236,15 +264,13 @@ export class HangarView {
     fog.near = distance * 1.1;
     fog.far = distance * 3.2;
     this.controls.update();
-  }
+  };
 
   /** An empty bay, waiting for a robot: the platform and rig without one. */
   clear(): void {
     if (this.robot) {
       this.turntable.remove(this.robot);
-      this.robot.traverse((o) => {
-        if (o instanceof THREE.Mesh) (o.material as THREE.Material).dispose();
-      });
+      disposeTree(this.robot,this.shared);
       this.robot = null;
     }
     this.height = 1.0;
@@ -261,26 +287,40 @@ export class HangarView {
   /** Along the floor, from the robot towards the camera's first view: ahead of it, a little to its left. */
   private viewDirection(): THREE.Vector3 {
     const side = new THREE.Vector3(0, 0, 1).cross(this.front).normalize();
-    return this.front.clone().multiplyScalar(Math.cos(0.5)).addScaledVector(side, Math.sin(0.5)).normalize();
+    return this.front.clone().multiplyScalar(Math.cos(this.framingAngle)).addScaledVector(side, Math.sin(this.framingAngle)).normalize();
   }
 
   dispose(): void {
+    clearTimeout(this.resumeTimer);
+    this.canvas.removeEventListener('dblclick', this.frameRobot);
+    this.controls.removeEventListener('change', this.requestDraw);
     cancelAnimationFrame(this.raf);
     this.resizeObserver.disconnect();
     this.controls.dispose();
+    disposeTree(this.scene,this.shared);
+    this.environment.dispose();
+    for(const pass of this.composer.passes) pass.dispose();
     this.composer.dispose();
     this.renderer.dispose();
   }
 
+  // OrbitControls emits changes during damping. A stationary model needs no
+  // further draws until the next resize, selection, camera or theme change.
+  private requestDraw = () => {
+    if (!this.raf) this.raf = requestAnimationFrame(this.loop);
+  };
+
   private loop = (now: number) => {
-    this.raf = requestAnimationFrame(this.loop);
+    this.raf = 0;
     const dt = this.last ? Math.min(0.05, (now - this.last) / 1000) : 0;
     this.last = now;
-    if (!this.reduced && now > this.holdUntil) this.turntable.rotation.z += TURN * dt;
+    const rotating = this.robot && !this.reduced && !this.interacting;
+    if (rotating) this.turntable.rotation.z += TURN * dt;
     if (this.scanStart >= 0) this.scan(now);
     this.controls.update();
     this.composer.render();
     if (this.onFrame) this.onFrame(this.robot ? this.screenBox() : null);
+    if (rotating || this.scanStart >= 0) this.requestDraw();
   };
 
   /** The robot's place on the canvas: a cylinder around it as it turns, and its axis. */
@@ -455,12 +495,14 @@ export class HangarView {
 
   /** The bay's lights, placed from where the robot faces. */
   private buildLights(): void {
+    disposeTree(this.lights);
     this.lights.clear();
     const H = this.height;
+    // Match the light angle at all robot scales so the rim won't reflect into the camera.
     const front = this.front.clone();
     const side = new THREE.Vector3(0, 0, 1).cross(front).normalize();
     const key = new THREE.DirectionalLight(0xffffff, 1.0);
-    key.position.copy(front.clone().multiplyScalar(2.4).addScaledVector(side, 1.6).setZ(H * 3));
+    key.position.copy(front.clone().multiplyScalar(2.4).addScaledVector(side, 1.6).setZ(3));
     key.castShadow = true;
     key.shadow.mapSize.set(2048, 2048);
     const reach = Math.max(1.5, H * 1.4);
@@ -468,7 +510,7 @@ export class HangarView {
     key.shadow.bias = -0.0005;
     key.shadow.normalBias = 0.02;
     const rim = new THREE.DirectionalLight(0xffffff, 1.15);
-    rim.position.copy(front.clone().multiplyScalar(-3).addScaledVector(side, -1.2).setZ(H * 2.2));
+    rim.position.copy(front.clone().multiplyScalar(-3).addScaledVector(side, -1.2).setZ(2.9));
     const pool = new THREE.SpotLight(0xffffff, 2.2 * H * H, 0, 0.5, 0.75, 2);
     pool.position.set(0, 0, H * 2.6);
     pool.target.position.set(0, 0, 0);
@@ -480,6 +522,7 @@ export class HangarView {
   private resize(): void {
     const w = this.canvas.clientWidth, h = this.canvas.clientHeight;
     if (!w || !h) return;
+    this.requestDraw();
     this.renderer.setSize(w, h, false);
     this.composer.setSize(w, h);
     this.camera.aspect = w / h;
@@ -489,10 +532,12 @@ export class HangarView {
   }
 }
 
-function disposeTree(root: THREE.Object3D): void {
+function disposeTree(root: THREE.Object3D,shared?:Set<THREE.BufferGeometry>): void {
   root.traverse((o) => {
+    if(o instanceof THREE.DirectionalLight) o.shadow.dispose();
+    if(o instanceof THREE.InstancedMesh) o.dispose();
     if (o instanceof THREE.Mesh || o instanceof THREE.Line) {
-      o.geometry.dispose();
+      if(!shared?.has(o.geometry)) o.geometry.dispose();
       (o.material as THREE.Material).dispose();
     }
   });

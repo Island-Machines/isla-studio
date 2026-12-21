@@ -89,6 +89,8 @@ export function edgesFor(geom: GeomMeta, assets: RobotAssets): THREE.BufferGeome
 
 /** Finishes of the CAD materials Island Machines' robots use. */
 const FINISHES: Record<string, THREE.MeshStandardMaterialParameters> = {
+  bearing: {color:0x27282b, roughness:.36, metalness:.45},
+  ring: {color:0xff2b2b, roughness:.46, metalness:.18},
   component_white: { color: 0xcfcfcf, roughness: 0.52, metalness: 0.04 },
   carbon_fiber_dark_gray: { color: 0x24262a, roughness: 0.32, metalness: 0.35 },
   component_metal: { color: 0x9a9da3, roughness: 0.28, metalness: 0.85 },

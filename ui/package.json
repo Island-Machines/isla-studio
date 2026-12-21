@@ -1,24 +1,34 @@
 {
-  "name": "isla-studio-ui",
+  "name": "island-studio-ui",
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Isla Studio's interface: the screens its Python server shows in your browser, on your own computer.",
+  "description": "Island Studio's interface: the screens its Python server shows in your browser, on your own computer.",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:classroom": "node --test --test-skip-pattern=\"^Motion Library,\" ../tests/motions_browser.cjs",
+    "test:workspace": "node --test ../tests/motions_browser.cjs"
   },
   "dependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-python": "^6.2.1",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.3",
+    "@lezer/highlight": "^1.2.5",
     "@preact/signals": "^2.11.4",
     "preact": "^11.1.0",
     "three": "^0.187.0"
   },
   "devDependencies": {
-    "@preact/preset-vite": "^2.10.6",
+    "@prefresh/vite": "^2.4.12",
     "@types/three": "^0.186.0",
+    "playwright-core": "1.66.1",
     "typescript": "^7.0.2",
-    "vite": "^8.3.5"
+    "vite": "^8.4.4"
   }
 }

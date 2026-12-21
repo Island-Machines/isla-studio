@@ -1,0 +1,183 @@
+/* Futuristic uses the original monochrome scales. The other two palettes use
+   the same component tokens, so an editor, plot and model change together. */
+:root[data-skin=education][data-theme=light] {
+  --black: #fff; --white: #112b4a; --steel: #284462; --dim: #526985; --hint: #435d79;
+  --accent: #1557b8; --accent-dim: #0a418d; --accent-deep: #daeaff;
+  --accent-faint: #f1f7ff; --accent-wash: #e9f2ff;
+  --grid: #d5e1ee; --rule: #91a6bf; --track: #e0e9f3; --idle: #cddbe9; --neutral: #617994;
+  --surface: #f3f7fc; --surface-hover: #e8f1fd; --hover: #eef4fc;
+  --panel: #fff; --tag: #ffffffed; --scrim: #ffffff00; --veil: #eaf2ffcc;
+  --blueprint: #ebf3fd; --leader: #1f5185b0;
+  --chart-grid: #d6e4f5; --curve-area: #1463cc16; --band: #236adb35; --ramp-lo: #8ca5c0; --ramp-hi: #112b4a;
+  --motion: #006d5c; --time: #945000; --control: #6d44aa;
+  --danger: #b31c29; --warning-bg: #ffebe8;
+}
+:root[data-skin=education][data-theme=dark] {
+  --black: #101d30; --white: #f7faff; --steel: #d3e2f5; --dim: #adc1d9; --hint: #b3c9e3;
+  --accent: #8cc4ff; --accent-dim: #b8dbff; --accent-deep: #1e416c;
+  --accent-faint: #152e50; --accent-wash: #1a355a;
+  --grid: #30435d; --rule: #667f9d; --track: #223751; --idle: #375171; --neutral: #92aac8;
+  --surface: #172a42; --surface-hover: #233e60; --hover: #1b324e;
+  --panel: #101d30; --tag: #11233cee; --scrim: #101d3000; --veil: #081322cb;
+  --blueprint: #172c49; --leader: #deecffc0;
+  --chart-grid: #344e6e; --curve-area: #8dc9ff21; --band: #8dc9ff33; --ramp-lo: #648cb1; --ramp-hi: #ecf5ff;
+  --motion: #6de6c2; --time: #ffcc71; --control: #c8afff;
+  --danger: #ff9d9d; --warning-bg: #521926;
+}
+:root[data-skin=contrast][data-theme=dark] {
+  --black:#000; --white:#fff; --steel:#fff; --dim:#e5e5e5; --hint:#fff;
+  --accent:#ffea49; --accent-dim:#ffe23f; --accent-deep:#433909;
+  --accent-faint:#282500; --accent-wash:#282500;
+  --grid:#888; --rule:#ddd; --idle:#888; --neutral:#bbb; --track:#202020;
+  --surface:#111; --surface-hover:#2f2f2f; --hover:#262626;
+  --leader:#fff; --blueprint:#000; --chart-grid:#707070; --band:#ffea494a; --curve-area:#ffea4922;
+  --danger:#ffa5ad; --warning-bg:#470009;
+}
+:root[data-skin=contrast][data-theme=light] {
+  --black:#fff; --white:#000; --steel:#000; --dim:#242424; --hint:#000;
+  --accent:#002ab2; --accent-dim:#001c79; --accent-deep:#dae7ff;
+  --accent-faint:#eaf2ff; --accent-wash:#eaf2ff;
+  --grid:#666; --rule:#111; --idle:#777; --neutral:#474747; --track:#eaeaea;
+  --surface:#fff; --surface-hover:#e1edff; --hover:#e6efff;
+  --leader:#000; --blueprint:#fff; --chart-grid:#777; --band:#002ab23b; --curve-area:#002ab218;
+  --danger:#910012; --warning-bg:#ffe3e3;
+}
+:root[data-skin=contrast] {
+  --panel:var(--black); --tag:var(--black); --motion:var(--accent); --control:var(--accent); --time:var(--white);
+}
+:root:is([data-skin=education],[data-skin=contrast]) {
+  --hud:var(--body); --display:var(--body);
+  --code-fn:var(--accent); --code-string:var(--motion); --code-keyword:var(--control); --code-number:var(--time);
+  --neon-line:none; --neon-text:none; --tube-white:none; --glow-dot:none; --glow-marker:none;
+  --glow-marker-white:none; --glow-filter:none; --glow-filter-small:none;
+}
+/* Always reserve red for faults and the stop control, irrespective of skin. */
+:root:not([data-skin=futuristic]) :is(.estop, .error-line, .status.fault, .station.fault, .anatomy-facts .fault, .notice.error) {
+  --accent:var(--danger); --accent-deep:var(--warning-bg);
+}
+:root:not([data-skin=futuristic]) .estop {
+  background:#ba1d2d; color:white; border-color:#ba1d2d; letter-spacing:.02em; text-transform:none;
+}
+:root:not([data-skin=futuristic]) .estop:hover {background:#940f1d;}
+:root[data-skin=contrast] .estop {border:2px solid var(--white);}
+:root[data-skin=contrast] :is(.btn, .input, .bay, .run-row) {border-width:2px;}
+:root[data-skin=contrast] :focus-visible {outline:3px solid var(--accent);outline-offset:2px;}
+:root[data-skin=contrast] .tabs .on {text-decoration:underline;text-underline-offset:.2em;}
+:root[data-skin=contrast] .status.fault::before {animation:none;}
+
+:root:not([data-skin=futuristic]) :is(.btn, .t-label, .field>span, .seg-choice button, .block-title, .table th, .readout dt, .bay-name, .scope-label) {
+  letter-spacing:normal; text-transform:none;
+}
+:root:not([data-skin=futuristic]) :is(.t-display,.t-headline,.app-name) {font-weight:600;letter-spacing:-.02em;text-transform:none;}
+:root:not([data-skin=futuristic]) .app-name {font-size:1.16rem;}
+:root:not([data-skin=futuristic]) .brand {gap:3px;}
+:root:not([data-skin=futuristic]) .wordmark {letter-spacing:.15em; font-weight:600;}
+:root:not([data-skin=futuristic]) .t-label {font-size:.84rem; font-weight:600;}
+:root:not([data-skin=futuristic]) .field>span {font-size:.85rem;}
+:root:not([data-skin=futuristic]) .bay-name {font-weight:600;}
+:root:not([data-skin=futuristic]) .btn {font-weight:600;}
+:root[data-skin=education] :is(.btn, .estop, .input, .nav-icon, .motion-canvas, .python-editor .cm-editor, .motion-video) {border-radius:7px;}
+:root[data-skin=education] .seg-choice {border-radius:7px;}
+:root[data-skin=education] .seg-choice button:first-child {border-radius:6px 0 0 6px;}
+:root[data-skin=education] .seg-choice button:last-child {border-radius:0 6px 6px 0;}
+:root[data-skin=education] .seg-choice button[aria-pressed=true] {color:var(--accent); box-shadow:none;}
+:root[data-skin=education] .input {border-color:var(--rule);}
+:root[data-skin=education] .input:focus {border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-deep);}
+:root[data-skin=education] :is(.nav-popover, .hud-panel, .bay) {border-radius:12px;}
+:root[data-skin=education] .nav-popover {background:var(--black); border-color:var(--grid); box-shadow:0 12px 36px #0a233526,0 2px 6px #0a233516;}
+:root[data-skin=education] .nav-icon[aria-expanded=true] {background:var(--accent-deep);color:var(--accent);}
+:root[data-skin=education] .tabs .on {background:var(--surface);color:var(--accent);}
+:root[data-skin=education] .tabs .on::after {inset-inline:0;}
+:root[data-skin=education] :is(.tabs>.run,.home-row:nth-child(1),.status.ok) {--accent:var(--motion);}
+:root[data-skin=education] :is(.tabs>.train,.home-row:nth-child(2)) {--accent:var(--control);}
+:root[data-skin=education] .home-row > .icon:first-child {box-sizing:content-box;padding:9px;border-radius:10px;background:color-mix(in srgb,var(--accent) 10%,var(--black));}
+:root[data-skin=education] .home-row {padding-inline:3px;}
+:root[data-skin=education] .bay {background:var(--panel);}
+:root[data-skin=education] .bay.on {background:var(--accent-faint);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);}
+:root[data-skin=education] .bay:hover {border-color:var(--accent);}
+:root[data-skin=education] .bay.brackets::before,:root[data-skin=education] .bay.brackets::after {display:none;}
+:root[data-skin=education] .bay-import {border-style:dashed;border-color:var(--rule);}
+:root[data-skin=education] .run-row[aria-current=true] {background:var(--accent-faint);}
+:root[data-skin=education] .program-steps li {--step:var(--motion);padding:10px 12px 14px;background:color-mix(in srgb,var(--step) 5%,var(--black));margin-bottom:10px;border-radius:7px;border-top:none;}
+:root[data-skin=education] .program-steps li[data-action=wait] {--step:var(--time);}
+:root[data-skin=education] .program-steps li[data-action=home] {--step:var(--control);}
+:root[data-skin=education] .program-steps li[aria-current] {outline:2px solid var(--accent);}
+:root[data-skin=education] .program-steps :is(.step-index,h3) {color:var(--step);font-weight:600;}
+:root[data-skin=education] .program-steps .step-index {
+  display:inline-grid; place-items:center; flex:none; width:28px; height:26px; padding:0; margin-right:5px;
+  background:var(--step); color:var(--black); font-size:.81rem; border-radius:6px;
+}
+:root[data-skin=education] input[type=range]::-webkit-slider-thumb {border-radius:50%; height:16px;width:16px; margin-top:-7px;}
+:root[data-skin=education] input[type=range]::-moz-range-thumb {border-radius:50%; height:12px;width:12px;}
+:root[data-skin=education] .program-steps .input {background-color:var(--black);}
+:root[data-skin=education] .program-page .add-actions .btn {height:37px;}
+:root[data-skin=education] .program-page .program-output {background:var(--surface);}
+:root[data-skin=education] .program-output .motion-canvas {border-color:var(--grid);}
+:root[data-skin=education] .motion-view>.mode-row>.btn {background:var(--accent);color:var(--black);}
+:root[data-skin=education] .motion-view>.mode-row>.btn:hover:not(:disabled) {background:var(--white);border-color:var(--white);}
+:root[data-skin=education] .motion-view>.mode-row>.btn:disabled {background:var(--track);color:var(--dim);}
+@media(min-width:1021px) {
+  :root:not([data-skin=futuristic]) .bay-name {font-size:.87rem;}
+  :root:not([data-skin=futuristic]) .t-headline {font-size:1.23rem;}
+  :root:not([data-skin=futuristic]) .hangar-name {font-size:1.68rem;}
+}
+@media(max-width:1020px) {
+  :root:not([data-skin=futuristic]) .brand .app-name {font-size:.95rem;}
+}
+@media(max-width:580px) {
+  :root:not([data-skin=futuristic]) .brand .app-name {font-size:.91rem;}
+  :root[data-skin=education] .side {border-radius:0;}
+  :root[data-skin=education] .program-steps li {padding-inline:7px;}
+}
+@media(max-width:380px) {
+  :root:not([data-skin=futuristic]) .brand .app-name {font-size:.84rem;}
+  :root[data-skin=education] .program-steps header {gap:1px;}
+}
+:root[data-motion=reduced] *, :root[data-motion=reduced] *::before, :root[data-motion=reduced] *::after {
+  animation:none !important; transition:none !important; scroll-behavior:auto !important;
+}
+
+/* Settings stays beside the workspace so changes are visible immediately. */
+.visually-hidden {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+.settings-panel {width:min(432px,calc(100vw - 22px)); display:flex;flex-direction:column;gap:17px;}
+.settings-panel > * {flex:none;}
+.settings-panel fieldset {border:none;padding:0;margin:0;min-width:0;}
+.settings-panel legend {color:var(--white);font:600 .94rem/1.5 var(--body);padding:0;margin-bottom:8px;}
+.settings-panel small {font-weight:400;color:var(--hint);display:block;font-size:.8rem;line-height:1.45;margin-top:2px;}
+.settings-panel label,.settings-panel .text-control {cursor:pointer; font-family:var(--body);font-size:.9rem;line-height:1.32;}
+.skin-list {display:flex;flex-direction:column;gap:4px;}
+.skin-list label,.mode-pick label {position:relative;display:flex;align-items:center;color:var(--white);padding:9px;border:1px solid var(--grid);font-weight:500;}
+.skin-list label {gap:12px;}
+.skin-list label>.icon {color:var(--accent);margin-left:auto;}
+.skin-list input,.mode-pick input {position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;}
+.mode-pick {display:grid;grid-template-columns:repeat(3,1fr); gap:5px;}
+.mode-pick label {justify-content:center;gap:7px;min-height:40px;font-size:.86rem;}
+.settings-panel fieldset label:hover {background:var(--surface);}
+.settings-panel fieldset label:has(:checked) {border-color:var(--accent);background:var(--accent-faint);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);}
+.settings-panel fieldset label:focus-within:has(:focus-visible) {outline:2px solid var(--accent);outline-offset:2px;}
+:root[data-skin=education] .settings-panel fieldset label {border-radius:7px;}
+.skin-sample {flex:none;width:58px; height:38px;display:grid;grid-template-columns:1fr 1.7fr;gap:3px;padding:6px;background:#edf5ff;border:1px solid #a3bbd6;border-radius:4px;}
+.skin-sample i {background:#1b5cc6;grid-column:1;border-radius:1px;}
+.skin-sample i:nth-child(2) {background:#07846e;grid-row:2;}
+.skin-sample i:nth-child(3) {grid-column:2;grid-row:1/3;background:#bedaff;}
+.skin-sample[data-sample=futuristic] {background:#080808; border-color:#555;border-radius:0;}
+.skin-sample[data-sample=futuristic] i:first-child {background:#ff3030;}
+.skin-sample[data-sample=futuristic] i:nth-child(2) {background:#dedede;}
+.skin-sample[data-sample=futuristic] i:nth-child(3) {background:#222;border:1px solid #fd3535;}
+.skin-sample[data-sample=contrast] {background:#000;border:1px solid #898989;border-radius:0;}
+.skin-sample[data-sample=contrast] i {background:white;}
+.skin-sample[data-sample=contrast] i:nth-child(3) {background:#ffeb47;}
+.settings-options {border-block:1px solid var(--grid);padding:8px 0;}
+.settings-options label {display:flex;gap:12px;align-items:center;justify-content:space-between;padding-block:8px;color:var(--white);font-weight:500;}
+.settings-options input {width:21px; height:21px;accent-color:var(--accent); flex:none;cursor:pointer;}
+.settings-options select.input {height:34px;font-size:.9rem;}
+.settings-panel .text-control {flex:none;color:var(--accent);font-size:.86rem;font-weight:600;border:0;background:none;padding:6px 1px;}
+.settings-panel .text-control:hover {text-decoration:underline;}
+.settings-panel .mode-row {gap:8px;}
+@media(max-width:480px) {
+  .settings-panel {padding:14px;gap:12px;}
+  .skin-list label {gap:9px;}
+  .skin-sample {width:44px;height:32px;}
+  .mode-pick label {gap:4px;padding-inline:1px;}
+  .settings-panel .mode-row:last-of-type {flex-wrap:wrap;}
+}

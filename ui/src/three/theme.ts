@@ -66,3 +66,22 @@ export const PALETTES: Record<Theme, Palette> = {
     lineGain: 2.4,
   },
 };
+
+export type Skin = 'education' | 'futuristic' | 'contrast';
+
+/** Keep the model's own materials while matching its floor, markers and outlines to the UI. */
+export function palette(mode: Theme, skin: Skin): Palette {
+  const base = PALETTES[mode];
+  if (skin === 'futuristic') return base;
+  const light = mode === 'light';
+  if (skin === 'contrast') return {
+    ...base, background: light ? 0xffffff : 0x000000, accent: light ? 0x002ab2 : 0xffe441,
+    ink: light ? 0x000000 : 0xffffff, lineGain: 2.65, bloom: 0,
+  };
+  return {
+    ...base, background: light ? 0xe9f1fb : 0x112137, accent: light ? 0x205dcb : 0x79c0ff,
+    ink: light ? 0x152e51 : 0xdbeeff, ring: light ? 0x7f98bc : 0x536e94,
+    tick: light ? 0x355989 : 0x7291bc, gridMinor: light ? .83 : .2, gridMajor: light ? .68 : .32,
+    bloom: 0,
+  };
+}

@@ -40,6 +40,10 @@ export interface RobotView {
   id: string;
   name: string;
   aliases?: string[];
+  drive?: import('./program').Drive;
+  fixed_base: boolean;
+  simulation_only: boolean;
+  feet: { side: string }[];
   about: string;
   frame: { forward: string; left: string };
   mass: { target_total?: number; note?: string };
@@ -219,6 +223,9 @@ export interface RobotCard {
   name: string;
   about: string;
   imported: boolean;
+  drive?: import('./program').Drive;
+  fixed_base: boolean;
+  simulation_only: boolean;
   active: boolean;
   runs: number;
   policies: number;
@@ -234,7 +241,7 @@ export interface RobotCard {
   feet: number;
   struts: number;
   rods: number;
-  actuators: { type: string; label: string; count: number; peak_torque: number; gear_ratio: number | null }[];
+  actuators: { type: string; label: string; unit:'N'|'N·m'; count: number; peak_torque: number; gear_ratio: number | null }[];
   peak_torque: number;
   design: string[];
   stands_alone: boolean;

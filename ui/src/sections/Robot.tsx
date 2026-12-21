@@ -3,7 +3,9 @@
 import { useState } from 'preact/hooks';
 import { api } from '../lib/api';
 import { fixed, jointLabel } from '../lib/format';
-import { meta, say } from '../lib/store';
+import { isWheel } from '../lib/program';
+import { programFor } from '../lib/navigation';
+import { meta, say, selection, status, hardware } from '../lib/store';
 import type { MotorView } from '../lib/types';
 import { Icon } from '../components/icons';
 import { Action, Readout } from '../components/ui';
@@ -11,10 +13,13 @@ import { Action, Readout } from '../components/ui';
 export function Robot() {
   const m = meta.value!;
   const r = m.robot;
+  const editable=status.value?.operator_robot===r.id && hardware.value?.state==='disconnected';
   const [motors, setMotors] = useState<MotorView[]>(r.motors);
   const [dirty, setDirty] = useState(false);
   const types = Object.entries(r.actuator_types);
-  const count = (type: string) => r.motors.filter((x) => x.type === type).length;
+  const groups=types.flatMap(([key,type])=>[false,true].map(slide=>({
+    key,type,slide,count:m.joints.filter(j=>j.motor?.type===key && (j.type===2)===slide).length,
+  })).filter(g=>g.count));
   const speeds = types.some(([, t]) => t.no_load_speed);
 
   function edit(joint: string, change: Partial<MotorView>): void {
@@ -40,6 +45,7 @@ export function Robot() {
         <h1 class="t-headline">{r.name}</h1>
       </header>
       <p class="t-body">{r.about}</p>
+      {r.drive && <p class="t-meta">Wheel radius {fixed(r.drive.radius_m*1000)} mm · centres {fixed(r.drive.track_m*1000)} mm apart. Wheel targets are angular speeds.</p>}
       <div class="readout-grid">
         <Readout label="Mass" value={fixed(m.info.total_mass, 2)} unit="kg" />
         {m.info.virtual_mass > 0 ? (
@@ -55,6 +61,22 @@ export function Robot() {
       {r.mass.note ? <p class="t-meta">{r.mass.note}</p> : null}
 
       <section class="block">
+        <h2 class="block-title"><Icon name="target"/>Joint limits</h2>
+        <p class="t-meta">Choose a joint to highlight it in the simulation.</p>
+        <div class="joint-list">{m.joints.filter(j=>j.motor).map(j=>{
+          const wheel=isWheel(r.drive,j.name);
+          const scale=wheel?1:j.type===2?1000:180/Math.PI;
+          const unit=wheel?' rad/s':j.type===2?' mm':'°';
+          const low=Math.max(j.motor!.low,j.range?.[0]??-Infinity);
+          const high=Math.min(j.motor!.high,j.range?.[1]??Infinity);
+          return <button key={j.name} aria-pressed={selection.value?.kind==='joint' && selection.value.id===j.id}
+            onClick={()=>selection.value={kind:'joint',id:j.id}}>
+            <span>{j.name}</span><span>{fixed(low*scale,1)} to {fixed(high*scale,1)}{unit}</span>
+          </button>
+        })}</div>
+        <button class="btn ghost" onClick={()=>programFor(r.id)}>Create a program</button>
+      </section>
+      <section class="block">
         <h2 class="block-title"><Icon name="actuator" /> Actuators</h2>
         <table class="table compact">
           <thead>
@@ -67,13 +89,13 @@ export function Robot() {
             </tr>
           </thead>
           <tbody>
-            {types.map(([key, t]) => (
-              <tr key={key}>
+            {groups.map(({key,type:t,slide,count}) => (
+              <tr key={key+slide}>
                 <td title={[t.label, t.driver, t.protocol && `${t.protocol.toUpperCase()} protocol`].filter(Boolean).join(' · ')}>{t.label}</td>
-                <td>{count(key)}</td>
-                <td>{fixed(t.peak_torque, Number.isInteger(t.peak_torque) ? 0 : 2)} N·m</td>
+                <td>{count}</td>
+                <td>{fixed(t.peak_torque, Number.isInteger(t.peak_torque) ? 0 : 2)} {slide?'N':'N·m'}</td>
                 <td title={t.assumed?.includes('kp') ? 'Estimated from the torque limit' : undefined}>{fixed(t.kp, 0)} / {fixed(t.kd, 2)}</td>
-                {speeds ? <td title={t.assumed?.includes('no_load_speed') ? 'Assumed until measured' : undefined}>{t.no_load_speed ? `${fixed(t.no_load_speed, 1)} rad/s` : 'Not given'}</td> : null}
+                {speeds ? <td title={t.assumed?.includes('no_load_speed') ? 'Assumed until measured' : undefined}>{t.no_load_speed ? `${fixed(t.no_load_speed, 1)} ${slide?'m/s':'rad/s'}` : 'Not given'}</td> : null}
               </tr>
             ))}
           </tbody>
@@ -102,10 +124,10 @@ export function Robot() {
       </section>
       ) : null}
 
-      <section class="block">
+      {!r.simulation_only && <section class="block">
         <h2 class="block-title"><Icon name="route" /> Motor map</h2>
-        <p class="t-meta">Which CAN bus and node drives each joint, its direction and its zero. Connect sets zeros from the robot; change the rest here.</p>
-        <div class="table-wrap">
+        <p class="t-meta">{editable?'Check the bus, node and direction of each motor against the independently validated configuration.':'Read-only. The physical motor map requires a separate operator session with the link disconnected.'}</p>
+        <div class="table-wrap" tabIndex={0} role="region" aria-label="Motor map by joint">
           <table class="table compact">
             <thead>
               <tr>
@@ -121,13 +143,13 @@ export function Robot() {
                 <tr key={x.joint}>
                   <td title={`${jointLabel(x.joint)} · ${r.actuator_types[x.type]?.label ?? x.type}`}>{jointLabel(x.joint)}</td>
                   <td>
-                    <select class="input" value={x.bus} aria-label={`${x.joint} bus`} onChange={(e) => edit(x.joint, { bus: (e.currentTarget as HTMLSelectElement).value })}>
+                    <select class="input" disabled={!editable} value={x.bus} aria-label={`${x.joint} bus`} onChange={(e) => edit(x.joint, { bus: (e.currentTarget as HTMLSelectElement).value })}>
                       {['can0', 'can1', 'can2', 'can3', 'can4', 'can5'].map((b) => <option key={b} value={b}>{b}</option>)}
                     </select>
                   </td>
-                  <td><input class="input num-input" type="number" min={0} max={63} value={x.node} aria-label={`${x.joint} node`} onChange={(e) => edit(x.joint, { node: Number((e.currentTarget as HTMLInputElement).value) })} /></td>
+                  <td><input class="input num-input" type="number" min={0} max={63} disabled={!editable} value={x.node} aria-label={`${x.joint} node`} onChange={(e) => edit(x.joint, { node: Number((e.currentTarget as HTMLInputElement).value) })} /></td>
                   <td>
-                    <select class="input" value={x.direction} aria-label={`${x.joint} direction`} onChange={(e) => edit(x.joint, { direction: Number((e.currentTarget as HTMLSelectElement).value) })}>
+                    <select class="input" disabled={!editable} value={x.direction} aria-label={`${x.joint} direction`} onChange={(e) => edit(x.joint, { direction: Number((e.currentTarget as HTMLSelectElement).value) })}>
                       <option value={1}>As is</option>
                       <option value={-1}>Reversed</option>
                     </select>
@@ -138,12 +160,12 @@ export function Robot() {
             </tbody>
           </table>
         </div>
-        <div class="actions">
+        {editable && <div class="actions">
           <Action onClick={save} blocked={!dirty && 'Nothing to save: change a motor\'s bus, node or direction first.'}>
             <Icon name="check" /> {dirty ? 'Save motor map' : 'Saved'}
           </Action>
-        </div>
-      </section>
+        </div>}
+      </section>}
     </div>
   );
 }

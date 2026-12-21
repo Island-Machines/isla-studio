@@ -22,13 +22,19 @@ import type { CodesignReport, Frame, HardwareStatus, ProgressMessage, SwarmMessa
 
 let socket: WebSocket | null = null;
 let retry = 0;
+let viewport=false;
+export function watchFrames(on:boolean) {
+  viewport=on;
+  send({type:'view.frames',on});
+}
 const HISTORY = 4000;
 
 export function connectLive(): void {
   const scheme = location.protocol === 'https:' ? 'wss' : 'ws';
-  socket = new WebSocket(`${scheme}://${location.host}/ws`);
+  socket = new WebSocket(`${scheme}://${location.host}/ws?frames=0`);
   socket.onopen = () => {
     connected.value = true;
+    if(viewport) watchFrames(true);
     retry = 0;
   };
   socket.onclose = () => {
@@ -87,7 +93,7 @@ function handle(message: { type: string; [key: string]: unknown }): void {
       const next = message as unknown as HardwareStatus;
       const before = hardware.value?.state;
       hardware.value = next;
-      if (next.state === 'fault' && before && before !== 'fault') say(`Robot stopped: ${next.fault ?? 'emergency stop'}. Every motor is relaxed.`, 'error');
+      if (next.state === 'fault' && before && before !== 'fault') say(`Motor link fault · ${next.fault ?? 'emergency stop'}. Check the robot independently.`, 'error');
       break;
     }
     case 'hardware.log':
@@ -118,7 +124,7 @@ function handle(message: { type: string; [key: string]: unknown }): void {
       const run = String(message.run);
       const state = message.state as 'running' | 'done' | 'error';
       tests.value = { ...tests.value, [run]: { state, message: message.message ? String(message.message) : undefined } };
-      if (state === 'done') say(`${run} is tested: the results are in Deploy.`);
+      if (state === 'done') say(`${run} is tested: see Evaluate for the results.`);
       if (state === 'error') say(`Testing ${run} failed: ${String(message.message)}`, 'error');
       break;
     }
@@ -169,7 +175,7 @@ type RunLiveStarted = { total: number; robots: number; rewards: Record<string, s
 
 export function send(message: Record<string, unknown>): void {
   if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(message));
-  else say('Not connected to the Isla Studio server: reconnecting. Try again in a moment.', 'error');
+  else say('Not connected to the Island Studio server: reconnecting. Try again in a moment.', 'error');
 }
 
 /** Speeds the keys and commands ask a walking policy for, in m/s and rad/s. */
@@ -207,10 +213,13 @@ export function swarmBlocked(): string | null {
   return running ? 'The practice robots appear after the first round of practice.' : `Practice robots show while a run trains: continue ${name} or start a run in Train.`;
 }
 
+export const RELEASE_CONTROLS = 'island:release-controls';
+
 /** The emergency stop. It always goes out; a robot that is not there, or already stopped, is said. */
 export function estop(): void {
   send({ type: 'hw.estop' });
+  window.dispatchEvent(new Event(RELEASE_CONTROLS));
   const state = hardware.value?.state ?? 'disconnected';
-  if (state === 'disconnected') say('No robot is connected, so there is nothing to stop. Space pauses the simulation.');
-  else if (state === 'fault') say('Already stopped: every motor is relaxed.');
+  if (state === 'disconnected') say('The direct motor link is offline. E-stop cannot stop separate Jetson processes.');
+  else if (state === 'fault') say('The direct motor link reports a fault. Check the robot independently.');
 }

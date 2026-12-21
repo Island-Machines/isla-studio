@@ -12,7 +12,8 @@ import { designOffsets, Kinematics, rotate } from '../lib/kinematics';
 import { GEOM, threeQuat, type RobotAssets } from '../lib/robot';
 import type { GeomMeta, Meta } from '../lib/types';
 import { ShockAbsorbers, shockBolt, solidFor, surfaceFor, surfaceKey } from './parts';
-import { PALETTES, type Theme } from './theme';
+import { Framing, type Angle } from './framing';
+import { palette, type Theme, type Skin } from './theme';
 
 const MAX_ROBOTS = 16;
 const SPACING = 1.5;
@@ -74,11 +75,18 @@ interface RodDraw {
 }
 
 export class MainView {
+  /** A paused preview renders on demand. The live viewer owns its own clock. */
+  onInvalidate?: () => void;
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
   readonly camera: THREE.PerspectiveCamera;
   readonly controls: OrbitControls;
   private meta: Meta;
+  private framing: Framing;
+  private angle: Angle = 'three';
+  private disposePointer = new AbortController();
+  private shared: Set<THREE.BufferGeometry>;
+  private environment: THREE.WebGLRenderTarget;
   private kin: Kinematics;
   private draws: GeomDraw[] = [];
   private rods: RodDraw[] = [];
@@ -93,6 +101,7 @@ export class MainView {
   private highlight = new THREE.MeshStandardMaterial({ color: 0xff2b2b, emissive: 0xff2b2b, emissiveIntensity: 0.35, roughness: 0.5 });
   private highlighted = new Set<number>();
   private count = 1;
+  private reframe = true;
   private follow = true;
   private lastBase = new THREE.Vector3();
   private m4 = new THREE.Matrix4();
@@ -110,6 +119,8 @@ export class MainView {
 
   constructor(private canvas: HTMLCanvasElement, assets: RobotAssets) {
     this.meta = assets.meta;
+    this.framing = new Framing(assets);
+    this.shared = new Set(assets.solids);
     this.kin = new Kinematics(assets.meta);
     THREE.Object3D.DEFAULT_UP.set(0, 0, 1);
     const r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -118,12 +129,16 @@ export class MainView {
     r.toneMapping = THREE.ACESFilmicToneMapping;
     r.toneMappingExposure = 1.0;
     r.shadowMap.enabled = true;
-    r.shadowMap.type = THREE.PCFSoftShadowMap;
+    r.shadowMap.type = THREE.PCFShadowMap;
     this.renderer = r;
     this.scene.background = new THREE.Color(0x050505);
     this.scene.fog = new THREE.Fog(0x050505, 8, 22);
     const pmrem = new THREE.PMREMGenerator(r);
-    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    const room = new RoomEnvironment();
+    this.environment = pmrem.fromScene(room, 0.04);
+    this.scene.environment = this.environment.texture;
+    room.dispose();
+    pmrem.dispose();
     this.scene.environmentIntensity = 0.28;
 
     this.camera = new THREE.PerspectiveCamera(34, 1, 0.02, 80);
@@ -131,6 +146,7 @@ export class MainView {
     this.camera.position.set(1.9, -2.3, 1.25);
     this.controls = new OrbitControls(this.camera, canvas);
     this.controls.target.set(0, 0, 0.5);
+    this.controls.addEventListener('change', () => this.onInvalidate?.());
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.1;
     this.controls.maxPolarAngle = Math.PI * 0.49;
@@ -177,6 +193,7 @@ export class MainView {
     this.com.add(ring, drop);
     this.com.userData = { ring, drop };
     this.scene.add(this.com);
+    this.com.visible = false;
     this.command = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 0.3, 0xff2b2b, 0.07, 0.045);
     this.command.visible = false;
     this.scene.add(this.command);
@@ -191,8 +208,9 @@ export class MainView {
   private hemi: THREE.HemisphereLight;
 
   /** Recolour the stage for the dark or the light theme; the robot keeps its own materials. */
-  setTheme(theme: Theme): void {
-    const p = PALETTES[theme];
+  setTheme(theme: Theme, skin: Skin): void {
+    this.onInvalidate?.();
+    const p = palette(theme,skin);
     (this.scene.background as THREE.Color).set(p.background);
     (this.scene.fog as THREE.Fog).color.set(p.background);
     const grid = (this.grid.material as THREE.ShaderMaterial).uniforms;
@@ -262,15 +280,18 @@ export class MainView {
   }
 
   setFollow(on: boolean): void {
+    if (this.follow !== on) this.reframe = true;
     this.follow = on;
   }
 
   /** Show these robots (one for the live view, up to sixteen practice robots). */
   setPoses(poses: Pose[]): void {
+    this.onInvalidate?.();
     this.poses = poses.slice(0, MAX_ROBOTS);
     const count = Math.max(1, this.poses.length);
     if (count !== this.count) {
       this.count = count;
+      this.reframe = true;
       for (const d of this.draws) d.mesh.count = count;
       for (const r of this.rods) r.mesh.count = count;
       this.shocks.setCount(count);
@@ -278,6 +299,7 @@ export class MainView {
   }
 
   setHighlight(bodies: number[]): void {
+    this.onInvalidate?.();
     const next = new Set(bodies);
     for (const d of this.draws) {
       const on = next.has(d.geom.body);
@@ -360,6 +382,11 @@ export class MainView {
         this.controls.target.add(delta);
       }
       this.lastBase.copy(baseSum);
+      // Wait for the actual poses and their centre, even on a slow first render.
+      if (this.reframe) {
+        this.frameRobot(this.angle);
+        this.reframe = false;
+      }
       // The command arrow stands under the robot wherever it walks.
       this.command.position.set(baseSum.x, baseSum.y, 0.01);
       (this.grid.material as THREE.ShaderMaterial).uniforms.center.value.set(this.controls.target.x, this.controls.target.y);
@@ -391,25 +418,41 @@ export class MainView {
     return Math.atan2(this.tmp[1], this.tmp[0]);
   }
 
-  frameRobot(): void {
-    // Sized to the robot: a 1 m robot is seen from 3 m, a 1.6 m one from further back.
-    const tall = Number.isFinite(this.meta.info.height) && this.meta.info.height > 0 ? this.meta.info.height : 1;
-    const z = Math.max(this.meta.info.hip_height ? this.meta.info.hip_height + 0.05 : 0.5, tall * 0.48);
-    const target = new THREE.Vector3(this.lastBase.x, this.lastBase.y, z);
-    const near = Math.max(3.0, tall * 2.7);
-    const distance = this.count > 1 ? near + 0.5 + Math.sqrt(this.count) * 1.2 * Math.max(1, tall) : near;
-    const dir = new THREE.Vector3(0.62, -0.72, 0.32).normalize();
-    this.camera.position.copy(target).addScaledVector(dir, distance);
+  setPreview(poses: ArrayLike<number>[],design?: Record<string,number>) {
+    this.onInvalidate?.();
+    this.framing.measure(poses,design);
+    this.reframe=true;
+  }
+
+  frameRobot(angle:Angle='three'): void {
+    this.onInvalidate?.();
+    this.angle=angle;
+    const group=this.count>1;
+    const target=this.lastBase.clone().add(this.framing.center);
+    const dir=group?new THREE.Vector3(0.18,-0.77,0.64).normalize():this.framing.direction(angle);
+    const span=(Math.ceil(Math.sqrt(this.count))-1)*SPACING;
+    const distance=this.framing.distance(this.camera,dir)+span*2.3/Math.min(1,this.camera.aspect);
+    this.controls.minDistance=distance*.16;
+    this.controls.maxDistance=distance*5;
+    this.camera.near=Math.min(.02,distance*.015);
+    this.camera.far=Math.max(80,distance*10);
+    this.camera.updateProjectionMatrix();
+    const fog=this.scene.fog as THREE.Fog;
+    fog.near=Math.max(6,distance*1.25);
+    fog.far=fog.near*2.8;
+    this.camera.position.copy(target).addScaledVector(dir,distance);
     this.controls.target.copy(target);
     this.controls.update();
   }
 
   private resize(): void {
+    this.onInvalidate?.();
     const w = this.canvas.clientWidth, h = this.canvas.clientHeight;
     if (!w || !h) return;
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
+    if(this.poses.length) this.frameRobot(this.angle);
   }
 
   private ray(event: PointerEvent): THREE.Intersection | null {
@@ -427,7 +470,7 @@ export class MainView {
       const hit = event.shiftKey ? this.ray(event) : null;
       down = { x: event.clientX, y: event.clientY, shift: event.shiftKey, point: hit ? hit.point.clone() : null };
       if (down.shift && down.point) this.controls.enabled = false;
-    });
+    }, {signal:this.disposePointer.signal});
     this.canvas.addEventListener('pointerup', (event) => {
       this.controls.enabled = true;
       if (!down) return;
@@ -449,14 +492,26 @@ export class MainView {
         if (hit && this.onPick) this.onPick(hit.object.userData.body as number);
       }
       down = null;
-    });
-    this.canvas.addEventListener('dblclick', () => this.frameRobot());
+    }, {signal:this.disposePointer.signal});
+    this.canvas.addEventListener('dblclick', () => this.frameRobot(), {signal:this.disposePointer.signal});
   }
 
   dispose(): void {
     this.disposed = true;
     this.resizeObserver.disconnect();
     this.controls.dispose();
+    this.disposePointer.abort();
+    this.environment.dispose();
+    this.keyLight.shadow.dispose();
+    const mats=new Set<THREE.Material>([this.highlight,...this.draws.map(d=>d.base)]);
+    this.scene.traverse(o=>{
+      if(o instanceof THREE.InstancedMesh) o.dispose();
+      if(o instanceof THREE.Mesh || o instanceof THREE.Line){
+        if(!this.shared.has(o.geometry)) o.geometry.dispose();
+        for(const m of Array.isArray(o.material) ? o.material : [o.material]) mats.add(m);
+      }
+    });
+    for(const m of mats) m.dispose();
     this.renderer.dispose();
   }
 

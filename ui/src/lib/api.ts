@@ -11,7 +11,7 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    throw new ApiError('The Isla Studio server is not answering. Is it still running?');
+    throw new ApiError('The Island Studio server is not answering. Is it still running?');
   }
   if (!response.ok) {
     let message = `${response.status} ${response.statusText}`;

@@ -1,9 +1,9 @@
 // The command bar: say what you want to do, in plain words. Ctrl+K anywhere.
 
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { api } from '../lib/api';
-import { estop, jump, jumpBlocked, send, STEER, steerBlocked, swarmBlocked } from '../lib/live';
-import { hangarPick, hardware, say, section, simState, viewMode, type Section } from '../lib/store';
+import { goTo, offline, overlay, trainingPreset } from '../lib/navigation';
+import { estop, jump, jumpBlocked, send, steerBlocked, swarmBlocked } from '../lib/live';
+import { hangarPick, meta, say, section, simState, viewMode, type Section } from '../lib/store';
 import { setTheme, theme } from '../lib/theme';
 import { Icon } from './icons';
 
@@ -20,33 +20,11 @@ interface Command {
   blocked?: () => string | false | null;
 }
 
-const hw = (action: string, body: Record<string, unknown> = {}, ok?: string) => async () => {
-  try {
-    await api.post(`/api/hardware/${action}`, body);
-    if (ok) say(ok);
-  } catch (error) {
-    say((error as Error).message, 'error');
-  }
-};
-
-const go = (s: Section) => () => {
-  section.value = s;
-};
-
+const go = (s: Section) => () => goTo(s);
 const compose = (preset: string) => () => {
-  section.value = 'train';
-  window.dispatchEvent(new CustomEvent('isla:compose', { detail: preset }));
+  trainingPreset.value = preset;
+  goTo('train');
 };
-
-const robotState = () => hardware.value?.state ?? 'disconnected';
-
-function armBlocked(): string | null {
-  const state = robotState();
-  if (state === 'connected') return null;
-  if (state === 'armed') return 'The robot is already armed.';
-  if (state === 'fault') return 'Clear the stop first, in Connect.';
-  return 'Connect the robot first, in Connect.';
-}
 
 const COMMANDS: Command[] = [
   { id: 'move', title: 'Teach it to walk and run', hint: 'Open a new walk-and-run training run', icon: 'route', words: 'train walk run jog preset learn move', run: compose('move') },
@@ -54,8 +32,8 @@ const COMMANDS: Command[] = [
   { id: 'design', title: 'Find the best leg design', hint: 'Walking with the rod and shock absorber search', icon: 'ruler', words: 'codesign co-design rods shock absorbers optimise optimize height', run: compose('codesign') },
   { id: 'stand', title: 'Stand and recover', hint: 'Open a new balancing run', icon: 'shield', words: 'train balance stand push', run: compose('stand') },
   { id: 'jump', title: 'Jump', hint: 'J', icon: 'jump', words: 'jump hop leap', run: jump, blocked: jumpBlocked },
-  { id: 'walk-f', title: 'Walk forward', hint: 'Hold W', icon: 'route', words: 'walk forward go move steer', run: () => send({ type: 'sim.command', command: [STEER.forward, 0, 0] }), blocked: steerBlocked },
-  { id: 'run-f', title: 'Run forward', hint: 'Hold Shift and W', icon: 'route', words: 'run sprint fast forward jog', run: () => send({ type: 'sim.command', command: [STEER.run, 0, 0] }), blocked: steerBlocked },
+  { id: 'steer-help', title: 'How to steer in simulation', hint: 'Hold W to walk', icon: 'route', words: 'walk run forward sprint fast tutorial press steer',
+    run: () => say('Hold W to walk or Shift + W to run. Release the keys to stop. For touch controls, open Run and choose Drive practice.'), blocked: steerBlocked },
   { id: 'halt', title: 'Stop walking', hint: 'Let go of the keys', icon: 'pause', words: 'stop halt still walking running', run: () => send({ type: 'sim.command', command: [0, 0, 0] }), blocked: steerBlocked },
   { id: 'push-f', title: 'Push the robot forward', hint: '60 N for 0.2 s at the torso', icon: 'push', words: 'shove push forward', run: () => send({ type: 'sim.push', force: [0, -60, 0], seconds: 0.2 }) },
   { id: 'push-b', title: 'Push the robot back', hint: '60 N for 0.2 s', icon: 'push', words: 'shove push backward back', run: () => send({ type: 'sim.push', force: [0, 60, 0], seconds: 0.2 }) },
@@ -66,55 +44,60 @@ const COMMANDS: Command[] = [
   { id: 'standpose', title: 'Hold the standing pose', hint: 'Back to the servos holding the stand', icon: 'humanoid', words: 'stand pose hold servo', run: () => send({ type: 'sim.mode', mode: 'stand' }) },
   { id: 'gantry', title: 'Hang the robot in the gantry', hint: 'A harness holds it upright', icon: 'gantry', words: 'gantry harness hang hold support', run: () => send({ type: 'sim.gantry', on: true }), shown: () => !simState.value.gantry },
   { id: 'ungantry', title: 'Let the robot out of the gantry', hint: 'It stands, or falls, on its own', icon: 'gantry', words: 'gantry release free harness drop', run: () => send({ type: 'sim.gantry', on: false }), shown: () => simState.value.gantry },
-  { id: 'swarm', title: 'Show the practice robots', hint: 'Sixteen robots from the selected run', icon: 'grid', words: 'swarm training robots watch many', run: () => { viewMode.value = 'swarm'; }, blocked: swarmBlocked },
+  { id: 'swarm', title: 'Show the practice robots', hint: 'Play a recording from the selected run', icon: 'grid', words: 'swarm training robots watch many', run: () => { viewMode.value = 'swarm'; }, blocked: swarmBlocked },
   { id: 'live', title: 'Show the live robot', hint: 'The real-time simulation', icon: 'eye', words: 'live single robot', run: () => { viewMode.value = 'live'; } },
-  { id: 'practice', title: 'Connect the practice robot', hint: 'Rehearse bring-up without hardware', icon: 'plug', words: 'connect virtual simulated hardware rehearse', run: async () => { await api.put('/api/hardware/settings', { driver: 'virtual' }); await hw('connect', {}, 'Practice robot connected, motors relaxed.')(); section.value = 'connect'; }, blocked: () => robotState() !== 'disconnected' && 'A robot is already connected: disconnect it first, in Connect.' },
-  { id: 'arm', title: 'Arm the robot', hint: 'Stiffness ramps up from its measured pose', icon: 'bolt', words: 'arm enable motors on', run: hw('arm', {}, 'Armed.'), blocked: armBlocked },
-  { id: 'disarm', title: 'Disarm the robot', hint: 'Relax every motor', icon: 'lock', words: 'disarm relax off', run: hw('disarm', {}, 'Disarmed.'), blocked: () => robotState() !== 'armed' && 'The robot is not armed.' },
+  { id: 'motor-link', title: 'Review motor controls', hint: 'Open Connect', icon: 'plug', words: 'arm disarm motors practice connect hardware', run: go('connect') },
   { id: 'estop', title: 'Emergency stop', hint: 'Esc', icon: 'stop', words: 'stop estop emergency halt', run: estop },
-  { id: 'go-hangar', title: 'Go to the Hangar', hint: '1', icon: 'hangar', words: 'section hangar robots choose switch load import bay', run: go('hangar') },
+  { id: 'go-program', title: 'Open Program', hint: '0', icon: 'code', words: 'python program steps code create sequence', run: go('program') },
+  { id: 'go-hangar', title: 'Go to Home', hint: '1', icon: 'hangar', words: 'home section hangar robots choose switch load import bay', run: go('hangar') },
   { id: 'import', title: 'Import a robot', hint: 'MJCF or URDF, in the hangar', icon: 'upload', words: 'import add new robot urdf mjcf model', run: () => { section.value = 'hangar'; hangarPick.value = 'import'; } },
   { id: 'go-train', title: 'Go to Train', hint: '2', icon: 'flask', words: 'section train runs', run: go('train') },
   { id: 'go-design', title: 'Go to Design', hint: '3', icon: 'ruler', words: 'section design rods shocks', run: go('design') },
   { id: 'go-connect', title: 'Go to Connect', hint: '4', icon: 'plug', words: 'section connect hardware can motors', run: go('connect') },
-  { id: 'go-deploy', title: 'Go to Deploy', hint: '5', icon: 'rocket', words: 'section deploy policy robot', run: go('deploy') },
+  { id: 'go-deploy', title: 'Evaluate a policy', hint: '5', icon: 'target', words: 'section deploy evaluate test report policy robot', run: go('deploy') },
   { id: 'go-robot', title: 'Go to Robot', hint: '6', icon: 'humanoid', words: 'section robot profile motor map', run: go('robot') },
+  { id: 'go-motions', title: 'Open Motion Library', hint: '7', icon: 'grid', words: 'section motions versions validation standing walking', run: go('motions') },
+  { id: 'go-run', title: 'Open Run program', hint: '8', icon: 'play', words: 'section simulate saved programs rehearse', run: go('run') },
+  { id: 'go-device', title: 'Open Device Manager', hint: '9', icon: 'cpu', words: 'section Jetson diagnostics storage telemetry wifi', run: go('device') },
+  { id: 'go-lessons', title: 'Open lessons and guide', hint: 'Four Python examples', icon: 'help', words: 'examples learn teach guide glossary tutorial Python classroom lessons', run: () => { overlay.value = 'guide'; } },
+  { id: 'go-settings', title: 'Open Settings', hint: 'Appearance and accessibility', icon: 'settings', words: 'themes appearance system futuristic education contrast shortcuts reduce motion text font size preferences', run: () => { overlay.value = 'settings'; } },
   { id: 'light', title: 'Switch to light mode', hint: 'For a bright room', icon: 'sun', words: 'light mode theme day bright white appearance', run: () => setTheme('light'), shown: () => theme.value === 'dark' },
   { id: 'dark', title: 'Switch to dark mode', hint: 'For a dark room', icon: 'moon', words: 'dark mode theme night black appearance', run: () => setTheme('dark'), shown: () => theme.value === 'light' },
 ];
 
 export function CommandBar() {
-  const [open, setOpen] = useState(false);
+
   const [query, setQuery] = useState('');
   const [index, setIndex] = useState(0);
   const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault();
-        setOpen(true);
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    input.current?.focus();
   }, []);
   useEffect(() => {
-    if (open) window.setTimeout(() => input.current?.focus(), 0);
-  }, [open]);
+    document.querySelector('.command-list .on')?.scrollIntoView({ block: 'nearest' });
+  }, [index]);
 
+  const workspace = section.value;
+  const recording = viewMode.value === 'swarm';
+  const live = !offline(workspace) && workspace !== 'hangar' && !recording;
+  const legged = !!meta.value?.robot.feet.length;
   // Commands that can run now come first; the rest follow greyed, each able to say what it needs.
   const matches = useMemo(() => {
     const q = query.trim().toLowerCase();
     const listed = COMMANDS.filter((c) => !c.shown || c.shown())
+      .filter(c => c.id !== 'swarm' || workspace === 'train')
+      .filter(c => live || (recording && c.id === 'live') || c.id.startsWith('go-') || ['import','estop','light','dark','motor-link','move','stand','teach-jump','design'].includes(c.id))
+      .filter(c => legged || !['move','stand','teach-jump','design','gantry','ungantry','swarm','steer-help','halt','jump','push-f','push-b','push-s'].includes(c.id))
+      .sort((a,b) => Number(b.id.startsWith('go-')) - Number(a.id.startsWith('go-')))
       .filter((c) => !q || `${c.title} ${c.words} ${c.hint}`.toLowerCase().split(/\s+/).some((w) => w.startsWith(q)) || c.title.toLowerCase().includes(q))
       .map((c) => ({ command: c, blocked: c.blocked?.() || null }));
     return [...listed.filter((m) => !m.blocked), ...listed.filter((m) => m.blocked)].slice(0, 9);
-  }, [query, open]);
+  }, [query, live, legged, workspace, recording]);
 
   function run(match: { command: Command; blocked: string | null } | undefined): void {
     if (!match) return;
-    setOpen(false);
+    overlay.value = null;
     setQuery('');
     setIndex(0);
     if (match.blocked) say(match.blocked);
@@ -124,21 +107,18 @@ export function CommandBar() {
   function key(event: KeyboardEvent): void {
     if (event.key === 'ArrowDown') {
       event.preventDefault();
-      setIndex((i) => Math.min(matches.length - 1, i + 1));
+      setIndex((i) => Math.max(0, Math.min(matches.length - 1, i + 1)));
     } else if (event.key === 'ArrowUp') {
       event.preventDefault();
       setIndex((i) => Math.max(0, i - 1));
     } else if (event.key === 'Enter') {
       event.preventDefault();
       run(matches[index]);
-    } else if (event.key === 'Escape') {
-      setOpen(false);
     }
   }
 
   return (
-    <div class={`command${open ? ' open' : ''}`}>
-      {open ? (
+    <div class="nav-popover command open">
         <ul class="command-list" id="command-list" role="listbox" aria-label="Commands">
           {matches.length ? (
             matches.map((m, i) => (
@@ -162,23 +142,20 @@ export function CommandBar() {
               </li>
             ))
           ) : (
-            <li class="command-empty">Nothing matches. Try "walk", "jump", "push", "arm" or "design".</li>
+            <li class="command-empty">No matches. Try “program”, “train” or “device”.</li>
           )}
         </ul>
-      ) : null}
-      <div class="command-field" onClick={() => setOpen(true)}>
+      <div class="command-field">
         <kbd class="num">Ctrl K</kbd>
         <input
           ref={input}
           role="combobox"
-          aria-expanded={open}
+          aria-expanded="true"
           aria-controls="command-list"
-          aria-activedescendant={open && matches[index] ? `cmd-${matches[index].command.id}` : undefined}
+          aria-activedescendant={matches[index] ? `cmd-${matches[index].command.id}` : undefined}
           aria-label="Command"
-          placeholder='What should the robot do? "walk and run", "jump", "push it", "arm"'
+          placeholder="Search tools and actions"
           value={query}
-          onFocus={() => setOpen(true)}
-          onBlur={() => window.setTimeout(() => setOpen(false), 120)}
           onInput={(e) => {
             setQuery((e.currentTarget as HTMLInputElement).value);
             setIndex(0);

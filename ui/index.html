@@ -5,16 +5,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#050505" />
     <meta name="color-scheme" content="dark light" />
-    <title>Isla Studio</title>
+    <title>Island Studio</title>
     <script>
-      // The theme before the first paint (src/lib/theme.ts keeps it after): the choice made, else the system's.
+      // Match the first paint to lib/theme.ts, including saved Isla Studio preferences.
       (function () {
-        var theme = 'dark';
+        var root = document.documentElement, mode, skin;
         try {
-          var chosen = localStorage.getItem('isla-theme');
-          theme = chosen === 'light' || chosen === 'dark' ? chosen : matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+          var raw = root.dataset.desktopPrefs || localStorage.getItem('island.preferences.1');
+          if (raw === null) {
+            mode = localStorage.getItem('isla-theme');
+            if (mode === 'dark' || mode === 'light') skin = 'futuristic';
+          } else {
+            var saved = JSON.parse(raw);
+            mode = saved.mode;
+            skin = saved.skin;
+          }
         } catch (error) {}
-        document.documentElement.dataset.theme = theme;
+        root.dataset.skin = skin === 'futuristic' || skin === 'contrast' ? skin : 'education';
+        root.dataset.theme = mode === 'light' || mode === 'dark' ? mode : matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
       })();
     </script>
   </head>

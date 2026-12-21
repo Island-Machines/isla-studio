@@ -22,7 +22,8 @@ import { GEOM, threeQuat, type RobotAssets } from '../lib/robot';
 import type { Meta } from '../lib/types';
 import { findActuators, type ActuatorFit } from './actuators';
 import { edgesFor, solidFor } from './parts';
-import { PALETTES, type Theme } from './theme';
+import { Framing, type Angle } from './framing';
+import { PALETTES, palette, type Theme, type Skin } from './theme';
 
 /** The draw order above. */
 const ORDER = { actuator: 1, actuatorEdges: 2, shellDepth: 3, glass: 4, shellEdges: 5 } as const;
@@ -152,6 +153,8 @@ export class AnatomyView {
   private meta: Meta;
   private center = new THREE.Vector3(0, 0, 0.5);
   private framed = false;
+  private framing: Framing;
+  private angle:Angle='three';
   /** Line colour and accent of the current theme, and whether it is the dark one. */
   private ink = new THREE.Color(PALETTES.dark.ink);
   private accent = new THREE.Color(PALETTES.dark.accent);
@@ -160,6 +163,7 @@ export class AnatomyView {
 
   constructor(private canvas: HTMLCanvasElement, assets: RobotAssets) {
     this.meta = assets.meta;
+    this.framing = new Framing(assets);
     this.sharedGeometries = new Set([...assets.solids, ...assets.edges]);
     this.kin = new Kinematics(assets.meta);
     THREE.Object3D.DEFAULT_UP.set(0, 0, 1);
@@ -448,8 +452,7 @@ export class AnatomyView {
     // Keep the robot centred: the floor rings sit under its base.
     const bx = kin.xpos[3], by = kin.xpos[4];
     if (this.floor) this.floor.position.set(bx, by, 0);
-    const hip = this.meta.info.hip_height || 0.4;
-    this.center.set(bx, by, Math.max(0.35, hip + 0.05));
+    this.center.set(bx, by, 0).add(this.framing.center);
     if (!this.framed) {
       this.home();
       this.framed = true;
@@ -570,22 +573,23 @@ export class AnatomyView {
     return caster;
   }
 
-  home(view: 'front' | 'side' | 'three' = 'three'): void {
-    const dirs = { front: new THREE.Vector3(0, -1, 0.12), side: new THREE.Vector3(1, 0, 0.12), three: new THREE.Vector3(0.55, -0.78, 0.22) };
-    // The model faces its forward axis: turn the view so "front" looks at its face.
-    const f = this.meta.info.forward;
-    const yaw = Math.atan2(f[1], f[0]) - Math.atan2(-1, 0);
-    const d = dirs[view].clone().applyAxisAngle(new THREE.Vector3(0, 0, 1), yaw).normalize();
-    const height = (this.meta.info.height || 1) * 1.0;
-    const distance = height * 3.1;
+  home(view:Angle='three'):void {
+    this.angle=view;
+    const d=this.framing.direction(view);
+    const distance=this.framing.distance(this.camera,d);
+    this.camera.near=Math.min(.03,distance*.015);
+    this.camera.far=Math.max(40,distance*8);
+    this.camera.updateProjectionMatrix();
+    this.controls.minDistance=distance*.15;
+    this.controls.maxDistance=distance*4;
     this.controls.target.copy(this.center);
     this.camera.position.copy(this.center).addScaledVector(d, distance);
     this.controls.update();
   }
 
   /** Recolour for the dark or the light theme: ink lines on a pale ground by day, no glow. */
-  setTheme(theme: Theme): void {
-    const p = PALETTES[theme];
+  setTheme(theme: Theme, skin: Skin): void {
+    const p = palette(theme,skin);
     this.ink.set(p.ink);
     this.accent.set(p.accent);
     this.dark = theme === 'dark';
@@ -617,6 +621,7 @@ export class AnatomyView {
     this.bloom.setSize(w, h);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
+    if(this.framed) this.home(this.angle);
   }
 
   dispose(): void {

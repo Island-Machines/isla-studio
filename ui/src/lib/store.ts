@@ -14,9 +14,10 @@ import type {
   SwarmMessage,
 } from './types';
 
-export type Section = 'hangar' | 'train' | 'design' | 'connect' | 'deploy' | 'robot';
+export type Section = 'hangar' | 'train' | 'design' | 'connect' | 'deploy' | 'robot' | 'motions' | 'run' | 'device' | 'program';
 
 export interface PlatformStatus {
+  operator_robot: string | null;
   version: string;
   os: string;
   machine: string;
@@ -43,10 +44,10 @@ export const status = signal<PlatformStatus | null>(null);
 /** NVIDIA GPU support is being installed (one install at a time, whichever page asked). */
 export const gpuInstalling = signal(false);
 export const meta = signal<Meta | null>(null);
-export const loading = signal<string>('Connecting to Isla Studio');
+export const loading = signal<string>('Connecting to Island Studio');
 export const connected = signal(false);
 export const section = signal<Section>('hangar');
-/** The robot loaded in Isla Studio (the server's), as last announced. */
+/** The robot loaded in Island Studio (the server's), as last announced. */
 export const activeRobot = signal<string | null>(null);
 /** The hangar's robots, and the bay in view: a robot's id or the import bay. */
 export const robots = signal<RobotCard[] | null>(null);
@@ -62,6 +63,9 @@ export const runLive = signal<Record<string, RunLive>>({});
 export const selection = signal<{ kind: 'joint' | 'body'; id: number } | null>(null);
 export const notice = signal<{ text: string; tone: 'info' | 'error' } | null>(null);
 export const viewMode = signal<'live' | 'swarm'>('live');
+// The training clip has its own time controls and cannot command the live model.
+export const clipPlaying = signal(false);
+export const clipRevision = signal(0);
 export const anatomySource = signal<'sim' | 'robot'>('sim');
 export const simState = signal<{
   mode: string;

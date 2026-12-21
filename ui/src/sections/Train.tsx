@@ -1,6 +1,7 @@
 // Train: start a run from a preset (or every option), follow it, watch it, use what it found.
 
 import { useEffect, useState } from 'preact/hooks';
+import { goTo, programFor, trainingPreset } from '../lib/navigation';
 import { api, ApiError } from '../lib/api';
 import { compact, designValue, duration, fixed, percent } from '../lib/format';
 import { activeRun, design, gpuInstalling, meta, robotRuns, runLive, runs, runsLoaded, say, status, updateRun, viewMode } from '../lib/store';
@@ -98,18 +99,16 @@ export function Train() {
     loadCatalogue().then(setCat).catch(() => undefined);
     refreshRuns();
     const id = window.setInterval(refreshRuns, 5000);
-    // The command bar opens the composer on a preset.
-    const compose = (event: Event) => {
-      const asked = (event as CustomEvent<string>).detail;
+    return () => window.clearInterval(id);
+  }, []);
+  useEffect(() => {
+    const asked = trainingPreset.value;
+    if (asked) {
+      trainingPreset.value = '';
       setPreset(asked in PRESETS ? (asked as Preset) : 'move');
       setComposing(true);
-    };
-    window.addEventListener('isla:compose', compose);
-    return () => {
-      window.clearInterval(id);
-      window.removeEventListener('isla:compose', compose);
-    };
-  }, []);
+    }
+  }, [trainingPreset.value]);
   useEffect(() => {
     if (activeRun.value) loadRun(activeRun.value).catch(() => undefined);
   }, [activeRun.value]);
@@ -125,6 +124,7 @@ export function Train() {
           {composing ? 'Close' : 'New run'}
         </button>
       </header>
+      {!composing && list.length && !selected ? <p class="t-meta">Choose a run to watch the policy it learned, or start a new run to teach a skill.</p> : null}
       {composing || !list.length ? <Composer key={preset} initial={preset} cat={cat} onStarted={() => setComposing(false)} /> : null}
       {list.length ? (
         <>
@@ -137,9 +137,10 @@ export function Train() {
 }
 
 function RunList({ list }: { list: RunSummary[] }) {
+  const [all, showAll] = useState(false);
   return (
     <ul class="run-list" aria-label="Training runs">
-      {list.slice(0, 8).map((r) => {
+      {list.slice(0, all ? list.length : 8).map((r) => {
         const share = r.total ? Math.min(1, r.steps / r.total) : 0;
         return (
           <li key={r.name}>
@@ -149,11 +150,12 @@ function RunList({ list }: { list: RunSummary[] }) {
                 <Status tone={r.running ? 'busy' : r.status === 'finished' ? 'ok' : 'off'}>{r.running ? 'Training' : r.status === 'finished' ? 'Finished' : 'Stopped'}</Status>
                 <span class="num">{compact(r.steps)}</span>
               </span>
-              <Segments count={20} done={Math.floor(share * 20)} current={r.running} />
+              <Segments label={r.name+" training progress"} count={20} done={Math.floor(share * 20)} current={r.running} />
             </button>
           </li>
         );
       })}
+    {list.length > 8 && <li><button class="btn small ghost" onClick={()=>showAll(!all)}>{all?'Show recent runs':'Show all '+list.length+' runs'}</button></li>}
     </ul>
   );
 }
@@ -236,6 +238,12 @@ function RunDetail({ run, cat }: { run: RunSummary; cat: Catalogue | null }) {
         <Action onClick={watch} blocked={noPolicy}>
           <Icon name="eye" />
           Watch policy
+        </Action>
+        <Action class="btn ghost" blocked={noPolicy} onClick={() => goTo('deploy')}>
+          <Icon name="target" /> Evaluate
+        </Action>
+        <Action class="btn ghost" blocked={noPolicy} onClick={() => programFor(meta.value!.robot.id, undefined, run.name)}>
+          <Icon name="code" /> Use in Program
         </Action>
         <Action
           class="btn ghost"

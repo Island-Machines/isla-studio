@@ -1,4 +1,4 @@
-// The hangar: every robot Isla Studio can train, each in its bay. Pick one to
+// The hangar: every robot Island Studio can train, each in its bay. Pick one to
 // look it over on the turntable, load it for training, or bring a new one in.
 
 import { effect } from '@preact/signals';
@@ -7,16 +7,17 @@ import { api } from '../lib/api';
 import { fixed } from '../lib/format';
 import { forgetRobot, loadRobot } from '../lib/robot';
 import { activeRobot, hangarPick, robots, say, section, status } from '../lib/store';
-import { theme } from '../lib/theme';
+import { openMotion, programFor } from '../lib/navigation';
+import { theme, skin, reduced } from '../lib/theme';
 import type { RobotCard } from '../lib/types';
 import { HangarView, type ScreenBox } from '../three/hangar';
 import { Icon } from '../components/icons';
-import { Action, Segments, Status } from '../components/ui';
+import { Action, Segments } from '../components/ui';
 
 export const IMPORT = 'import';
-/** Height the lineup and the command bar take at the bottom of the hangar (px). */
-export const LINEUP_SPACE = 268;
-const FIGURE_PX = 104; // The tallest robot's blueprint height.
+/** Room for model selection at the bottom of the hangar (px). */
+export const LINEUP_SPACE = 185;
+const FIGURE_PX = 80; // The tallest robot's blueprint height.
 const MODEL_FILE = /\.(xml|urdf|mjcf)$/i;
 const ASSET_FILE = /\.(xml|urdf|mjcf|stl|obj|msh|png)$/i;
 const SKIPPED = /(^|\/)(\.[^/]+|node_modules|__pycache__|\.venv|venv)\//;
@@ -43,8 +44,8 @@ function pickedCard(): RobotCard | null {
 function insets(panel: boolean): { left: number; top: number; bottom: number } {
   const width = window.innerWidth;
   // Narrow screens: the bays run along the top and the panel takes the bottom half.
-  if (width <= 820) return { left: 0, top: 200, bottom: Math.round(window.innerHeight * 0.5) };
-  return { left: panel ? (width <= 1360 ? 380 : 420) : 0, top: 0, bottom: LINEUP_SPACE };
+  if (width <= 820) return { left: 0, top: 60, bottom: panel ? Math.round((window.innerHeight - 106) * 0.52) : 0 };
+  return { left: panel ? (width <= 1360 ? 380 : 420) : 0, top: 24, bottom: window.innerHeight < 780 ? 106 : LINEUP_SPACE };
 }
 
 export function HangarStage({ panel }: { panel: boolean }) {
@@ -70,7 +71,7 @@ export function HangarStage({ panel }: { panel: boolean }) {
       const bay = new HangarView(canvas.current);
       view.current = bay;
       bay.onFrame = (box) => place(box, target.current, measure.current);
-      unfollow = effect(() => bay.setTheme(theme.value)); // Light or dark, the bay follows.
+      unfollow = effect(() => {bay.setReducedMotion(reduced.value);bay.setTheme(theme.value, skin.value);}); // Light or dark, the bay follows.
     } catch {
       setNoWebgl(true);
     }
@@ -123,6 +124,7 @@ export function HangarStage({ panel }: { panel: boolean }) {
         class="stage-canvas"
         aria-label={card ? `${card.name} on the hangar's turntable. Drag to turn the view, scroll to zoom, double-click to frame it.` : 'The hangar'}
       />
+      {!importing && <div class="view-tip"><Icon name="camera" /> Drag to rotate · Scroll to zoom · Double-click to reset</div>}
       <div ref={target} class="target" aria-hidden="true" />
       <div ref={measure} class="measure" aria-hidden="true">
         <span class="num">{card && !placeholder ? `${fixed(card.height, 2)} m` : ''}</span>
@@ -182,24 +184,24 @@ export function Lineup() {
           const on = !importing && card?.id === c.id;
           return (
             <li key={c.id}>
-              <button type="button" class={`bay${on ? ' on brackets' : ''}`} aria-pressed={on} onClick={() => (hangarPick.value = c.id)}>
+              <button type="button" aria-describedby={`bay-spec-${c.id}`} class={`bay${on ? ' on brackets' : ''}`} aria-pressed={on} onClick={() => (hangarPick.value = c.id)}>
                 <span class="bay-figure">{c.blueprint ? <Blueprint card={c} scale={scale} on={on} /> : <Icon name="alert" size={24} />}</span>
-                <span class="bay-name">{c.name}</span>
-                <span class="bay-meta num">
+                <span class="bay-name">{c.id.startsWith("studio_")&& c.name.startsWith("Studio ")?<><span class="bay-prefix">Studio </span>{c.name.slice(7)}</>:c.name}</span>
+                <span class="bay-meta num" id={`bay-spec-${c.id}`} aria-hidden="true">
                   {c.problem ? 'Does not build' : `${fixed(c.mass, 1)} kg · ${fixed(c.height, 2)} m · ${c.motors} motors`}
                 </span>
-                {c.active ? <span class="status ok bay-loaded">Loaded</span> : null}
+                {c.active ? <span class="status ok bay-loaded" aria-hidden="true">Loaded</span> : null}
               </button>
             </li>
           );
         })}
         <li>
-          <button type="button" class={`bay bay-import${importing ? ' on brackets' : ''}`} aria-pressed={importing} onClick={() => (hangarPick.value = IMPORT)}>
+          <button type="button" aria-describedby="bay-file-types" class={`bay bay-import${importing ? ' on brackets' : ''}`} aria-pressed={importing} onClick={() => (hangarPick.value = IMPORT)}>
             <span class="bay-figure">
               <Icon name="upload" size={26} />
             </span>
             <span class="bay-name">Import a robot</span>
-            <span class="bay-meta">MJCF or URDF</span>
+            <span class="bay-meta" aria-hidden="true" id="bay-file-types">MJCF or URDF</span>
           </button>
         </li>
       </ol>
@@ -276,7 +278,7 @@ function SpecSheet({ card }: { card: RobotCard }) {
     setBusy(true);
     try {
       await api.post(`/api/robots/${card.id}/activate`);
-      section.value = 'train';
+      section.value = !card.feet ? 'robot' : 'train';
     } catch (error) {
       say((error as Error).message, 'error');
     } finally {
@@ -297,6 +299,7 @@ function SpecSheet({ card }: { card: RobotCard }) {
     }
   }
 
+  const luma = card.id === 'luma_1';
   const geared = card.actuators.some((a) => a.gear_ratio);
   const loaded = (robots.value ?? []).find((c) => c.active && c.id !== card.id && !c.problem) ?? null;
   const runs = card.runs ? `${card.runs} ${card.runs === 1 ? 'run' : 'runs'}, ${card.policies} with a policy` : 'No runs yet';
@@ -306,16 +309,16 @@ function SpecSheet({ card }: { card: RobotCard }) {
         <tr>
           <th style={{ width: geared ? '33%' : '44%' }}>Type</th>
           <th style={{ width: geared ? '18%' : '22%' }}>Count</th>
-          <th>Torque</th>
+          <th>Peak</th>
           {geared ? <th style={{ width: '22%' }}>Gearing</th> : null}
         </tr>
       </thead>
       <tbody>
         {card.actuators.map((a) => (
-          <tr key={a.type}>
+          <tr key={a.type+a.unit}>
             <td title={a.label}>{a.label}</td>
             <td>{a.count}</td>
-            <td>{fixed(a.peak_torque, Number.isInteger(a.peak_torque) ? 0 : 2)} N·m</td>
+            <td>{fixed(a.peak_torque, Number.isInteger(a.peak_torque) ? 0 : 2)} {a.unit}</td>
             {geared ? <td>{a.gear_ratio ? `${fixed(a.gear_ratio, Number.isInteger(a.gear_ratio) ? 0 : 2)}:1` : 'Not given'}</td> : null}
           </tr>
         ))}
@@ -328,19 +331,49 @@ function SpecSheet({ card }: { card: RobotCard }) {
         <h1 class="t-display hangar-name">{card.name}</h1>
       </header>
       <div class="hangar-state">
-        {card.active ? <Status tone="ok">Loaded for training</Status> : <Status tone="off">In the hangar</Status>}
-        <span class="t-meta">
-          {card.imported ? 'Imported · ' : ''}
-          {runs}
-        </span>
-        {card.problem ? null : (
-          <span class={`state-balance${card.stands_alone ? '' : ' warn'}`}>
-            <Icon name={card.stands_alone ? 'check' : 'alert'} />
-            {card.stands_alone ? 'Stands on its own' : 'Needs a policy to balance'}
-          </span>
-        )}
+        <span>{card.drive?'Two-wheel drive':card.fixed_base ? 'Fixed base' : card.feet === 2 ? 'Biped' : card.feet === 4 ? 'Quadruped' : 'Mobile robot'}</span>
+        <span>{card.motors} motors</span>
+        <span>{fixed(card.height,2)} m</span>
       </div>
-      {card.about ? <p class="t-body">{card.about}</p> : null}
+      {!card.problem && <>
+        <p class="t-body home-intro">{luma
+          ? 'Explore how LUMA-1 balances and walks. Start with a recording, then try a motion in simulation.'
+          : card.drive ? 'Drive straight, then try a turn. Compare the two wheel speeds to see why the rover changes direction.' : card.fixed_base ? 'Build a sequence of joint movements. Watch the simulation and compare each target with the measured position.'
+          : 'Explore how a robot supports its weight. Set a pose, check foot contact or teach it a new skill.'}</p>
+        <div class="home-actions">
+          {luma && <>
+            <button class="home-row" type="button" onClick={() => openMotion('stand',card.id)}>
+              <Icon name="shield" size={23}/><span><strong>Explore standing balance</strong><small>Replay sensor readings</small></span><Icon name="chevron"/>
+            </button>
+            <button class="home-row" type="button" onClick={() => openMotion('five',card.id)}>
+              <Icon name="route" size={23}/><span><strong>Try five forward steps</strong><small>Inspect each landing in simulation</small></span><Icon name="chevron"/>
+            </button>
+          </>}
+          <button class="home-row" aria-describedby="program-hint" type="button" onClick={()=>programFor(card.id)}>
+            <Icon name="code" size={23}/><span><strong>Create a program</strong><small id="program-hint" aria-hidden="true">Use steps or write Python</small></span><Icon name="chevron"/>
+          </button>
+          {card.drive && <button class="home-row" type="button" onClick={()=>openMotion('',card.id,true)}>
+            <Icon name="steering" size={23}/><span><strong>Run and drive</strong><small>Record a route in simulation</small></span><Icon name="chevron"/>
+          </button>}
+          {!luma && <button class="home-row" type="button" onClick={()=>openMotion('',card.id)}>
+            <Icon name="stack" size={23}/><span><strong>Open Motion Library</strong><small>View saved programs for this robot</small></span><Icon name="chevron"/>
+          </button>}
+        </div>
+        <div class="home-tools">
+        {card.active ? (
+          <button class="btn ghost wide" type="button" onClick={() => (section.value = !card.feet ? 'robot' : 'train')}>
+            <Icon name={!card.feet?'actuator':'flask'}/>
+            {!card.feet ? 'Inspect joints' : 'Train '+card.name}
+          </button>
+        ) : (
+          <Action class="btn ghost wide" blocked={busy && 'Loading the model…'} onClick={load}>
+            <Icon name={!card.feet ? 'actuator':'flask'} />
+            {busy ? 'Loading…' : (!card.feet ? 'Load for inspection' : 'Load for training')}
+          </Action>
+        )}
+        <p class="t-meta">{card.active ? 'Loaded for live tools' : 'Selecting a model keeps your current workspace.'}{card.runs ? ' · '+runs : ''}</p>
+        </div>
+      </>}
       {card.problem ? (
         <p class="error-line" role="alert">
           <Icon name="alert" />
@@ -348,6 +381,9 @@ function SpecSheet({ card }: { card: RobotCard }) {
         </p>
       ) : (
         <>
+          <details class="block model-details">
+            <summary class="block-title"><Icon name="humanoid" /> Robot details</summary>
+            {card.about && <p class="t-meta">{card.about}</p>}
           <div class="readout-grid">
             <Stat
               label="Mass"
@@ -358,13 +394,17 @@ function SpecSheet({ card }: { card: RobotCard }) {
               title={card.virtual_mass > 0 ? `${fixed(card.cad_mass, 2)} kg from the CAD and ${fixed(card.virtual_mass, 2)} kg of virtual mass` : undefined}
             />
             <Stat label="Height" value={card.height} digits={2} unit="m" than={loaded?.height} />
+            {card.drive&&<>
+              <Stat label="Wheel radius" value={card.drive.radius_m*1000} digits={1} unit="mm"/>
+              <Stat label="Track width" value={card.drive.track_m*1000} digits={1} unit="mm"/>
+            </>}
             <Stat label="Motors" value={card.motors} digits={0} than={loaded?.motors} />
             <Stat label="Joints" value={card.dof} digits={0} than={loaded?.dof} title={card.passive ? `${card.passive} of them without a motor` : undefined} secondary />
-            <Stat label="Peak torque" value={card.peak_torque} digits={0} unit="N·m" than={loaded?.peak_torque} />
-            <Stat label="Hip height" value={card.hip_height} digits={2} unit="m" than={loaded?.hip_height} secondary />
+            {card.peak_torque>0 && <Stat label="Peak torque" value={card.peak_torque} digits={0} unit="N·m" than={loaded?.peak_torque} />}
+            {card.feet>0 && <Stat label="Hip height" value={card.hip_height} digits={2} unit="m" than={loaded?.hip_height} secondary />}
           </div>
           {loaded ? <p class="t-meta compare-note">Under each figure: the difference from {loaded.name}, loaded now.</p> : null}
-          <section class="block balance-block">
+          {card.feet>0 && <section class="block balance-block">
             <h2 class="block-title">
               <Icon name="shield" /> Balance
             </h2>
@@ -372,7 +412,7 @@ function SpecSheet({ card }: { card: RobotCard }) {
               <Icon name={card.stands_alone ? 'check' : 'alert'} />
               <span>{balanceText(card)}</span>
             </p>
-          </section>
+          </section>}
           {card.actuators.length > 3 ? (
             <details class="block">
               <summary class="block-title">
@@ -388,7 +428,7 @@ function SpecSheet({ card }: { card: RobotCard }) {
               {table}
             </section>
           )}
-          <section class="block">
+          {card.design.length > 0 && <section class="block">
             <div class="block-head">
               <h2 class="block-title">
                 <Icon name="ruler" /> Co-design
@@ -408,7 +448,8 @@ function SpecSheet({ card }: { card: RobotCard }) {
             ) : (
               <p class="t-meta">None: its hardware is fixed, so training learns the control alone.</p>
             )}
-          </section>
+          </section>}
+          </details>
         </>
       )}
       {card.imported && !card.active ? (
@@ -430,19 +471,7 @@ function SpecSheet({ card }: { card: RobotCard }) {
           )}
         </div>
       ) : null}
-      <div class="sticky-actions hangar-actions">
-        {card.active ? (
-          <button class="btn wide" type="button" onClick={() => (section.value = 'train')}>
-            <Icon name="flask" />
-            Train {card.name}
-          </button>
-        ) : (
-          <Action class="btn wide" blocked={card.problem ? `${card.name} cannot be loaded: ${card.problem}` : busy && `Loading ${card.name}: one moment.`} onClick={load}>
-            <Icon name="bolt" />
-            {busy ? `Loading ${card.name}` : `Load ${card.name} for training`}
-          </Action>
-        )}
-      </div>
+
     </div>
   );
 }
@@ -486,6 +515,7 @@ function ImportSheet() {
   const [files, setFiles] = useState<Picked[]>([]);
   const [models, setModels] = useState<string[]>([]);
   const [model, setModel] = useState('');
+  const [mount, setMount] = useState('auto');
   const [name, setName] = useState('');
   const [path, setPath] = useState('');
   const [sent, setSent] = useState<{ done: number; total: number } | null>(null);
@@ -532,7 +562,7 @@ function ImportSheet() {
         if (!response.ok) throw new Error((await response.json().catch(() => null))?.detail ?? `${f.path} could not be sent`);
         setSent({ done: ++done, total: files.length });
       }
-      await finish(await api.post<RobotCard>(`/api/robots/upload/${token}/import`, { model, name }));
+      await finish(await api.post<RobotCard>(`/api/robots/upload/${token}/import`, { model, name, mount }));
     } catch (error) {
       setProblem((error as Error).message);
     } finally {
@@ -545,7 +575,7 @@ function ImportSheet() {
     setBusy(true);
     setProblem('');
     try {
-      await finish(await api.post<RobotCard>('/api/robots/import', { path, name }));
+      await finish(await api.post<RobotCard>('/api/robots/import', { path, name, mount }));
     } catch (error) {
       setProblem((error as Error).message);
     } finally {
@@ -560,8 +590,17 @@ function ImportSheet() {
         <h1 class="t-headline">Import a robot</h1>
       </header>
       <p class="t-body">
-        Bring in any legged robot as an MJCF or URDF model with its meshes. Isla Studio finds its base, feet, facing and motors, and writes what it found into the robot's profile for you to check.
+        Choose a local MJCF or URDF model. Studio copies the files and identifies the joints you can program.
       </p>
+      <label class="field">
+        <span>Base mounting</span>
+        <select class="input" value={mount} onChange={e => setMount(e.currentTarget.value)}>
+          <option value="auto">Detect from the model</option>
+          <option value="fixed">Fixed · arm or mechanism</option>
+          <option value="mobile">Mobile · legged robot</option>
+          <option value="wheels">Mobile · two driving wheels</option>
+        </select>
+      </label>
       <section class="block">
         <h2 class="block-title">
           <Icon name="upload" /> From its folder
@@ -658,8 +697,8 @@ function ImportSheet() {
           <Icon name="check" /> What a robot needs
         </h2>
         <ul class="checklist">
-          <li>Two feet that reach the floor in its standing pose (its first keyframe, or its zero pose).</li>
-          <li>A motor on every joint training should drive: MJCF position or motor actuators.</li>
+          <li>Choose Fixed for an arm, Legged for ground supports or Two driving wheels for a rover with coaxial cylindrical tyres.</li>
+          <li>Use hinges or sliders. Set ranges for sliding joints. Check any estimated motors before use.</li>
           <li>Meshes as STL, OBJ or MSH files inside its folder.</li>
         </ul>
       </section>

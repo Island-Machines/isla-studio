@@ -4,7 +4,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { api } from '../lib/api';
 import { send } from '../lib/live';
 import { degrees, fixed, jointLabel } from '../lib/format';
-import { activeRun, anatomySource, hardware, hardwareLog, meta, robotRuns, say, selection, simState } from '../lib/store';
+import { activeRun, anatomySource, hardware, hardwareLog, meta, robotRuns, say, selection, simState, status } from '../lib/store';
 import type { HardwareStatus, JointMeta } from '../lib/types';
 import { Icon } from '../components/icons';
 import { Action, Choice, Meter, Readout, Status } from '../components/ui';
@@ -32,6 +32,7 @@ const LIMITS: { key: string; label: string; unit: string; step: number }[] = [
 export function Connect() {
   const m = meta.value!;
   const hw = hardware.value;
+  const operator=status.value?.operator_robot===m.robot.id;
   const [settings, setSettings] = useState<Settings | null>(null);
   const [ports, setPorts] = useState<{ device: string; description: string }[]>([]);
   const [busy, setBusy] = useState('');
@@ -44,7 +45,7 @@ export function Connect() {
       hardware.value = data;
       if (!hardwareLog.value.length) hardwareLog.value = data.log;
     });
-    api.get<{ ports: { device: string; description: string }[] }>('/api/hardware/ports').then((d) => setPorts(d.ports)).catch(() => undefined);
+    if(operator) api.get<{ ports: { device: string; description: string }[] }>('/api/hardware/ports').then((d) => setPorts(d.ports)).catch(() => undefined);
   }, []);
 
   async function act(action: string, body: Record<string, unknown> = {}, note?: string): Promise<void> {
@@ -89,12 +90,17 @@ export function Connect() {
         </Status>
       </header>
 
+      <section class="block control-note">
+        <h2 class="block-title"><Icon name="shield" />{operator?'Operator session':'Classroom session'}</h2>
+        <p class="t-meta">{operator?'Physical tests require independent engineering validation and a qualified adult operator. This link is separate from LUMA Runtime.':'Only the practice robot is available. These settings stay separate from the physical motor configuration. To inspect the paired Jetson, open Device.'}</p>
+      </section>
+
       {state === 'fault' ? (
         <div class="stop-banner" role="alert">
           <Icon name="alert" size={20} />
           <div>
             <p class="t-title">Stopped: {hw?.fault}</p>
-            <p class="t-meta">Every motor is relaxed. Fix the cause, then clear the stop; the robot stays relaxed until armed again.</p>
+            <p class="t-meta">A stop was requested. Confirm the state at the robot and investigate the cause before clearing the stop.</p>
           </div>
           <button class="btn" type="button" onClick={() => act('clear')}>Clear stop</button>
         </div>
@@ -102,11 +108,11 @@ export function Connect() {
 
       {!connected && settings ? (
         <section class="block">
-          <h2 class="block-title"><Icon name="plug" /> Reach the robot</h2>
+          <h2 class="block-title"><Icon name="plug" /> Select a connection</h2>
           <div class="driver-choice" role="radiogroup" aria-label="How to reach the robot">
             <DriverOption id="virtual" current={settings.driver} onPick={(d) => save({ driver: d })} title="Practice robot" text="A simulated robot behind the same driver. Rehearse bring-up, arming and faults with no hardware." />
-            <DriverOption id="can" current={settings.driver} onPick={(d) => save({ driver: d })} title="CAN adapters on this computer" text="USB-CAN adapters straight to the drives (MIT or ODrive protocol), for the bench." />
-            <DriverOption id="remote" current={settings.driver} onPick={(d) => save({ driver: d })} title="The robot's computer" text="The robot runs python -m isla_rl.runtime and owns its CAN buses and IMU; this laptop connects over Wi-Fi." />
+            {operator && <><DriverOption id="can" current={settings.driver} onPick={(d) => save({ driver: d })} title="CAN adapters on this computer" text="USB-CAN adapters straight to the drives (MIT or ODrive protocol), for the bench." />
+            <DriverOption id="remote" current={settings.driver} onPick={(d) => save({ driver: d })} title="Isolated relay" text="An optional direct relay for a supervised bench setup. The laptop supplies its motor commands." /></>}
           </div>
           {settings.driver === 'virtual' ? (
             <Choice label="Where the practice robot is" value={settings.virtual_floor ? 'floor' : 'gantry'} options={[{ value: 'gantry', label: 'In a gantry' }, { value: 'floor', label: 'On the floor' }]} onChange={(v) => save({ virtual_floor: v === 'floor' })} />
@@ -119,7 +125,7 @@ export function Connect() {
             </label>
           ) : null}
           <div class="actions">
-            <Action onClick={() => act('connect', {}, 'Connected with every motor relaxed. Move each joint by hand and check the model follows.')} blocked={busy && 'Connecting: one moment.'}>
+            <Action onClick={() => act('connect', {}, settings.driver==='virtual'?'Practice robot connected.':'Direct link connected. Verify the reported state with the operator.')} blocked={busy && 'Connecting: one moment.'}>
               <Icon name="plug" />
               {busy === 'connect' ? 'Connecting' : 'Connect'}
             </Action>
@@ -167,7 +173,7 @@ export function Connect() {
               options={[
                 { value: 'hold', label: 'Hold still' },
                 { value: 'follow', label: 'Follow the sim' },
-                { value: 'policy', label: 'Run policy', blocked: !policyRun && 'Choose a trained policy first, in Deploy.' },
+                { value: 'policy', label: 'Run policy', blocked: !policyRun && 'Choose a trained policy first, in Evaluate.' },
               ]}
               onChange={(mode) => act('mode', { mode, run: activeRun.value }, mode === 'follow' ? 'The robot now moves as the simulation does, no faster than the top speed.' : undefined)}
             />
@@ -347,7 +353,7 @@ function Limits({ settings, locked, onSave }: { settings: Settings; locked: bool
   return (
     <details class="block">
       <summary class="block-title"><Icon name="shield" /> Safety limits</summary>
-      <p class="t-meta">{locked ? 'Disarm to change these.' : 'Start conservative and raise them in a gantry. Policies learned with full stiffness: raise both shares before running one.'}</p>
+      <p class="t-meta">{locked ? 'Disarm to change these.' : 'Practice limits apply to the virtual robot only. Physical limits require independent review for the specific machine.'}</p>
       <div class="form-grid">
         {LIMITS.map((l) => (
           <label class="field" key={l.key}>

@@ -1,3 +1,5 @@
+import {isWheel} from '../lib/program';
+import {usePanelFold} from './usePanelFold';
 // The anatomy HUD: the robot as an X-ray, its shell a glowing wireframe and every
 // actuator glowing red inside it as hard as it works, live. It floats top right of
 // the training area; drag its corner to resize, expand it to study the robot, fold
@@ -8,7 +10,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { degrees, fixed, jointLabel } from '../lib/format';
 import { anatomySource, design, hardware, live, meta, selection } from '../lib/store';
 import type { RobotAssets } from '../lib/robot';
-import { theme } from '../lib/theme';
+import { theme, skin } from '../lib/theme';
 import type { JointMeta } from '../lib/types';
 import { AnatomyView, type ActuatorLevel, type ScreenPoint } from '../three/anatomy';
 import { Icon } from './icons';
@@ -27,14 +29,20 @@ interface MarkerState {
   target: number | null;
 }
 
+function position(j:JointMeta,value:number|null){
+  return j.type===2 ? (value == null?'—':fixed(value*1000,1)+' mm') :degrees(value);
+}
+
 export function Anatomy({ assets }: { assets: RobotAssets }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const layer = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
+  const projected = useRef<ScreenPoint[]>([]);
   const viewRef = useRef<AnatomyView | null>(null);
   const [size, setSize] = useState<Size>('normal');
   const [custom, setCustom] = useState<{ w: number; h: number } | null>(null);
-  const [folded, setFolded] = useState(false);
+  const [folded, setFolded] = usePanelFold();
+  useEffect(()=>{if(folded) setSize('normal')},[folded]);
   const [labels, setLabels] = useState(false);
   const [hover, setHover] = useState<number | null>(null);
   const m = assets.meta;
@@ -50,9 +58,10 @@ export function Anatomy({ assets }: { assets: RobotAssets }) {
     if (!canvas.current || folded) return;
     const view = new AnatomyView(canvas.current, assets);
     viewRef.current = view;
-    const unfollow = effect(() => view.setTheme(theme.value)); // Light or dark, the wireframe follows.
+    const unfollow = effect(() => view.setTheme(theme.value, skin.value)); // Light or dark, the wireframe follows.
     const ids = motors.map((j) => j.id);
     const screen: ScreenPoint[] = [];
+    projected.current = screen;
     const levels = new Map<number, ActuatorLevel>();
     let raf = 0;
     let last = 0;
@@ -208,7 +217,7 @@ export function Anatomy({ assets }: { assets: RobotAssets }) {
       el.dataset.side = spot.side;
       el.style.transform = spot.side === 'l' ? `translate(${spot.x}px, ${spot.y - 13}px)` : `translate(calc(${spot.x}px - 100%), ${spot.y - 13}px)`;
       const value = el.querySelector<HTMLElement>('[data-value]');
-      if (value) value.textContent = s.fault ? 'FAULT' : !s.online ? 'NO REPLY' : degrees(s.angle);
+      if (value) value.textContent = s.fault ? 'FAULT' : !s.online ? 'NO REPLY' : position(motors[i],s.angle);
       const edge = spot.side === 'l' ? spot.x + el.offsetWidth + 6 : spot.x - el.offsetWidth - 6;
       const elbow = spot.side === 'l' ? edge + 16 : edge - 16;
       path += `M${edge},${spot.y} L${elbow},${spot.y} L${p.x},${p.y} `;
@@ -224,11 +233,28 @@ export function Anatomy({ assets }: { assets: RobotAssets }) {
   hoverRef.current = hover;
   selectedRef.current = selectedJoint?.id ?? null;
 
+  // The camera can put many motors in the same few pixels. Hit test the nearest
+  // visible joint in the model. The picker also reaches every joint from any view.
+  function nearestJoint(event: MouseEvent) {
+    if (!canvas.current) return null;
+    const bounds = canvas.current.getBoundingClientRect();
+    let joint: number | null = null, best = Infinity;
+    projected.current.forEach((point,i)=>{
+      if (!point.visible || !motors[i]) return;
+      const d = Math.hypot(event.clientX-bounds.left-point.x,event.clientY-bounds.top-point.y);
+      if (d <= Math.max(13,(point.size??0)*1.15) && d < best) {
+        best = d;
+        joint = motors[i].id;
+      }
+    });
+    return joint;
+  }
+
   function onCanvasClick(event: MouseEvent): void {
     const view = viewRef.current;
     if (!view) return;
     // The actuators show through the shell, so a click lands on them first.
-    const actuator = view.pickActuator(event.clientX, event.clientY);
+    const actuator = nearestJoint(event) ?? view.pickActuator(event.clientX, event.clientY);
     if (actuator !== null) {
       selection.value = { kind: 'joint', id: actuator };
       return;
@@ -279,9 +305,13 @@ export function Anatomy({ assets }: { assets: RobotAssets }) {
     <section class={`anatomy brackets anatomy-${size}`} style={style} aria-label="Anatomy view">
       <header class="anatomy-head">
         <h2 class="t-headline">Anatomy</h2>
-        <span class="anatomy-count num">{motorCount} motors · {robotData ? 'robot' : 'sim'}</span>
+        <select class="input joint-picker" aria-label="Inspect a joint" value={selectedJoint?.id ?? ''}
+          onChange={e=> { const v=e.currentTarget.value; selection.value=v==='' ? null : {kind:'joint',id:Number(v)}; }}>
+          <option value="">{motorCount} motors · {robotData ? 'robot' : 'sim'}</option>
+          {motors.map(j=><option key={j.id} value={j.id}>{jointLabel(j.name)}{j.passive ? ' (passive)' : ''}</option>)}
+        </select>
         <div class="anatomy-tools">
-          <Choice
+          {!m.robot.simulation_only && <Choice
             label="Data source"
             value={robotData ? 'robot' : 'sim'}
             options={[
@@ -289,7 +319,7 @@ export function Anatomy({ assets }: { assets: RobotAssets }) {
               { value: 'robot', label: 'Robot', blocked: !robotLinked.value && 'Connect the robot first, in Connect. Until then this shows the simulation.' },
             ]}
             onChange={(v) => (anatomySource.value = v)}
-          />
+          />}
           <IconButton icon="table" label={labels ? 'Hide motor labels' : 'Show every motor label'} pressed={labels} onClick={() => setLabels(!labels)} />
           <IconButton icon="reset" label="Reset the view" onClick={() => viewRef.current?.home()} />
           <IconButton icon={size === 'normal' ? 'expand' : 'shrink'} label={size === 'normal' ? 'Enlarge' : 'Make smaller'} onClick={() => setSize(size === 'normal' ? 'large' : 'normal')} />
@@ -298,24 +328,16 @@ export function Anatomy({ assets }: { assets: RobotAssets }) {
         </div>
       </header>
       <div class="anatomy-stage">
-        <canvas ref={canvas} onClick={onCanvasClick} aria-label="Wireframe robot: drag to turn, scroll to zoom, click a part to select it" />
+        <canvas ref={canvas} onClick={onCanvasClick} onPointerMove={e=>setHover(nearestJoint(e))} onPointerLeave={()=>setHover(null)} aria-label="Wireframe robot: drag to turn, scroll to zoom, click a part to select it" />
         <svg ref={svg} class="anatomy-leaders" aria-hidden="true">
           <path d="" />
         </svg>
-        <div ref={layer} class="anatomy-layer">
+        <div ref={layer} class="anatomy-layer" aria-hidden="true">
           {motors.map((j, i) => (
-            <button
-              type="button"
-              key={j.id}
-              data-marker={i}
-              class={`marker${selectedJoint?.id === j.id ? ' selected' : ''}`}
-              aria-label={`${jointLabel(j.name)}${j.passive ? ' (passive)' : ''}`}
-              onClick={() => (selection.value = { kind: 'joint', id: j.id })}
-              onPointerEnter={() => setHover(j.id)}
-              onPointerLeave={() => setHover(null)}
-            >
+            <span key={j.id} data-marker={i}
+              class={`marker${selectedJoint?.id === j.id ? ' selected' : ''}${hover===j.id ? ' hovered':''}`}>
               <i />
-            </button>
+            </span>
           ))}
           {motors.map((j, i) => (
             <span key={`t${j.id}`} data-tag={i} class={`tag${selectedJoint?.id === j.id ? ' selected' : ''}`}>
@@ -340,7 +362,7 @@ function Details({ joint, body, robot }: { joint: JointMeta | null; body: { labe
   }, []);
   if (!m) return null;
   if (!joint && !body) {
-    return <p class="anatomy-hint t-meta">Click an actuator or a part. Actuators glow brighter the harder they work. Drag to turn the robot, scroll to zoom.</p>;
+    return <p class="anatomy-hint t-meta">Pick a joint above or select a part in the model. Drag to turn and scroll to zoom.</p>;
   }
   if (body) {
     const link = m.links.find((l) => l.body === body.link);
@@ -366,18 +388,18 @@ function Details({ joint, body, robot }: { joint: JointMeta | null; body: { labe
   const peak = j.motor?.peak_torque ?? 0;
   return (
     <div class="anatomy-details">
-      <div class="t-title">{jointLabel(j.name)}{j.passive ? ' · passive, on shock absorbers' : ''}</div>
+      <div class="t-title">{jointLabel(j.name)}{j.passive ? ' · passive' : ''}</div>
       <div class="anatomy-facts">
-        <span><em>Angle</em><span class="num">{degrees(angle)}</span></span>
-        {j.motor ? <span><em>Target</em><span class="num">{degrees(target)}</span></span> : null}
+        <span><em>{j.type===2?"Position":"Angle"}</em><span class="num">{position(j,angle)}</span></span>
+        {j.motor ? <span><em>Target</em><span class="num">{isWheel(m.robot.drive,j.name)?fixed(target,2)+' rad/s':position(j,target)}</span></span> : null}
         {j.motor ? (
           <span class="wide">
-            <em>Torque</em>
-            <span class="num">{fixed(torque, 1)} / {fixed(peak, 0)} N·m</span>
-            <Meter share={Math.abs(torque ?? 0) / Math.max(peak, 1e-6)} label="Torque against peak" />
+            <em>{j.type===2?"Force":"Torque"}</em>
+            <span class="num">{fixed(torque, 1)} / {fixed(peak, 0)} {j.type===2?"N":"N·m"}</span>
+            <Meter share={Math.abs(torque ?? 0) / Math.max(peak, 1e-6)} label={j.type===2?"Force against peak":"Torque against peak"} />
           </span>
         ) : null}
-        {j.motor ? <span><em>Drive</em><span class="num">{j.motor.bus} · node {j.motor.node}</span></span> : null}
+        {j.motor && !m.robot.simulation_only ? <span><em>Drive</em><span class="num">{j.motor.bus} · node {j.motor.node}</span></span> : null}
         {j.motor ? <span><em>Actuator</em><span>{j.motor.label}</span></span> : null}
         {state?.temp !== undefined && state?.temp !== null ? <span><em>Temp</em><span class="num">{fixed(state.temp, 0)} °C</span></span> : null}
         {state?.fault ? <span class="wide fault"><em>Fault</em><span>{state.fault}</span></span> : null}
