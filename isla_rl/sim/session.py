@@ -1,7 +1,7 @@
 """The robot simulated in real time, as the web app shows it and the robot follows it.
 
 One MuJoCo simulation of the display model runs on its own thread at 500 steps a
-second, paced to the wall clock. It can:
+second, paced to the wall clock when a browser or link needs it. It can:
 
 - ``stand``: hold the standing pose on the motors' servos;
 - ``pose``: hold joint targets set from the web app;
@@ -47,6 +47,7 @@ class LiveSession:
         self.listeners: list[Callable[[dict], None]] = []
         self.mode = "stand"
         self.playing = True
+        self.in_use: Callable[[], bool] = lambda: True
         self.rate = 1.0  # Real-time factor.
         self.command = np.zeros(3)
         self.runner: PolicyRunner | None = None
@@ -66,6 +67,16 @@ class LiveSession:
     def load(self, design: dict[str, float] | None = None) -> None:
         built = build(self.profile, design, purpose="display")
         with self.lock:
+            self._adopt(built)
+
+    def switch(self, profile: RobotProfile, built: Built) -> None:
+        """An incoming robot starts with its own pose, no policy, mirror or pending command."""
+        with self.lock:
+            self.profile = profile
+            self.policy = self.runner = self._mirror = None
+            self.policy_name = self.message = ""
+            self.command = np.zeros(3)
+            self.mode = "stand"
             self._adopt(built)
 
     def _adopt(self, built: Built) -> None:
@@ -94,11 +105,11 @@ class LiveSession:
         self.targets = self.stand_ctrl.copy()
         self.touch = {f.side: model.sensor_adr[model.sensor(f.touch).id] for f in self.info.feet}
         self.struts = [(s, model.tendon(s.tendon).id) for s in self.info.struts]
-        free = next(j for j in range(model.njnt) if int(model.jnt_type[j]) == mujoco.mjtJoint.mjJNT_FREE.value)
-        self.free_q = int(model.jnt_qposadr[free])
-        self.harness = model.equality(GANTRY).id
-        self.hook = int(model.body_mocapid[model.body(GANTRY).id])
-        self.stands_alone = self._stands_alone()
+        free = next((j for j in range(model.njnt) if int(model.jnt_type[j]) == mujoco.mjtJoint.mjJNT_FREE.value), None)
+        self.free_q = int(model.jnt_qposadr[free]) if free is not None else None
+        self.harness = model.equality(GANTRY).id if free is not None else None
+        self.hook = int(model.body_mocapid[model.body(GANTRY).id]) if free is not None else None
+        self.stands_alone = free is None or self._stands_alone()
         self.gantry = not self.stands_alone
         self.reset()
 
@@ -124,9 +135,7 @@ class LiveSession:
     def set_design(self, design: dict[str, float]) -> None:
         built = build(self.profile, design, purpose="display")
         with self.lock:
-            qpos_ok = built.model.nq == self.model.nq
             self._adopt(built)
-            del qpos_ok
 
     def set_mode(self, mode: str) -> None:
         if mode not in MODES:
@@ -148,6 +157,9 @@ class LiveSession:
 
     def _hang(self, on: bool) -> None:
         """Hang the robot in the gantry, at its standing height and upright, over where it is."""
+        if self.free_q is None:
+            self.gantry = False
+            return
         if on:
             stand = self.model.key_qpos[self.model.key(STAND_KEY).id]
             q = self.free_q
@@ -158,6 +170,8 @@ class LiveSession:
 
     def set_policy(self, policy: Policy | None, name: str = "") -> None:
         with self.lock:
+            if policy is not None and self.free_q is None:
+                raise ValueError("Use joint programs on a fixed base.")
             self.policy = policy
             self.policy_name = name
             self.runner = PolicyRunner(policy, self.design) if policy is not None else None
@@ -219,6 +233,12 @@ class LiveSession:
         sim_debt = 0.0
         next_frame = last
         while not self._stop.is_set():
+            if not self.in_use():
+                # Do not charge hidden time to the physics clock or change Pause.
+                self._stop.wait(0.06)
+                sim_debt = 0.0
+                last = time.perf_counter()
+                continue
             now = time.perf_counter()
             elapsed = now - last
             last = now
@@ -241,12 +261,25 @@ class LiveSession:
                         pass
             time.sleep(0.002)
 
+    def step_offline(self) -> None:
+        """Advance a private rehearsal without publishing a frame to listeners."""
+        with self.lock:
+            if self._thread is not None or self.listeners:
+                raise RuntimeError("Offline stepping requires a private simulation")
+            self._step()
+
     def _step(self) -> None:
         model, data = self.model, self.data
         if self.mode == "policy" and self.runner is not None:
-            joints = {name: float(data.qpos[model.jnt_qposadr[j]]) for name, j in self.joint_ids.items() if int(model.jnt_type[j]) == mujoco.mjtJoint.mjJNT_HINGE.value}
-            speeds = {name: float(data.qvel[model.jnt_dofadr[j]]) for name, j in self.joint_ids.items() if int(model.jnt_type[j]) == mujoco.mjtJoint.mjJNT_HINGE.value}
-            free = model.jnt_qposadr[next(j for j in range(model.njnt) if int(model.jnt_type[j]) == mujoco.mjtJoint.mjJNT_FREE.value)]
+            joints = {
+                name: float(data.qpos[model.jnt_qposadr[j]])
+                for name, j in self.joint_ids.items()
+                if int(model.jnt_type[j]) == mujoco.mjtJoint.mjJNT_HINGE.value
+            }
+            speeds = {
+                name: float(data.qvel[model.jnt_dofadr[j]]) for name, j in self.joint_ids.items() if int(model.jnt_type[j]) == mujoco.mjtJoint.mjJNT_HINGE.value
+            }
+            free = self.free_q
             targets = self.runner.step(TIMESTEP, data.qpos[free + 3 : free + 7], data.qvel[3:6], joints, speeds)
             for i, joint in enumerate(self.actuator_joints):
                 if joint in targets:
@@ -287,8 +320,8 @@ class LiveSession:
             if j is not None:
                 data.qpos[model.jnt_qposadr[j]] = value
         orientation = self._mirror.get("orientation")
-        if orientation is not None and len(orientation) == 4:
-            data.qpos[3:7] = orientation
+        if orientation is not None and len(orientation) == 4 and self.free_q is not None:
+            data.qpos[self.free_q + 3 : self.free_q + 7] = orientation
         mujoco.mj_kinematics(model, data)
         mujoco.mj_comPos(model, data)
         mujoco.mj_tendon(model, data)
@@ -310,7 +343,9 @@ class LiveSession:
         struts = []
         for _, tendon in self.struts:
             length = float(data.ten_length[tendon])
-            force = float(model.tendon_stiffness[tendon] * (model.tendon_lengthspring[tendon][0] - length) - model.tendon_damping[tendon] * data.ten_velocity[tendon])
+            force = float(
+                model.tendon_stiffness[tendon] * (model.tendon_lengthspring[tendon][0] - length) - model.tendon_damping[tendon] * data.ten_velocity[tendon]
+            )
             struts.append([round(length, 5), round(force, 2)])
         base_up = data.xmat[self.base].reshape(3, 3)[:, 2]
         return {
