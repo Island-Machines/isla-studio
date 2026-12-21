@@ -10,7 +10,7 @@ use std::{io::Read, path::PathBuf};
 #[command(
     name = "isla-studio",
     version,
-    about = "Isla Studio native Rust service and training tools"
+    about = "Island Studio native Rust service and training tools"
 )]
 struct Cli {
     #[command(subcommand)]
@@ -168,7 +168,7 @@ async fn serve(options: Serve) -> Result<()> {
         });
     }
     state.start();
-    println!("Isla Studio (Rust): {url}");
+    println!("Island Studio (Rust): {url}");
     if !options.no_browser {
         let _ = webbrowser::open(&url);
     }

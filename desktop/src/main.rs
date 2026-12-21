@@ -65,11 +65,49 @@ fn ready(port: u16) -> bool {
     matches!(stream.read(&mut response), Ok(n) if n > 12 && response[..n].starts_with(b"HTTP/1.1 200"))
 }
 
-fn launch(payload: &Path, documents: &Path, local: &Path, state: &State) -> Result<u16, String> {
-    let data = std::env::var_os("ISLA_DESKTOP_DATA")
+fn project_directory(documents: &Path) -> PathBuf {
+    std::env::var_os("ISLA_DESKTOP_DATA")
         .map(PathBuf::from)
-        .unwrap_or_else(|| documents.join("Isla Studio"));
-    fs::create_dir_all(&data).map_err(|e| format!("Cannot open {}: {e}", data.display()))?;
+        .unwrap_or_else(|| {
+            let existing = documents.join("Isla Studio");
+            if existing.exists() {
+                existing
+            } else {
+                documents.join("Island Studio")
+            }
+        })
+}
+
+fn splash_preferences(project: &Path) -> String {
+    // Restrict the small startup view to known names. Never embed arbitrary
+    // project contents in the script. The server handles full validation.
+    let prefs: serde_json::Value = fs::File::open(project.join("settings/appearance.json"))
+        .ok()
+        .and_then(|file| serde_json::from_reader(file.take(2048)).ok())
+        .unwrap_or_default();
+    let skin = match prefs["skin"].as_str() {
+        Some("contrast") => "contrast",
+        Some("futuristic") => "futuristic",
+        _ => "education",
+    };
+    let mode = match prefs["mode"].as_str() {
+        Some("light") => "light",
+        Some("dark") => "dark",
+        _ => "system",
+    };
+    format!(
+        r#"window.addEventListener('DOMContentLoaded', () => {{
+        const page = document.getElementById('island-startup');
+        if (!page) return;
+        const mode = '{mode}';
+        page.dataset.skin = '{skin}';
+        page.dataset.mode = mode === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : mode;
+    }}, {{once:true}});"#
+    )
+}
+
+fn launch(payload: &Path, data: &Path, local: &Path, state: &State) -> Result<u16, String> {
+    fs::create_dir_all(data).map_err(|e| format!("Cannot open {}: {e}", data.display()))?;
     fs::create_dir_all(local).map_err(|e| e.to_string())?;
     let packages = local.join("python313-packages");
     fs::create_dir_all(&packages).map_err(|e| e.to_string())?;
@@ -80,7 +118,7 @@ fn launch(payload: &Path, documents: &Path, local: &Path, state: &State) -> Resu
         "bin/python3"
     });
     if !python.is_file() || !studio.join("ui/dist/index.html").is_file() {
-        return Err("The installation is incomplete. Please reinstall Isla Studio.".into());
+        return Err("The installation is incomplete. Please reinstall Island Studio.".into());
     }
     // Use a separate loopback port so a development Studio can stay open.
     let socket = TcpListener::bind(("127.0.0.1", 0)).map_err(|e| e.to_string())?;
@@ -105,7 +143,7 @@ fn launch(payload: &Path, documents: &Path, local: &Path, state: &State) -> Resu
             "--no-browser",
             "--stop-with-stdin",
         ])
-        .current_dir(&data)
+        .current_dir(data)
         .stdin(Stdio::piped())
         .stdout(log.try_clone().map_err(|e| e.to_string())?)
         .stderr(log)
@@ -113,6 +151,7 @@ fn launch(payload: &Path, documents: &Path, local: &Path, state: &State) -> Resu
             "PYTHONPATH",
             std::env::join_paths([&packages, &studio]).map_err(|e| e.to_string())?,
         )
+        .env("ISLAND_DESKTOP", "1")
         .env("PYTHONNOUSERSITE", "1")
         .env("PYTHONDONTWRITEBYTECODE", "1")
         .env("PIP_TARGET", &packages)
@@ -171,17 +210,17 @@ fn main() {
     let setup_state = state.clone();
     let app = tauri::Builder::default()
         .setup(move |app| {
+            let data = project_directory(&app.path().document_dir()?);
             let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
-                .title("Isla Studio").inner_size(1440.0, 960.0).min_inner_size(1024.0, 700.0)
-                .background_color(tauri::webview::Color(5, 5, 5, 255))
+                .title("Island Studio").inner_size(1440.0, 960.0).min_inner_size(1024.0, 700.0)
+                .initialization_script(splash_preferences(&data))
                 .build()?;
             let payload = std::env::var_os("ISLA_DESKTOP_PAYLOAD").map(PathBuf::from)
                 .unwrap_or(app.path().resource_dir()?.join("payload"));
-            let documents = app.path().document_dir()?;
             let local = app.path().app_local_data_dir()?;
             let startup = setup_state.clone();
             thread::spawn(move || {
-                match launch(&payload, &documents, &local, &startup) {
+                match launch(&payload, &data, &local, &startup) {
                     Ok(port) if !startup.closing.load(Ordering::SeqCst) => {
                         if let Ok(url) = format!("http://127.0.0.1:{port}").parse() {
                             let _ = window.navigate(url);
@@ -200,7 +239,7 @@ fn main() {
             Ok(())
         })
         .build(tauri::generate_context!())
-        .expect("Could not open Isla Studio");
+        .expect("Could not open Island Studio");
     app.run(move |handle, event| {
         if let RunEvent::ExitRequested { api, .. } = event {
             if !state.closing.swap(true, Ordering::SeqCst) {

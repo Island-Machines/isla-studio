@@ -1,6 +1,6 @@
 # isla-sim
 
-Native MuJoCo 3.15.0 integration for Isla Studio. `Model`, `Data` and `Spec` own
+Native MuJoCo 3.15.0 integration for Island Studio. `Model`, `Data` and `Spec` own
 their native allocations and keep the dynamic library alive. Model/data handles
 move between threads but are not shared for concurrent mutation. The API table
 is immutable; Studio must not mutate MuJoCo's global callback pointers.

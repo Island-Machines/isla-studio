@@ -1,4 +1,4 @@
-# Isla Studio for Windows
+# Island Studio for Windows
 
 This guide builds the current Python-backed installer. The root Cargo workspace
 contains a separate Rust core candidate; it is not packaged here yet. Follow
@@ -10,7 +10,7 @@ MuJoCo, the interface, Luma-1 and the trained examples. Users do not need Python
 Node or a terminal. Windows 10 or 11, 64-bit, is required. The installer installs
 for the current user and sets up Microsoft WebView2 if it is missing.
 
-Projects live in **Documents/Isla Studio**: `robots`, `runs`, `policies` and
+Projects live in **Documents/Island Studio**: `robots`, `runs`, `policies` and
 `settings`. Closing the window requests a clean simulation shutdown. Training
 already running in its own process can continue, as it does in browser Studio.
 The app uses its own loopback connection and never takes over an existing Studio.
@@ -19,6 +19,8 @@ updating and uninstalling the app. Stop background training before an update or
 uninstall. Keeping projects in Documents also keeps them outside the uninstaller's
 optional application-data cleanup; that cleanup can remove local GPU packages,
 caches and logs.
+
+Existing Windows installations keep using **Documents/Isla Studio** when that folder exists. New installations use **Documents/Island Studio**. The `ISLA_DESKTOP_DATA` override takes precedence. Studio never merges or moves either folder automatically. When both exist, the existing Isla folder wins. References to the project folder below apply to whichever location Studio uses.
 
 After installation, CPU training works offline. WebView2 setup needs internet if
 that runtime is missing. NVIDIA support remains an optional download from the
@@ -46,11 +48,11 @@ their logic to Rust. See [Architecture](../docs/architecture.md) and the
 
 | Contents | Default location |
 | --- | --- |
-| User robots, runs, policies and settings | `Documents/Isla Studio/{robots,runs,policies,settings}` |
+| User robots, runs, policies and settings | `Documents/Island Studio/{robots,runs,policies,settings}` |
 | Server log, replaced at each start | `%LOCALAPPDATA%/com.islandmachines.studio/studio.log` |
 | Caches | `%LOCALAPPDATA%/com.islandmachines.studio/cache` |
 | Optional packages for bundled Python 3.13 | `%LOCALAPPDATA%/com.islandmachines.studio/python313-packages` |
-| GPU installer output | `Documents/Isla Studio/runs/gpu-install.log` |
+| GPU installer output | `Documents/Island Studio/runs/gpu-install.log` |
 
 Documents follows Windows' configured location, including redirection. The shell
 sets `ISLA_ROBOTS`, `ISLA_RUNS`, `ISLA_POLICIES`, `ISLA_SETTINGS` and `ISLA_CACHE`
@@ -73,7 +75,7 @@ archive from python.org, checks its SHA-256, installs CPU dependencies and copie
 the interface, example runs and the robots listed in `BUNDLED_ROBOTS` in
 `scripts/build-desktop.py`. Imported robots in a maintainer's checkout are not
 automatically included. It then builds Tauri's Rust shell and the NSIS installer.
-The result is `desktop/target/release/bundle/nsis/Isla Studio_0.1.0_x64-setup.exe`
+The result is `desktop/target/release/bundle/nsis/Island Studio_0.1.0_x64-setup.exe`
 for the current version; later versions use their own version in the filename.
 The payload contains `runtime-packages.txt` and `build.json` to identify the
 bundled dependency versions and Python archive checksum.
@@ -91,12 +93,9 @@ The same smoke check can exercise files extracted by a test installation:
 python scripts/check-desktop.py --payload "C:/path/to/test-install/payload"
 ```
 
-It uses temporary project/package directories and does not connect hardware.
-Also open the installed app, try the example policy and both themes, then close
-it and confirm its backend exits. A release check must include the installed
-layout, not only an executable with development payload overrides. CPU/runtime
-and fresh-install checks have passed locally; packaged GPU training and physical
-hardware need separate validation. Test uninstalling the temporary copy after
+It uses temporary project and package directories. The smoke check verifies the four model workspaces, a two-joint command, a virtual disconnected link, appearance persistence across two local ports, example assets and a short CPU training job. It never connects to a robot.
+
+Open the installed app in a separate test account. Try the example policy, three themes and System mode. Close the window and confirm that its backend exits. Test an existing project folder and a fresh profile. Verify the packaged application at its installed location. This source revision still needs Windows installation and GPU testing. Physical hardware requires separate validation. Test uninstalling the temporary copy after
 stopping training and closing its window.
 
 `--prepare-only` prepares the runtime for inspection. `--skip-ui` reuses an interface

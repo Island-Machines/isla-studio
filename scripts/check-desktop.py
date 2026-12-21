@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import argparse
+import html
 import json
 import os
+import re
 import socket
 import subprocess
 import tempfile
@@ -16,11 +18,42 @@ ROOT = Path(__file__).resolve().parent.parent
 PAYLOAD = ROOT / "desktop" / "payload"
 
 
+def check_classroom(base: str, attempt: int) -> None:
+    """Test the local desktop API in the temporary project across two launches."""
+    prefs = dict(skin="contrast", mode="dark", codeSize=18, reduced=True, shortcuts=True, autoplay=False)
+
+    def api(endpoint, body=None):
+        request = urllib.request.Request(
+            base + "/api/" + endpoint,
+            data=None if body is None else json.dumps(body).encode(),
+            headers={"Content-Type": "application/json"},
+        )
+        with urllib.request.urlopen(request, timeout=20) as response:
+            return json.load(response)
+
+    with urllib.request.urlopen(base + "/", timeout=20) as response:
+        page = response.read().decode("utf-8")
+        assert "<title>Island Studio</title>" in page
+        embedded = re.search(r'data-desktop-prefs="([^"]*)"', page)
+        assert embedded and json.loads(html.unescape(embedded[1])) == (prefs if attempt else {})
+    if not attempt:
+        assert api("appearance", prefs)["saved"]
+        for robot in ("luma_1", "studio_arm", "studio_rover", "studio_quadruped"):
+            workspace = api("motions/workspace/" + robot)
+            assert workspace["robot"] == robot and workspace["joints"]
+        code = 'pose({"elbow": 30, "gripper": 28}, 0.8)\nhome(0.6)'
+        result = api("motions/check", dict(robot="studio_arm", source="joints", code=code))
+        assert result["duration_ms"] == 1400 and result["steps"][0]["action"] == "pose"
+    link = api("hardware")
+    assert link["state"] == "disconnected" and link["settings"]["driver"] == "virtual"
+
+
 def main(payload: Path) -> None:
     python = payload / "python" / "python.exe"
     with tempfile.TemporaryDirectory(prefix="isla-desktop-") as folder:
         data = Path(folder)
         env = os.environ.copy()
+        env["ISLAND_DESKTOP"] = "1"
         env.update(PYTHONPATH=str(payload / "studio"), PYTHONNOUSERSITE="1", PYTHONDONTWRITEBYTECODE="1", PIP_TARGET=str(data / "python-packages"))
         packages = Path(env["PIP_TARGET"])
         packages.mkdir()
@@ -54,7 +87,8 @@ def main(payload: Path) -> None:
                             time.sleep(0.2)
                     else:
                         raise TimeoutError(log.read_text())
-                    for endpoint in ("/", "/api/robots/luma_1/meta", "/api/robots/luma_1/meshes.bin", "/api/runs"):
+                    check_classroom(base, attempt)
+                    for endpoint in ("/api/robots/luma_1/meta", "/api/robots/luma_1/meshes.bin", "/api/runs"):
                         with urllib.request.urlopen(base + endpoint, timeout=20) as response:
                             assert response.status == 200 and response.read(), endpoint
                     assert (data / "robots/luma_1/robot.json").is_file()

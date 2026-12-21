@@ -3,6 +3,7 @@
 /gen/
 /payload/
 /splash/fonts/
+/splash/icon.svg
 /icons/*
 !/icons/icon.svg
 !/icons/icon.ico

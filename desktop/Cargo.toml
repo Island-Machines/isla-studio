@@ -1,7 +1,7 @@
 [package]
 name = "isla-studio"
 version = "0.1.0"
-description = "Isla Studio desktop"
+description = "Island Studio desktop"
 authors = ["Island Machines"]
 edition = "2021"
 license = "MIT"

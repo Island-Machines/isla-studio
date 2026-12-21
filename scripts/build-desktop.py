@@ -23,7 +23,7 @@ CACHE = ROOT / ".scratch" / "desktop-cache"
 PYTHON = "3.13.13"
 PYTHON_URL = f"https://www.python.org/ftp/python/{PYTHON}/python-{PYTHON}-amd64.zip"
 PYTHON_SHA256 = "5f066036aebfaa3aa9aa4d52f852022f24641e7b5bc52f2bf8bb7acbe7bab958"
-BUNDLED_ROBOTS = ("luma_1",)
+BUNDLED_ROBOTS = ("luma_1", "studio_arm", "studio_quadruped", "studio_rover")
 
 
 def run(*args: str | Path, cwd: Path = ROOT, env: dict | None = None) -> None:
@@ -85,6 +85,7 @@ def prepare() -> None:
         '    site.addsitedir(path)\n',
         encoding="utf-8", newline="\n",
     )
+    shutil.copy2(DESKTOP / "icons/icon.svg", DESKTOP / "splash/icon.svg")
     fonts = DESKTOP / "splash" / "fonts"
     fonts.mkdir(parents=True, exist_ok=True)
     for name in ("Inter-Regular.ttf", "Michroma-Regular.ttf", "LICENSE-Inter.txt", "OFL-Michroma.txt"):
