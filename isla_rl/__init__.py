@@ -1,3 +1,3 @@
-"""Isla RL Platform: train any robot in MuJoCo, co-design its hardware, and run it for real."""
+"""Island Studio by Island Machines. Build programs, study designs and evaluate motion in MuJoCo."""
 
 __version__ = "0.1.0"

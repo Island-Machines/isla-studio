@@ -1,4 +1,4 @@
-"""The examples that come with Isla Studio: trained runs to watch, test and continue, and robots.
+"""The examples that come with Island Studio: trained runs to watch, test and continue, and robots.
 
 Studio copies each example run into ``runs/`` the first time it starts with it, as design
 software opens with sample projects. ``runs/.examples`` remembers which were offered, so a

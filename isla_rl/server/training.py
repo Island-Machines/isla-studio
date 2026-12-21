@@ -49,6 +49,8 @@ class TrainingManager:
 
     def close(self) -> None:
         self._stop.set()
+        if self._thread.is_alive():
+            self._thread.join()
 
     # Starting and stopping.
 
@@ -190,7 +192,7 @@ class TrainingManager:
                 if process.poll() is not None:
                     del self.processes[name]
                     self.publish({"type": "train.state", "run": name, "state": "ended", "code": process.returncode})
-            time.sleep(0.4)
+            self._stop.wait(0.4)
 
     def _take(self, name: str, line: bytes, publish: bool) -> None:
         try:

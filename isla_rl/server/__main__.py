@@ -24,17 +24,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--robot", default=None)
     parser.add_argument("--no-browser", action="store_true")
     parser.add_argument("--stop-with-stdin", action="store_true")
+    parser.add_argument("--operator", action="store_true", help="Local engineering session for an independently validated robot under qualified adult control")
     args = parser.parse_args(argv)
+    if args.operator and (args.host not in ("localhost", "127.0.0.1", "::1") or not args.robot):
+        parser.error("An operator session requires a local-only host and an explicit robot.")
 
     import uvicorn
 
     from .app import create_app
 
-    app = create_app(args.robot)
+    app = create_app(args.robot, operator=True) if args.operator else create_app(args.robot)
     url = f"http://{'localhost' if args.host in ('127.0.0.1', '0.0.0.0') else args.host}:{args.port}"
     if not args.no_browser:
         threading.Thread(target=lambda: (time.sleep(1.5), webbrowser.open(url)), daemon=True).start()
-    print(f"Isla Studio: {url}", flush=True)
+    print(f"Island Studio: {url}", flush=True)
 
     class StudioServer(uvicorn.Server):
         async def main_loop(self) -> None:
@@ -44,7 +47,7 @@ def main(argv: list[str] | None = None) -> int:
                 threading.Thread(target=_stop_when_closed, args=(self,), name="stop-with-stdin", daemon=True).start()
             await super().main_loop()
 
-    server = StudioServer(uvicorn.Config(app, host=args.host, port=args.port, log_level="warning", ws_ping_interval=20))
+    server = StudioServer(uvicorn.Config(app, host=args.host, port=args.port, log_level="warning", ws_ping_interval=20, proxy_headers=False))
     server.run()
     return 0
 

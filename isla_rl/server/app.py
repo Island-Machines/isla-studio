@@ -40,6 +40,7 @@ from ..robot.build import Built, build, measure
 from ..robot.card import card
 from ..robot.profile import RobotProfile, list_robots
 from ..sim.session import LiveSession
+from . import appearance, motions, programs
 from .training import TrainingManager
 
 
@@ -49,6 +50,7 @@ class Hub:
     def __init__(self) -> None:
         self.loop: asyncio.AbstractEventLoop | None = None
         self.clients: set[asyncio.Queue] = set()
+        self.viewers: set[asyncio.Queue] = set()
 
     def publish(self, message: dict) -> None:
         loop = self.loop
@@ -58,7 +60,7 @@ class Hub:
         loop.call_soon_threadsafe(self._deliver, text, message.get("type") == "frame")
 
     def _deliver(self, text: str, droppable: bool) -> None:
-        for queue in list(self.clients):
+        for queue in list(self.viewers if droppable else self.clients):
             if queue.full():
                 if droppable:
                     continue
@@ -91,7 +93,7 @@ def _clean(value):
 class Platform:
     """Everything the server holds: the robot, its simulation, its hardware, training."""
 
-    def __init__(self, robot: str | None = None) -> None:
+    def __init__(self, robot: str | None = None, *, operator: bool = False) -> None:
         paths.ensure_dirs()
         examples.install_robots()
         examples.install()
@@ -102,27 +104,64 @@ class Platform:
             raise RuntimeError(f"No robots in {paths.ROBOTS}")
         wanted = robot or _remembered() or paths.DEFAULT_ROBOT
         self.profile = next((r for r in robots if r.id == wanted), robots[0])
+        if operator and (not robot or self.profile.id != robot or self.profile.simulation_only):
+            raise ValueError("An operator session requires an explicit hardware-capable robot.")
+        self.operator_robot = robot if operator else None
         self._display: dict[str, tuple[str, Built]] = {}  # Robots looked at in the hangar.
         self.session = LiveSession(self.profile)
         self.session.listeners.append(self.hub.publish)
-        self.settings = HardwareSettings.load(self.profile.id, self.profile)
+        self.settings = self.settings_for(self.profile)
         self.link = HardwareLink(self.profile, self.settings, self.hub.publish)
         self._built_train = None
         self._gpu: dict | None = None
         self._lock = threading.Lock()
+        self.switch_lock = asyncio.Lock()
+        self.steering: asyncio.Queue | None = None
         self.session.listeners.append(self._follow)
+        # A link can follow this simulation without a browser. Its availability and
+        # the independent training workers must never depend on a tab being visible.
+        self.session.in_use = lambda: bool(self.hub.viewers) or self.link.state != "disconnected"
+
+    def steer(self, command: list, source: asyncio.Queue | None) -> None:
+        """A held direction belongs to one visible live view. Any view can request zero."""
+        if (
+            not isinstance(command, list)
+            or len(command) != 3
+            or any(type(v) not in (float, int) or not -sys.float_info.max <= v <= sys.float_info.max for v in command)
+        ):
+            raise ValueError("Use three finite numbers for a steering request.")
+        if any(command):
+            if source is not None and source not in self.hub.viewers:
+                raise ValueError("Open the live view to steer.")
+            if self.steering is not None and self.steering is not source:
+                raise ValueError("Release steering in the other window first.")
+        self.session.set_command(*command)
+        self.steering = source if any(command) else None
+        # Live keyboard events may steer the classroom driver. They must never
+        # write a command into an independent physical policy runner.
+        if self.link.settings.driver == "virtual":
+            self.link.set_command(*command)
+
+    def release_steering(self, source: asyncio.Queue | None = None) -> None:
+        if self.steering is not None and (source is None or source is self.steering):
+            self.steer([0, 0, 0], None)
+
+    def settings_for(self, profile: RobotProfile) -> HardwareSettings:
+        settings = HardwareSettings.load(profile.id, profile)
+        if profile.id == self.operator_robot:
+            return settings
+        # A previous bench session must not silently restore a physical driver.
+        settings.driver = "virtual"
+        file = paths.SETTINGS / f"{profile.id}-practice.json"
+        with contextlib.suppress(OSError, ValueError, TypeError, KeyError):
+            data = json.loads(file.read_bytes())
+            return HardwareSettings.from_dict({**settings.to_dict(), "virtual_floor": data["virtual_floor"], "limits": data["limits"]})
+        return settings
 
     def start(self, loop: asyncio.AbstractEventLoop) -> None:
         self.hub.loop = loop
         self.session.start()
         self.training.start_watching()
-        threading.Thread(target=self._warm_cards, name="robot-cards", daemon=True).start()
-
-    def _warm_cards(self) -> None:
-        """Work out every robot's card ahead of the hangar asking for it."""
-        for profile in list_robots():
-            with contextlib.suppress(Exception):
-                card(profile)
 
     def built_display(self, profile: RobotProfile) -> Built:
         """The display model of any robot: the live one's, or a cached build for the hangar."""
@@ -163,16 +202,19 @@ class Platform:
         """Load another robot from the hangar: its simulation, hardware settings and link."""
         profile = RobotProfile.load(robot)
         if self.link.state != "disconnected":
-            self.link.disconnect()
-        self.session.set_policy(None)  # A policy drives the robot it learned on.
-        self.profile = profile
-        self._built_train = None
-        self._display.pop(profile.id, None)
-        self.session.profile = profile
-        self.session.load(None)
-        self.session.set_mode("stand")
-        self.settings = HardwareSettings.load(profile.id, profile)
-        self.link = HardwareLink(profile, self.settings, self.hub.publish)
+            raise HTTPException(409, "Disconnect the motor link before switching robots.")
+        # Finish the fallible loading steps before disturbing the active workspace.
+        built = self.built_display(profile)
+        settings = self.settings_for(profile)
+        link = HardwareLink(profile, settings, self.hub.publish)
+        with self.session.lock:
+            self.steering = None
+            self.session.switch(profile, built)
+            self.profile = profile
+            self._built_train = None
+            self._display.pop(profile.id, None)
+            self.settings = settings
+            self.link = link
         _remember(profile.id)
         self.hub.publish({"type": "robot", "robot": profile.id})
 
@@ -184,17 +226,36 @@ class Platform:
         return self._gpu
 
 
-def create_app(robot: str | None = None) -> FastAPI:
-    state = Platform(robot)
+def create_app(robot: str | None = None, *, operator: bool = False) -> FastAPI:
+    state = Platform(robot, operator=operator)
 
     @contextlib.asynccontextmanager
     async def lifespan(app: FastAPI):
         state.start(asyncio.get_running_loop())
-        yield
-        state.close()
+        try:
+            yield
+        finally:
+            state.close()
 
-    app = FastAPI(title="Isla Studio", version=__version__, lifespan=lifespan)
+    app = FastAPI(title="Island Studio", version=__version__, lifespan=lifespan)
     app.state.platform = state
+    app.include_router(motions.router)
+    desktop = os.environ.get("ISLAND_DESKTOP") == "1"
+    if desktop:
+
+        @app.post("/api/appearance")
+        def save_appearance(request: Request, data: dict):
+            motions.local(request)
+            return appearance.save(data)
+
+    if operator:
+        # Several live-workspace actions can indirectly affect the hardware follower.
+        # Restrict the entire session, including shared simulation state.
+        @app.middleware("http")
+        async def operator_only(request: Request, call_next):
+            if not motions.same_laptop(request):
+                return JSONResponse({"detail": "Operator sessions are local to the authorized workstation."}, status_code=403)
+            return await call_next(request)
 
     # Status.
 
@@ -203,6 +264,7 @@ def create_app(robot: str | None = None) -> FastAPI:
         return _clean(
             {
                 "version": __version__,
+                "operator_robot": state.operator_robot,
                 "os": platform.system(),
                 "os_release": platform.release(),
                 "machine": platform.machine(),
@@ -251,7 +313,8 @@ def create_app(robot: str | None = None) -> FastAPI:
     async def activate(robot: str):
         profile = _profile(state, robot)
         try:
-            await asyncio.to_thread(state.switch_robot, profile.id)
+            async with state.switch_lock:
+                await asyncio.to_thread(state.switch_robot, profile.id)
         except (ValueError, FileNotFoundError) as error:
             raise HTTPException(400, f"{profile.name} could not be loaded: {error}") from None
         return {"ok": True, "robot": state.profile.id}
@@ -293,12 +356,15 @@ def create_app(robot: str | None = None) -> FastAPI:
 
     async def _import(source: str, body: dict):
         try:
-            profile = await asyncio.to_thread(importer.import_robot, source, body.get("id") or None, body.get("name") or None)
+            profile = await asyncio.to_thread(importer.import_robot, source, body.get("id") or None, body.get("name") or None, mount=body.get("mount", "auto"))
             entry = await asyncio.to_thread(card, profile)
         except importer.ImportProblem as error:
             raise HTTPException(400, str(error)) from None
         except (ValueError, KeyError, FileNotFoundError) as error:
-            raise HTTPException(400, f"The robot was copied in but does not build yet: {error}. Correct robots/{importer.slug(body.get('id') or body.get('name') or '')}/robot.json or remove it.") from None
+            raise HTTPException(
+                400,
+                f"The robot was copied in but does not build yet: {error}. Correct robots/{importer.slug(body.get('id') or body.get('name') or '')}/robot.json or remove it.",
+            ) from None
         return _clean({**entry, "active": False, "runs": 0, "policies": 0})
 
     @app.delete("/api/robots/{robot}")
@@ -309,6 +375,8 @@ def create_app(robot: str | None = None) -> FastAPI:
             raise HTTPException(400, f"{profile.name} is loaded. Load another robot before removing it.")
         if profile.folder.parent.resolve() != paths.ROBOTS.resolve():
             raise HTTPException(400, f"{profile.name} lives outside the hangar's folder")
+        if profile.folder.parent.resolve() == paths.BUNDLED_ROBOTS.resolve() and "imported_from" not in profile.data:
+            raise HTTPException(409, "Keep the built-in classroom models available to other workspaces.")
         names = {profile.id, *profile.data.get("aliases", [])}
         used = []
         for run in list_runs():
@@ -317,9 +385,11 @@ def create_app(robot: str | None = None) -> FastAPI:
                     used.append(run.name)
         if used:
             raise HTTPException(400, f"Training runs use {profile.name} ({', '.join(used[:3])}). Delete those runs first.")
-        shutil.rmtree(profile.folder)
-        shutil.rmtree(paths.CACHE / profile.id, ignore_errors=True)
-        state._display.pop(profile.id, None)
+        with motions.model_lock:
+            motions.check_removal(profile.id)
+            shutil.rmtree(profile.folder)
+            shutil.rmtree(paths.CACHE / profile.id, ignore_errors=True)
+            state._display.pop(profile.id, None)
         return {"ok": True}
 
     @app.get("/api/robots/{robot}/meta")
@@ -337,11 +407,13 @@ def create_app(robot: str | None = None) -> FastAPI:
         profile = _profile(state, robot)
         built = state.built_display(profile)
         blob, _ = bundle.mesh_blob(profile, built)
-        return Response(blob, media_type="application/octet-stream", headers={"Cache-Control": "max-age=3600"})
+        return Response(blob, media_type="application/octet-stream", headers={"Cache-Control": "no-cache"})
 
     @app.post("/api/robots/{robot}/analysis")
     async def robot_analysis(robot: str, request: Request):
         profile = _profile(state, robot)
+        if not profile.feet:
+            raise HTTPException(400, "Standing analysis requires feet. Inspect the joints in Program.")
         body = await request.json()
         design = profile.complete_design(body.get("design") or {})
         built = state.built_train() if profile.id == state.profile.id else build(profile, None, "train")
@@ -365,6 +437,14 @@ def create_app(robot: str | None = None) -> FastAPI:
         """Change the motor map: bus, node, direction and zero of each joint's motor."""
         profile = _profile(state, robot)
         body = await request.json()
+        if profile.simulation_only:
+            raise HTTPException(409, "Simulation models have no physical motor map.")
+        if profile.id != state.operator_robot:
+            raise HTTPException(403, "The motor map is read-only in a classroom session.")
+        if state.switch_lock.locked() or state.link.state != "disconnected":
+            raise HTTPException(409, "Disconnect the direct link before changing the motor map.")
+        # Validate an independent copy before changing the live profile.
+        profile = RobotProfile(profile.folder, json.loads(json.dumps(profile.data)))
         by_joint = {m["joint"]: m for m in profile.data["motors"]}
         for change in body.get("motors", []):
             motor = by_joint.get(change.get("joint"))
@@ -377,6 +457,9 @@ def create_app(robot: str | None = None) -> FastAPI:
             profile.save()
         except ValueError as error:
             raise HTTPException(400, str(error)) from None
+        if profile.id == state.profile.id:
+            state.profile.data["motors"] = profile.data["motors"]
+            state.link = HardwareLink(state.profile, state.settings, state.hub.publish)
         return {"ok": True, "motors": [m.to_dict() for m in profile.motors]}
 
     # Training.
@@ -405,6 +488,8 @@ def create_app(robot: str | None = None) -> FastAPI:
 
     @app.post("/api/runs")
     async def start_run(request: Request):
+        if not state.profile.feet:
+            raise HTTPException(400, "Locomotion training requires feet. Open Program to move joints.")
         body = await request.json()
         name = str(body.get("name") or "run").strip()
         try:
@@ -468,21 +553,19 @@ def create_app(robot: str | None = None) -> FastAPI:
     async def sim_policy(request: Request):
         body = await request.json()
         name = body.get("run")
-        if not name:
-            state.session.set_policy(None)
-            return {"ok": True}
-        run = _run(name)
-        policy = run.policy()
-        if policy is None:
-            raise HTTPException(404, "This run has no policy yet")
-        if policy.robot and policy.robot != state.profile.id:
-            raise HTTPException(400, f"That policy is for {policy.robot}")
-        if policy.design and body.get("use_design", True):
-            await asyncio.to_thread(state.session.set_design, state.profile.complete_design(policy.design))
-        state.session.set_policy(policy, name)
-        state.session.reset()
-        state.session.set_mode("policy")
-        return {"ok": True, "design": policy.design, "skill": policy.skill}
+        async with state.switch_lock:
+            if not name:
+                state.release_steering()
+                state.session.set_policy(None)
+                return {"ok": True}
+            policy = _policy_for(state.profile, name)
+            if policy.design and body.get("use_design", True):
+                await asyncio.to_thread(state.session.set_design, state.profile.complete_design(policy.design))
+            state.release_steering()
+            state.session.set_policy(policy, name)
+            state.session.reset()
+            state.session.set_mode("policy")
+            return {"ok": True, "design": policy.design, "skill": policy.skill}
 
     # Hardware.
 
@@ -495,6 +578,8 @@ def create_app(robot: str | None = None) -> FastAPI:
         if state.link.state == "armed":
             raise HTTPException(400, "Disarm before changing settings")
         body = await request.json()
+        if state.switch_lock.locked() or state.link.state == "armed":
+            raise HTTPException(409, "The current motor link cannot change settings.")
         try:
             current = state.settings.to_dict()
             merged = {**current, **body, "robot": state.profile.id}
@@ -503,7 +588,18 @@ def create_app(robot: str | None = None) -> FastAPI:
             settings = HardwareSettings.from_dict(merged)
         except (ValueError, TypeError) as error:
             raise HTTPException(400, str(error)) from None
-        settings.save()
+        if settings.driver != state.settings.driver and state.link.state != "disconnected":
+            raise HTTPException(409, "Disconnect before changing drivers.")
+        if state.profile.id != state.operator_robot:
+            if settings.driver != "virtual" or set(body) - {"virtual_floor", "limits", "driver"}:
+                raise HTTPException(403, "Only practice settings can change in a classroom session.")
+            values = settings.to_dict()
+            paths.write_atomic(
+                paths.SETTINGS / f"{state.profile.id}-practice.json",
+                json.dumps({k: values[k] for k in ("virtual_floor", "limits")}).encode(),
+            )
+        else:
+            settings.save()
         state.settings = settings
         if state.link.state == "disconnected":
             state.link = HardwareLink(state.profile, settings, state.hub.publish)
@@ -516,10 +612,20 @@ def create_app(robot: str | None = None) -> FastAPI:
     async def hardware_action(action: str, request: Request):
         body = await request.json() if await request.body() else {}
         link = state.link
+        if action not in ("estop", "disarm", "disconnect"):
+            if state.profile.id != state.operator_robot and link.settings.driver != "virtual":
+                raise HTTPException(403, "This classroom session cannot start a physical driver.")
+            if action == "zero" and (link.settings.driver == "virtual" or state.profile.id != state.operator_robot):
+                raise HTTPException(403, "Practice cannot change the physical encoder reference.")
         try:
             if action == "connect":
-                joints = await asyncio.to_thread(link.connect, state.profile.default_design())
-                return {"ok": True, "joints": joints}
+                async with state.switch_lock:
+                    if state.profile.simulation_only:
+                        raise HTTPException(409, "This robot supports simulation only. Open Program to try a motion.")
+                    if link is not state.link:
+                        raise HTTPException(409, "The selected robot changed. Review its motor link before connecting.")
+                    joints = await asyncio.to_thread(link.connect, state.profile.default_design())
+                    return {"ok": True, "joints": joints}
             if action == "disconnect":
                 await asyncio.to_thread(link.disconnect)
             elif action == "scan":
@@ -530,15 +636,19 @@ def create_app(robot: str | None = None) -> FastAPI:
                 link.disarm()
             elif action == "estop":
                 link.estop(str(body.get("reason") or "Emergency stop pressed"))
+                state.release_steering()
             elif action == "clear":
                 link.clear()
             elif action == "mode":
                 mode = str(body.get("mode"))
-                if mode == "policy":
-                    name = body.get("run") or state.session.policy_name
-                    policy = _run(name).policy() if name else None
-                    link.set_policy(policy, name or "", state.profile.default_design())
-                link.set_mode(mode)
+                async with state.switch_lock:
+                    if link is not state.link:
+                        raise HTTPException(409, "The selected robot changed. Review the new link.")
+                    if mode == "policy":
+                        name = body.get("run") or state.session.policy_name
+                        policy = _policy_for(state.profile, name, direct=link.settings.driver != "virtual")
+                        link.set_policy(policy, name, state.profile.default_design())
+                    link.set_mode(mode)
             elif action == "zero":
                 zero = link.set_zero(str(body["joint"]))
                 return {"ok": True, "zero": zero}
@@ -577,7 +687,10 @@ def create_app(robot: str | None = None) -> FastAPI:
                 hidden = {"creationflags": subprocess.CREATE_NO_WINDOW} if sys.platform == "win32" else {}
                 process = subprocess.Popen(
                     [sys.executable, "-u", "-m", "pip", "install", "-r", str(requirements)],  # -u: the log fills as it goes.
-                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, cwd=str(paths.ROOT),
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.STDOUT,
+                    text=True,
+                    cwd=str(paths.ROOT),
                     **hidden,
                 )
                 assert process.stdout is not None
@@ -595,9 +708,11 @@ def create_app(robot: str | None = None) -> FastAPI:
 
     @app.websocket("/ws")
     async def socket(ws: WebSocket):
+        if operator and not motions.same_laptop(ws):
+            await ws.close(code=1008)
+            return
         await ws.accept()
         queue: asyncio.Queue = asyncio.Queue(maxsize=240)
-        state.hub.clients.add(queue)
         await ws.send_text(json.dumps(_clean({"type": "hello", "robot": state.profile.id, "hardware": state.link.status()})))
         for run in state.training.runs():
             if run.get("running"):
@@ -610,18 +725,30 @@ def create_app(robot: str | None = None) -> FastAPI:
                 text = await queue.get()
                 await ws.send_text(text)
 
+        state.hub.clients.add(queue)
+        if ws.query_params.get("frames") != "0":
+            state.hub.viewers.add(queue)
         task = asyncio.create_task(sender())
         try:
             while True:
                 message = json.loads(await ws.receive_text())
                 try:
-                    _command(state, message)
+                    if message.get("type") == "view.frames":
+                        if message.get("on") is True:
+                            state.hub.viewers.add(queue)
+                        else:
+                            state.release_steering(queue)
+                            state.hub.viewers.discard(queue)
+                    else:
+                        _command(state, message, queue)
                 except (ValueError, DriverError, KeyError) as error:
                     await ws.send_text(json.dumps({"type": "error", "message": str(error)}))
         except (WebSocketDisconnect, RuntimeError):
             pass
         finally:
             task.cancel()
+            state.release_steering(queue)
+            state.hub.viewers.discard(queue)
             state.hub.clients.discard(queue)
 
     # Studio's interface itself.
@@ -633,9 +760,9 @@ def create_app(robot: str | None = None) -> FastAPI:
         @app.get("/{path:path}")
         def interface(path: str):
             target = (dist / path).resolve()
-            if path and target.is_file() and dist.resolve() in target.parents:
+            if path and target != (dist / "index.html").resolve() and target.is_file() and dist.resolve() in target.parents:
                 return FileResponse(target)
-            return FileResponse(dist / "index.html")
+            return appearance.index() if desktop else FileResponse(dist / "index.html")
     else:
 
         @app.get("/")
@@ -645,10 +772,12 @@ def create_app(robot: str | None = None) -> FastAPI:
     return app
 
 
-def _command(state: Platform, message: dict) -> None:
+def _command(state: Platform, message: dict, source: asyncio.Queue | None = None) -> None:
     """Quick commands over the WebSocket."""
     kind = message.get("type")
     session = state.session
+    if kind in ("sim.mode", "sim.reset", "sim.play"):
+        state.release_steering()
     if kind == "sim.play":
         session.playing = bool(message.get("playing", True))
     elif kind == "sim.reset":
@@ -664,9 +793,7 @@ def _command(state: Platform, message: dict) -> None:
     elif kind == "sim.targets":
         session.set_targets({str(k): float(v) for k, v in message.get("targets", {}).items()})
     elif kind == "sim.command":
-        forward, left, turn = (float(v) for v in message.get("command", [0, 0, 0]))
-        session.set_command(forward, left, turn)
-        state.link.set_command(forward, left, turn)
+        state.steer(message.get("command", [0, 0, 0]), source)
     elif kind == "sim.push":
         force = message.get("force", [0, 0, 0])
         session.push_robot((float(force[0]), float(force[1]), float(force[2])), float(message.get("seconds", 0.2)))
@@ -674,6 +801,7 @@ def _command(state: Platform, message: dict) -> None:
         session.rate = min(max(float(message.get("rate", 1.0)), 0.05), 4.0)
     elif kind == "hw.estop":
         state.link.estop("Emergency stop pressed")
+        state.release_steering()
     else:
         raise ValueError(f"Unknown command {kind!r}")
 
@@ -688,7 +816,7 @@ def _upload_folder(token: str):
 
 
 def _remembered() -> str | None:
-    """The robot loaded when Isla Studio last ran."""
+    """The robot loaded when Island Studio last ran."""
     path = paths.SETTINGS / "studio.json"
     with contextlib.suppress(OSError, ValueError, AttributeError):
         return json.loads(path.read_text(encoding="utf-8")).get("robot")
@@ -711,9 +839,23 @@ def _profile(state: Platform, robot: str) -> RobotProfile:
         raise HTTPException(404, str(error)) from None
 
 
+def _policy_for(profile, name, *, direct=False):
+    if not name:
+        raise HTTPException(400, "Choose a trained policy first.")
+    try:
+        policy = _run(name).policy()
+        if policy is None:
+            raise HTTPException(404, "This run has no policy yet")
+        programs.match_policy(profile, policy, direct=direct)
+    except motions.ERRORS as exc:
+        raise HTTPException(400, str(exc)) from None
+    return policy
+
+
 def _run(name: str) -> Run:
+    if not isinstance(name, str) or not name or "/" in name or "\\" in name or ":" in name or name in (".", ".."):
+        raise HTTPException(400, "Choose a run by its name.")
     folder = paths.RUNS / name
     if not (folder / "setup.json").exists() or ".." in name:
         raise HTTPException(404, f"No run named {name}")
     return Run(folder)
-
