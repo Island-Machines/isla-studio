@@ -1,0 +1,20 @@
+[package]
+name = "island-runtime"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+island-link.workspace = true
+base64.workspace = true
+tokio.workspace = true
+tonic.workspace = true
+tokio-stream = {version = "0.1", features=["net"]}
+rcgen = "0.14"
+getrandom = "0.3"
+subtle = "2"
+fs2 = "0.4"
+[dev-dependencies]
+tempfile.workspace = true

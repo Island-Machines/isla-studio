@@ -1,0 +1,12 @@
+{
+  "identifier": "main-window",
+  "description": "Only the packaged Studio UI can select project and export paths.",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:default","core:window:allow-destroy",
+    "dialog:allow-open",
+    "dialog:allow-save"
+  ]
+}

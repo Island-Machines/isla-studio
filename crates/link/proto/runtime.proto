@@ -1,0 +1,105 @@
+syntax = "proto3";
+package island.v1;
+
+// Move is refused unless the robot owner started the runtime with motion switched on.
+// It accepts a fixed list of named movements. There is no shell, joint target or program launch.
+service Device {
+  rpc Inspect(Empty) returns (DeviceInfo);
+  rpc Watch(Empty) returns (stream Reading);
+  rpc Inventory(Empty) returns (InventoryList);
+  rpc Review(Selection) returns (ReviewStatus);
+  rpc Store(Upload) returns (Record);
+  rpc Fetch(Selection) returns (Upload);
+  rpc Rename(Label) returns (DeviceInfo);
+  rpc Remove(Selection) returns (Empty);
+  rpc Move(Order) returns (Moved);
+}
+message Empty {}
+message Order { string name = 1; repeated double numbers = 2; }
+message Moved { string message = 1; }
+message Label { string name = 1; }
+message Selection { string digest = 1; }
+message Upload { bytes package = 1; }
+message Record {
+ string name = 1; uint32 version = 2; string digest = 3;
+ string profile = 4; string revision = 5;
+ uint64 stored_ms = 6; uint64 size = 7;
+}
+message InventoryList { repeated Record items = 1; }
+// Read-only reference to an independent engineering assessment on the device.
+// No API here can issue a review, change it, or authorize execution.
+message EngineeringReview {
+  uint32 schema = 1;
+  string digest = 2;
+  string device_id = 3;
+  string profile = 4;
+  string revision = 5;
+  string runtime = 6;
+  string calibration = 7;
+  string reference = 8;
+  string reviewer = 9;
+  uint64 reviewed_ms = 10;
+  uint64 expires_ms = 11;
+  string decision = 12;
+}
+message ReviewStatus {
+  string state = 1;
+  optional EngineeringReview record = 2;
+  uint64 checked_ms = 3;
+}
+message DeviceInfo {
+ string id = 1; string name = 2; string profile = 3; string revision = 4;
+ string hardware = 5; string os = 6; string runtime = 7;
+ string arch = 8; uint64 uptime_s = 9; uint64 memory_used = 10;
+ uint64 memory_total = 11; uint64 disk_free = 12; uint64 disk_total = 13;
+ optional float cpu_pct = 14; optional float gpu_pct = 15; optional float temp_c = 16;
+ repeated string events = 17;
+ string kernel = 18;
+ repeated NetworkInterface interfaces = 19;
+ repeated Temperature temperatures = 20;
+ optional float module_power_w = 21;
+ optional float module_input_v = 22;
+ optional float module_input_a = 23;
+ optional string jetson_release = 24;
+ uint64 reported_ms = 25;
+ bool motion = 26; // this runtime accepts Move
+}
+message NetworkInterface {
+ string name = 1;
+ string state = 2;
+ optional uint64 received = 3;
+ optional uint64 sent = 4;
+ optional uint64 receive_errors = 5;
+ optional uint64 send_errors = 6;
+ bool wireless = 7;
+}
+message Temperature {
+ string name = 1; float celsius = 2;
+}
+message Actuator {
+ string name = 1;
+ optional double position_rad = 2; // encoder feedback only
+ optional bool online = 3;
+ optional string fault = 4;
+ optional double temperature_c = 5;
+ optional double current_a = 6;
+ optional double velocity_rad_s = 7;
+}
+message SensorFrame {
+ uint64 timestamp_ms = 1; // device clock at measurement, UNIX epoch
+ repeated Actuator joints = 2;
+ repeated double base_wxyz = 3; // calibrated body orientation, Z up
+ optional double battery_pct = 4;
+ optional double voltage_v = 5;
+ optional string program = 6; // set only by a local supervisor
+ optional string digest = 7;
+ optional bool program_running = 8; // absent = not reported, false = explicit idle
+ optional uint64 program_started_ms = 9; // start time measured by a separate local supervisor
+}
+message Reading {
+ uint64 seq = 1;
+ uint64 sent_ms = 2;
+ optional SensorFrame frame = 3;
+ string status = 4;
+ string source = 5;
+}
