@@ -1,0 +1,7 @@
+-r ../python/requirements.txt
+trimesh==5.2.6
+fast-simplification
+scipy
+pytest
+ruff
+pillow

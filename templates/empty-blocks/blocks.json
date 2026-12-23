@@ -1,0 +1,14 @@
+{
+ "blocks": {
+  "languageVersion": 0,
+  "blocks": [
+   {
+    "type": "robot_start",
+    "id": "start",
+    "x": 40,
+    "y": 32,
+    "deletable": false
+   }
+  ]
+ }
+}
