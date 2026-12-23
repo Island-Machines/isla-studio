@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "luma-1",
+  "name": "Luma-1",
+  "maker": "Island Machines",
+  "version": "1.1.0",
+  "description": "Our first humanoid. 21 joints, 19 motors, springs in both ankles.",
+  "sourceSha256": "c79350f871e014da10fa9504aef2290188e16447080019c4f06ba834242989a3",
+  "assumed": [
+    "Leg lengths, ankle springs and gearbox drag follow the robot on the bench. Arm masses and gains come from CAD.",
+    "Motors answer a little softer than on the real robot.",
+    "The nested hip connectors may overlap: their contact is switched off."
+  ],
+  "supersedes": [
+    "1.0.0"
+  ],
+  "kind": "Humanoid",
+  "motion": "legs",
+  "hardware": true,
+  "limits": {
+    "speed": 0.3,
+    "turn": 22
+  }
+}
