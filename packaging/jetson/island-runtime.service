@@ -1,0 +1,21 @@
+[Unit]
+Description=Island Runtime: readings, stored programs and, if allowed, named movements
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# The login user, because the movement programs start their own service through sudo.
+User=@USER@
+StateDirectory=island-runtime
+StateDirectoryMode=0700
+Environment=ISLAND_RUNTIME_DIR=/var/lib/island-runtime
+Environment=ISLAND_FEEDBACK_PATH=/run/island-feedback/feedback.json
+Environment=ISLAND_ALLOW_MOTION=@ALLOW@
+Environment="ISLAND_MOVEMENT_DIR=@MOVEMENT@"
+ExecStart=/opt/island-runtime/island-runtime serve @BIND@
+Restart=on-failure
+RestartSec=3
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

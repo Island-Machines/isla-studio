@@ -1,0 +1,15 @@
+[Unit]
+Description=Island bridge: turns the movement status into readings for Studio. Reads only.
+
+[Service]
+User=@USER@
+RuntimeDirectory=island-feedback
+ExecStart=/usr/bin/python3 /opt/island-runtime/luma_bridge.py /dev/shm/luma_walk.json /run/island-feedback/feedback.json
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
