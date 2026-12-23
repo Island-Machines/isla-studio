@@ -1,6 +1,8 @@
-# One line ending everywhere, so checkouts on Windows, macOS and Linux match.
 * text=auto eol=lf
-
-# cmd.exe reads batch files best with Windows line endings.
 *.cmd text eol=crlf
-*.bat text eol=crlf
+*.png binary
+*.ico binary
+*.icns binary
+*.stl binary
+*.bin binary
+*.npz binary

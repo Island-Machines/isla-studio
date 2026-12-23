@@ -1,7 +1,0 @@
-# Checking a change: the tests and the linter.
--r requirements.txt
-pytest>=8
-# Match the TestClient used by the oldest supported Python version.
-starlette>=1.7,<2
-httpx2>=2,<3
-ruff>=0.6

@@ -1,60 +1,80 @@
 # Island Studio
 
-**Island Machines · Robotics software for learning, programming and research**
+**Learn robotics with a real humanoid design.** Island Studio is a desktop app by Island Machines. You program Luma-1, our first humanoid robot, with blocks or Python and watch it walk in a physics simulator. No robot, account or internet connection is needed to learn.
 
-Choose a robot, build a program and see what the model actually did. Island Studio runs on your computer. It includes a humanoid, a quadruped, a tabletop arm and a two-wheel rover. You can use all four without a robot, an account or a training run.
+![Home: choose a robot, then learn, build, code or drive](docs/images/home.png)
 
-![Island Studio Home showing LUMA-1 and the four included models](docs/images/hangar.webp)
-
-[Start here](docs/getting-started.md) · [First programs](docs/programming.md) · [Import a robot](docs/robots.md) · [Motion Library and Device Manager](docs/motions.md) · [Manual](docs/README.md)
-
-## Get started
-
-Use Python 3.10 or newer for a source checkout. In the Studio folder, run `sh run.sh` on Linux or macOS, or double-click `run.cmd` on Windows. The first launch installs dependencies in `.venv` and opens [Studio on this computer](http://localhost:8848). The built interface is included. On Debian or Ubuntu you may need the `python3-venv` package.
-
-Choose **Studio Arm → Create a program**. Change the elbow target, select **Try in simulation** and compare the requested position with the measurement. Use **Save version** to keep your program. **Motions** opens the library and **Run** lets you choose and replay a saved version.
-
-For driving, choose **Studio Rover → Run and drive → Drive practice**. Hold a direction, release it and inspect **Route**. **Edit recording** turns the recording into editable steps. This exercise runs in a private simulator.
-
-| Build and inspect | Practice and review |
+| Screen | What you do there |
 | --- | --- |
-| ![Arm program with a move, a wait and a return home](docs/images/program-steps.webp) | ![Drive practice with a simulated rover and recorded steps](docs/images/drive-practice.webp) |
-| **Program** offers editable steps and a Python editor with a bounded command set, sensor decisions and loops. | **Run** plays saved programs. Compatible wheel drives and trained policies also support keyboard and touch practice. |
+| **Home** | Choose the robot and where to start |
+| **Learn** | Eight short lessons. Studio checks each goal by itself |
+| **Workspace** | Build with blocks or write Python, next to the 3D robot |
+| **Drive** | Steer the simulated robot with keys, buttons or a gamepad |
+| **Devices** | Connect a real Luma-1 and see its joints and readings |
 
-## Choose a workspace
-
-| Workspace | What you can do |
+| Lesson with blocks | Drive |
 | --- | --- |
-| **Home** | Compare models or import an MJCF or URDF robot. The available tools depend on its joints, supports and controller. |
-| **Program** | Preview a target pose with sliders. Open one of four [Python lessons](docs/programming.md#lessons-in-studio), edit a recording or use an exported policy. Check code before running it. Select a trace event to inspect the corresponding frame. |
-| **Motions** | Compare versions, review results, archive a program or transfer a JSON package. The local library keeps a copy of the selected policy. |
-| **Run** | Rehearse one version in simulation or record a route. |
-| **Train** | Explore included LUMA-1 runs, watch recordings, train supported legged models and review experiments. Training begins only on request. |
-| **Device** | Inspect the paired LUMA-1 Jetson, its files, observations, diagnostics and review copies. |
-| **Tools** | Inspect joints and signals, study mechanical design or rehearse the direct link with the practice robot. |
+| ![A lesson with its goal, blocks and the walking robot](docs/images/lesson.png) | ![Steering the simulated robot](docs/images/drive.png) |
 
-Use the **Settings** gear or **Ctrl+,** to switch between **Education**, **Futuristic** and **High contrast**. Pick a light, dark or system color mode. The original red design is available as Futuristic. **Ctrl+K** finds commands and **?** in the toolbar opens the guide.
+## Your first program
 
-## LUMA-1 workspace
+Blocks write ordinary Python, and you can switch to Python whenever you want:
 
-**Standing balance** is a read-only reference to the existing controller, configuration and recorded measurements. **Five forward steps** reuses the existing walking controller in a separate simulator. Its nominal run reaches five alternating landings and returns to a quiet stance. The study includes failed trials. Neither result authorizes physical walking.
+```python
+def program(robot):
+    robot.say("Hello")
+    robot.arms("up")
+    robot.go(1)        # metres
+    robot.turn(90)     # degrees, left is positive
+    robot.arms("down")
+```
 
-The original workspace uses sibling source checkouts for LUMA-1 and its actuator data. Standalone installations can use the classroom robots and example policies without those repositories. See [program sources and compatibility](docs/motions.md#sources-and-compatibility).
+New here? Read the [first steps guide](docs/getting-started.md).
 
-The launcher opens a **classroom session** with a virtual motor link. Saved programs run in simulation. Device Manager has no motion-start operation. Physical testing requires independent engineering validation and a qualified adult operator. See [hardware boundaries](docs/real-robot.md).
+## Install
 
-## How it is built
+There is no ready-made download of this version yet. On Linux you build it once from source:
 
-The Preact and TypeScript interface uses Three.js and CodeMirror. The Python server hosts the local API, robot importer, MuJoCo simulation, policy training and review tools. The Windows desktop build wraps the server in Tauri. See the [desktop build guide](desktop/README.md) and [release status](docs/release-notes.md) for packaging and validation. Older installations retain their project folders, policy formats and settings.
+```sh
+git clone https://github.com/Island-Machines/island-studio.git
+cd island-studio
+uv venv .venv --python 3.12
+. .venv/bin/activate
+uv pip install -r tools/requirements.lock
+npm ci
+npm run desktop
+"build/Island Studio/island-studio"
+```
 
-The [Rust migration](docs/rust-migration.md) is in progress. The [native candidate](docs/native-development.md) implements parts of the runtime and needs further parity testing. The source launchers and desktop package use the Python backend.
+You need [Rust](https://rustup.rs), [Node 24](https://nodejs.org), [uv](https://docs.astral.sh/uv/) and the [Tauri packages for your system](https://v2.tauri.app/start/prerequisites/). Details are in [Building and testing](docs/build.md).
 
-## Contributing
+| System | State |
+| --- | --- |
+| Linux x86-64 | Built and tested |
+| Windows x64 | Can be cross-compiled. This version has not been built or tested there yet |
+| macOS | Not built or tested yet |
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, checks and build instructions and [Architecture](docs/architecture.md) for the main interfaces.
+## Guides
 
-## Licence
+| Guide | For |
+| --- | --- |
+| [First steps](docs/getting-started.md) | Learners and teachers |
+| [Connect the real Luma-1](docs/jetson.md) | Robot owners |
+| [Projects, the robot object and other robots](docs/development.md) | People who write programs or add a robot |
+| [Island Runtime](docs/runtime.md) | How the robot side works |
+| [Building and testing](docs/build.md) | Contributors |
 
-The source and bundled robot models are available under the [MIT licence](LICENSE). The application builds on [MuJoCo](https://github.com/google-deepmind/mujoco) (Apache 2.0). Generated declarations retain their [upstream licence](crates/isla-sim/LICENSE-MUJOCO). Michroma, Chakra Petch and Inter use the SIL Open Font License. Tabler icons use MIT. Font and icon licences are in `ui/src/brand`.
+## Safety
 
-Made by [Island Machines](https://github.com/Island-Machines) in Penang, Malaysia. See also [Macro-Actuator](https://github.com/Island-Machines/macro-actuator) and [Micro-Actuator](https://github.com/Island-Machines/micro-actuator).
+- **Real movement is off by default.** The owner switches it on at the robot. Studio can then only start the robot's own named movements. It never runs a student's program on the robot.
+- The Stop button needs a working network. Keep a hand on the robot's power switch.
+- The simulation is not the real world. A program that works here can still make a real robot fall.
+- Projects are Python programs with the same rights as you. Only run projects you trust.
+
+## Earlier version
+
+This repository used to hold Isla Studio, a different program. Island Studio replaces it and shares no code with it. The old one stays available under the tag [`v0.1.0`](https://github.com/Island-Machines/island-studio/tree/v0.1.0).
+
+## License
+
+[MIT](LICENSE)

@@ -1,36 +1,20 @@
-# Environments and caches: rebuilt on each computer.
-.venv/
+node_modules/
+target/
+dist/
+build/
+artifacts/
+.tools/
+.venv*/
 __pycache__/
 *.pyc
-*.egg-info/
-build/
-.cache/
 .pytest_cache/
 .ruff_cache/
-/target/
-ui/node_modules/
-MUJOCO_LOG.TXT
-
-# Training runs (checkpoints are large), exported policies and this computer's settings.
-/runs/
-/policies/
-/settings/
-
-# Working files.
-.scratch/
-*.isla.urdf
-/tmp/
-
-# CAD exports as they arrive: importing one copies it into robots/<id>/source.
-/*.zip
-
-# Studio's built interface (ui/dist) is kept: running Island Studio needs no Node.
-
-# Logs of a server started from a terminal.
-/*.log
-
-# Editors and operating systems.
-.vscode/
-.idea/
+*.log
+.env
+.env.*
+*.tsbuildinfo
+src-tauri/gen/
 .DS_Store
 Thumbs.db
+test-results/
+coverage/
