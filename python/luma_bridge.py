@@ -45,7 +45,7 @@ def convert(status):
         math.sin(a) * math.sin(b),
     )
     return dict(
-        timestamp_ms=round(status["time"] * 1000),
+        timestamp_ms=int(status["time"] * 1000),
         joints=joints,
         base_wxyz=base,
         voltage_v=status.get("volts"),

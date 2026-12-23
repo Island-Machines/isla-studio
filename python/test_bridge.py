@@ -30,3 +30,8 @@ def test_robot_status_becomes_feedback(tmp_path):
     assert frame["base_wxyz"][1] == pytest.approx(math.sin(math.radians(10)), abs=1e-3)
     with pytest.raises(ValueError):
         publish(path, **convert(status | {"time": time.time() - 5}))
+
+
+def test_a_reading_is_never_stamped_in_the_future():
+    status = {"time": 1000.0009, "state": "held", "stance": {"roll": 0, "lean": 0}, "angles": {}}
+    assert convert(status)["timestamp_ms"] == 1000000
