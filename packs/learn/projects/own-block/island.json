@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "name": "Make your own block",
+  "board": "rover/rover",
+  "mode": "blocks",
+  "parts": [],
+  "world": "rover/open-floor",
+  "packs": {}
+}

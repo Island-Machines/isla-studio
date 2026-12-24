@@ -1,0 +1,340 @@
+{
+  "$schema": "../../docs/pack.schema.json",
+  "format": 1,
+  "id": "learn",
+  "name": "Lessons and examples",
+  "version": "1.0.0",
+  "author": "Island Machines",
+  "about": "Eleven small lessons from the first blinking light to a walking robot, and programs to take apart.",
+  "license": "MIT",
+  "lessons": [
+    {
+      "id": "blink",
+      "name": "Make a light blink",
+      "about": "Your first program: a light that goes on and off, again and again.",
+      "project": "projects/blink",
+      "steps": [
+        "Open “Control” and drag “forever” under “when the program starts”.",
+        "Open “Lights and sound” and put “switch Board LED over” inside “forever”.",
+        "Put “wait 1 seconds” from “Control” under it. Change the 1 to 0.3.",
+        "Press Run and look at the board on the right."
+      ],
+      "hint": "Both blocks have to be inside “forever”. They snap into place when you let go near the right spot.",
+      "goals": [
+        {
+          "uses": "core/forever"
+        },
+        {
+          "part": "board_led",
+          "changes": 6
+        }
+      ],
+      "done": "That is a loop: the board repeats your blocks until you press Stop. Try other times, too."
+    },
+    {
+      "id": "traffic-light",
+      "name": "A traffic light",
+      "about": "Three lights that take turns, in the right order.",
+      "project": "projects/traffic-light",
+      "steps": [
+        "Press Run. So far only the red light works.",
+        "Right-click “turn Red light on” and choose “Duplicate”. Pick “Green light” in the copy.",
+        "Build the rest: green for 2 seconds, then yellow for 1 second. Then red comes again."
+      ],
+      "hint": "Every light needs three blocks: turn it on, wait, turn it off.",
+      "goals": [
+        {
+          "part": "red",
+          "changes": 4
+        },
+        {
+          "part": "green",
+          "changes": 2
+        },
+        {
+          "part": "yellow",
+          "changes": 2
+        }
+      ],
+      "done": "The order of the blocks is the order in time. Real traffic lights run a program like yours."
+    },
+    {
+      "id": "button-light",
+      "name": "A lamp with a button",
+      "about": "A program that decides: the lamp is on only while you hold the button.",
+      "project": "projects/button-light",
+      "steps": [
+        "Put “if … then … else” from “Control” inside “forever”.",
+        "Drag “Button is pressed” from “Sensors” into the gap after “if”.",
+        "After “then” turn the lamp on. After “else” turn it off.",
+        "Press Run. Then hold the button beside the board."
+      ],
+      "hint": "The gap after “if” has pointed ends. Only yes-or-no blocks fit in there.",
+      "goals": [
+        {
+          "uses": "core/if-else"
+        },
+        {
+          "uses": "parts/button-pressed"
+        },
+        {
+          "part": "lamp",
+          "changes": 2
+        }
+      ],
+      "done": "Your program looks at the button thousands of times a second and decides each time."
+    },
+    {
+      "id": "knob-arm",
+      "name": "Turn an arm with a knob",
+      "about": "Read a number from a sensor, change it, and move a motor with it.",
+      "project": "projects/knob-arm",
+      "steps": [
+        "Put “turn Arm to 90°” from “Motors” inside “forever”.",
+        "The knob gives 0 to 100 %, but the arm wants 0 to 180°. In “Math” there is “change 50 from 0 … 100 to 0 … 180”. Drop it on the 90.",
+        "Drop “position of Knob” from “Sensors” on the 50.",
+        "Press Run and move the knob beside the board to both ends."
+      ],
+      "hint": "The finished line reads: turn Arm to (change (position of Knob) from 0 … 100 to 0 … 180).",
+      "goals": [
+        {
+          "uses": "parts/knob-read"
+        },
+        {
+          "part": "arm",
+          "reaches": 175,
+          "within": 8
+        },
+        {
+          "part": "arm",
+          "reaches": 5,
+          "within": 8
+        }
+      ],
+      "done": "Every remote control works like this: read a number, change it, send it on."
+    },
+    {
+      "id": "parking-alarm",
+      "name": "A parking alarm",
+      "about": "See what a distance sensor sees, and beep when something comes too close.",
+      "project": "projects/parking-alarm",
+      "steps": [
+        "Put “plot … as …” from “Text” inside “forever”. Drop “distance from Eyes” on the 0 and write distance as the name.",
+        "Press Run, open the Plotter below, and move the slider of the eyes.",
+        "Now the alarm: if the distance is smaller than 20, play a note for 0.1 seconds.",
+        "Run it again and bring the slider below 20 cm."
+      ],
+      "hint": "“Logic” has the block that compares two values. Set it to “<”, with the distance on the left and 20 on the right.",
+      "goals": [
+        {
+          "says": "distance:"
+        },
+        {
+          "uses": "core/compare"
+        },
+        {
+          "part": "horn",
+          "changes": 4
+        }
+      ],
+      "done": "Cars beep like this when you park. The Plotter shows any value, so use it whenever a sensor surprises you."
+    },
+    {
+      "id": "square",
+      "name": "Drive a square",
+      "about": "Your first robot program: the Rover drives a square and comes back.",
+      "project": "projects/square",
+      "steps": [
+        "Press Run. The Rover drives 30 cm and stops.",
+        "Add “turn right 90°” under it.",
+        "Put “repeat” from “Control” around both blocks and set it to 4.",
+        "Run it again. The Rover ends where it began."
+      ],
+      "hint": "Drag “repeat” onto the start of the stack, just under the orange start block. It takes the others inside if you hold it there.",
+      "goals": [
+        {
+          "uses": "core/repeat"
+        },
+        {
+          "robot": "distance",
+          "atLeast": 0.35
+        },
+        {
+          "robot": "turned",
+          "atLeast": 330
+        }
+      ],
+      "done": "Four equal sides, but only two blocks inside the loop. That is what loops are good for."
+    },
+    {
+      "id": "free-ride",
+      "name": "Drive without a crash",
+      "about": "The Rover sees walls and drives around a room on its own.",
+      "project": "projects/free-ride",
+      "steps": [
+        "Put “drive forward at 40 %” from “Rover” inside “forever”.",
+        "Under it put “if … then”. The question is: is the distance from Eyes smaller than 25?",
+        "If yes, turn right by 100°.",
+        "Press Run and watch. The program never ends, so press Stop when you have seen enough."
+      ],
+      "hint": "The question is the block with “<” from “Logic”: distance from Eyes on the left, 25 on the right.",
+      "goals": [
+        {
+          "uses": "parts/distance"
+        },
+        {
+          "robot": "distance",
+          "atLeast": 0.4
+        },
+        {
+          "robot": "turned",
+          "atLeast": 190
+        }
+      ],
+      "done": "Sense, decide, act, and again from the start. Every robot in the world runs such a loop."
+    },
+    {
+      "id": "line",
+      "name": "Follow the line",
+      "about": "Two sensors under the Rover keep it on a black line.",
+      "project": "projects/line",
+      "steps": [
+        "Press Run. The Rover drives straight on and leaves the line in the curve. Press Stop.",
+        "Put “if … then … else” inside “forever”. The question is: Left line sensor sees the line.",
+        "If yes, the Rover is too far to the right. Steer to the left: “drive with left wheel 0 % right wheel 35 %”.",
+        "Into “else” goes a second “if … then … else” for the right sensor, the other way round. If no sensor sees the line, drive forward at 30 %."
+      ],
+      "hint": "One “if” sits inside the “else” of the other: left sees it, or else right sees it, or else straight on.",
+      "goals": [
+        {
+          "uses": "parts/line-seen"
+        },
+        {
+          "robot": "distance",
+          "atLeast": 1
+        },
+        {
+          "robot": "turned",
+          "atLeast": 150
+        }
+      ],
+      "done": "Robots in warehouses find their way like this."
+    },
+    {
+      "id": "own-block",
+      "name": "Make your own block",
+      "about": "Give a dance a name, and use it like any other block.",
+      "project": "projects/own-block",
+      "steps": [
+        "Open “My blocks” and drag “define my block” onto a free place. Change its name to dance.",
+        "Put three moves inside: turn right 45°, turn left 90°, turn right 45°.",
+        "Open “My blocks” again. Your block “dance” is there now. Put it at the end of your program, twice.",
+        "Press Run."
+      ],
+      "hint": "The definition stands on its own, away from the start block. The program calls it by its name.",
+      "goals": [
+        {
+          "uses": "core/my-block"
+        },
+        {
+          "robot": "turned",
+          "atLeast": 35
+        }
+      ],
+      "done": "Long programs stay easy to read when their parts have good names. Under Add-ons you can also make blocks with your own code, and share them."
+    },
+    {
+      "id": "hello-luma",
+      "name": "Say hello to Luma-1",
+      "about": "A humanoid robot that keeps its balance while your program tells it where to go.",
+      "project": "projects/hello-luma",
+      "steps": [
+        "Add “wave with the right arm” from “Luma-1” and press Run.",
+        "Add “walk 100 cm”.",
+        "Let it turn around by 180° and walk back."
+      ],
+      "hint": "Luma-1 needs a moment for each step. Every block waits until it stands still again.",
+      "goals": [
+        {
+          "uses": "luma-1/wave"
+        },
+        {
+          "robot": "distance",
+          "atLeast": 0.9
+        },
+        {
+          "robot": "turned",
+          "atLeast": 160
+        }
+      ],
+      "done": "The simulator uses the walking network of the real robot. The real Luma-1 can walk, turn and stop with these blocks. Its arms move in the simulator only, for now."
+    },
+    {
+      "id": "first-code",
+      "name": "Your first lines of code",
+      "about": "The step from blocks to Python, with a light and a message.",
+      "project": "projects/first-code",
+      "steps": [
+        "Press Run. Then compare: `led.on()` is the block “turn LED on”.",
+        "Let the light blink five times: change `range(3)` to `range(5)`.",
+        "Under `led.on()` add a line that counts: `say(\"Round\", i + 1)`",
+        "Make a mistake on purpose: write `wat(0.5)` instead of `wait(0.5)` and press Run. Read what Problems says, then repair it."
+      ],
+      "hint": "The new line needs the same space in front as `led.on()`. That is how Python knows it belongs to the loop.",
+      "goals": [
+        {
+          "part": "led",
+          "changes": 10
+        },
+        {
+          "says": "Round 5"
+        }
+      ],
+      "done": "You can take any blocks project further in code: open the Code tab under the blocks and press “Continue in code”."
+    }
+  ],
+  "examples": [
+    {
+      "id": "night-light",
+      "name": "Night light",
+      "about": "The darker it gets, the brighter the lamp shines.",
+      "project": "projects/night-light"
+    },
+    {
+      "id": "reaction-game",
+      "name": "Reaction game",
+      "about": "How fast do you press the button when the lamp goes on?",
+      "project": "projects/reaction-game"
+    },
+    {
+      "id": "weather-station",
+      "name": "Weather station",
+      "about": "A thermometer with a text screen and a curve in the Plotter.",
+      "project": "projects/weather-station"
+    },
+    {
+      "id": "remote",
+      "name": "Drive from the console",
+      "about": "Type w, a, s or d to steer the Rover through a room.",
+      "project": "projects/remote"
+    },
+    {
+      "id": "maze",
+      "name": "Out of the maze",
+      "about": "The Rover finds the way with its distance sensor.",
+      "project": "projects/maze"
+    },
+    {
+      "id": "patrol",
+      "name": "Luma-1 on patrol",
+      "about": "Walks a square, points at every corner and waves at the end.",
+      "project": "projects/patrol"
+    },
+    {
+      "id": "sweep",
+      "name": "Servo sweep in C++",
+      "about": "An Arduino program with a library, on the simulated chip of the Uno.",
+      "project": "projects/sweep"
+    }
+  ]
+}

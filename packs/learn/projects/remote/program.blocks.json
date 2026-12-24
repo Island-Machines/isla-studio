@@ -1,0 +1,270 @@
+{
+  "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+      {
+        "type": "core/start",
+        "id": "start",
+        "x": 48,
+        "y": 40,
+        "next": {
+          "block": {
+            "type": "core/say",
+            "inputs": {
+              "words": {
+                "shadow": {
+                  "type": "text",
+                  "fields": {
+                    "TEXT": "Type w, a, s or d below and press Enter."
+                  }
+                }
+              }
+            },
+            "next": {
+              "block": {
+                "type": "core/forever",
+                "inputs": {
+                  "do": {
+                    "block": {
+                      "type": "core/set",
+                      "fields": {
+                        "variable": {
+                          "id": "key"
+                        }
+                      },
+                      "inputs": {
+                        "value": {
+                          "block": {
+                            "type": "core/read-typed"
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "core/if",
+                          "inputs": {
+                            "condition": {
+                              "block": {
+                                "type": "core/compare",
+                                "fields": {
+                                  "is": "=="
+                                },
+                                "inputs": {
+                                  "a": {
+                                    "block": {
+                                      "type": "variables_get",
+                                      "fields": {
+                                        "VAR": {
+                                          "id": "key"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "b": {
+                                    "shadow": {
+                                      "type": "text",
+                                      "fields": {
+                                        "TEXT": "w"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "do": {
+                              "block": {
+                                "type": "rover/go",
+                                "fields": {
+                                  "direction": ""
+                                },
+                                "inputs": {
+                                  "distance": {
+                                    "shadow": {
+                                      "type": "math_number",
+                                      "fields": {
+                                        "NUM": 20
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "core/if",
+                              "inputs": {
+                                "condition": {
+                                  "block": {
+                                    "type": "core/compare",
+                                    "fields": {
+                                      "is": "=="
+                                    },
+                                    "inputs": {
+                                      "a": {
+                                        "block": {
+                                          "type": "variables_get",
+                                          "fields": {
+                                            "VAR": {
+                                              "id": "key"
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "b": {
+                                        "shadow": {
+                                          "type": "text",
+                                          "fields": {
+                                            "TEXT": "s"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "do": {
+                                  "block": {
+                                    "type": "rover/go",
+                                    "fields": {
+                                      "direction": "-"
+                                    },
+                                    "inputs": {
+                                      "distance": {
+                                        "shadow": {
+                                          "type": "math_number",
+                                          "fields": {
+                                            "NUM": 20
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "next": {
+                                "block": {
+                                  "type": "core/if",
+                                  "inputs": {
+                                    "condition": {
+                                      "block": {
+                                        "type": "core/compare",
+                                        "fields": {
+                                          "is": "=="
+                                        },
+                                        "inputs": {
+                                          "a": {
+                                            "block": {
+                                              "type": "variables_get",
+                                              "fields": {
+                                                "VAR": {
+                                                  "id": "key"
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "b": {
+                                            "shadow": {
+                                              "type": "text",
+                                              "fields": {
+                                                "TEXT": "a"
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "do": {
+                                      "block": {
+                                        "type": "rover/turn",
+                                        "fields": {
+                                          "direction": "-"
+                                        },
+                                        "inputs": {
+                                          "degrees": {
+                                            "shadow": {
+                                              "type": "math_number",
+                                              "fields": {
+                                                "NUM": 45
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "next": {
+                                    "block": {
+                                      "type": "core/if",
+                                      "inputs": {
+                                        "condition": {
+                                          "block": {
+                                            "type": "core/compare",
+                                            "fields": {
+                                              "is": "=="
+                                            },
+                                            "inputs": {
+                                              "a": {
+                                                "block": {
+                                                  "type": "variables_get",
+                                                  "fields": {
+                                                    "VAR": {
+                                                      "id": "key"
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              "b": {
+                                                "shadow": {
+                                                  "type": "text",
+                                                  "fields": {
+                                                    "TEXT": "d"
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "do": {
+                                          "block": {
+                                            "type": "rover/turn",
+                                            "fields": {
+                                              "direction": ""
+                                            },
+                                            "inputs": {
+                                              "degrees": {
+                                                "shadow": {
+                                                  "type": "math_number",
+                                                  "fields": {
+                                                    "NUM": 45
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "variables": [
+    {
+      "id": "key",
+      "name": "key"
+    }
+  ]
+}

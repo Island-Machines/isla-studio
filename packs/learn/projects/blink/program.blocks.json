@@ -1,0 +1,13 @@
+{
+  "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+      {
+        "type": "core/start",
+        "id": "start",
+        "x": 48,
+        "y": 40
+      }
+    ]
+  }
+}

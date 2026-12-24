@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "name": "Your first lines of code",
+  "board": "boards/jetson-orin-nano",
+  "mode": "code",
+  "parts": [
+    {
+      "id": "led",
+      "part": "parts/led",
+      "name": "LED",
+      "pins": {
+        "pin": "32"
+      }
+    }
+  ],
+  "packs": {}
+}

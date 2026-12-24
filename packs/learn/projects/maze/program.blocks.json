@@ -1,0 +1,399 @@
+{
+  "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+      {
+        "type": "core/start",
+        "id": "start",
+        "x": 48,
+        "y": 40,
+        "next": {
+          "block": {
+            "type": "rover/drive",
+            "fields": {
+              "direction": ""
+            },
+            "inputs": {
+              "speed": {
+                "shadow": {
+                  "type": "math_number",
+                  "fields": {
+                    "NUM": 50
+                  }
+                }
+              }
+            },
+            "next": {
+              "block": {
+                "type": "core/wait-until",
+                "inputs": {
+                  "condition": {
+                    "block": {
+                      "type": "core/compare",
+                      "fields": {
+                        "is": "<"
+                      },
+                      "inputs": {
+                        "a": {
+                          "block": {
+                            "type": "parts/distance",
+                            "fields": {
+                              "sensor": "eyes"
+                            }
+                          }
+                        },
+                        "b": {
+                          "shadow": {
+                            "type": "math_number",
+                            "fields": {
+                              "NUM": 22
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "next": {
+                  "block": {
+                    "type": "rover/turn",
+                    "fields": {
+                      "direction": "-"
+                    },
+                    "inputs": {
+                      "degrees": {
+                        "shadow": {
+                          "type": "math_number",
+                          "fields": {
+                            "NUM": 90
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "rover/go",
+                        "fields": {
+                          "direction": ""
+                        },
+                        "inputs": {
+                          "distance": {
+                            "shadow": {
+                              "type": "math_number",
+                              "fields": {
+                                "NUM": 60
+                              }
+                            }
+                          }
+                        },
+                        "next": {
+                          "block": {
+                            "type": "rover/turn",
+                            "fields": {
+                              "direction": "-"
+                            },
+                            "inputs": {
+                              "degrees": {
+                                "shadow": {
+                                  "type": "math_number",
+                                  "fields": {
+                                    "NUM": 90
+                                  }
+                                }
+                              }
+                            },
+                            "next": {
+                              "block": {
+                                "type": "rover/drive",
+                                "fields": {
+                                  "direction": ""
+                                },
+                                "inputs": {
+                                  "speed": {
+                                    "shadow": {
+                                      "type": "math_number",
+                                      "fields": {
+                                        "NUM": 50
+                                      }
+                                    }
+                                  }
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "core/wait-until",
+                                    "inputs": {
+                                      "condition": {
+                                        "block": {
+                                          "type": "core/compare",
+                                          "fields": {
+                                            "is": "<"
+                                          },
+                                          "inputs": {
+                                            "a": {
+                                              "block": {
+                                                "type": "parts/distance",
+                                                "fields": {
+                                                  "sensor": "eyes"
+                                                }
+                                              }
+                                            },
+                                            "b": {
+                                              "shadow": {
+                                                "type": "math_number",
+                                                "fields": {
+                                                  "NUM": 22
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "next": {
+                                      "block": {
+                                        "type": "rover/turn",
+                                        "fields": {
+                                          "direction": ""
+                                        },
+                                        "inputs": {
+                                          "degrees": {
+                                            "shadow": {
+                                              "type": "math_number",
+                                              "fields": {
+                                                "NUM": 90
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "next": {
+                                          "block": {
+                                            "type": "rover/go",
+                                            "fields": {
+                                              "direction": ""
+                                            },
+                                            "inputs": {
+                                              "distance": {
+                                                "shadow": {
+                                                  "type": "math_number",
+                                                  "fields": {
+                                                    "NUM": 60
+                                                  }
+                                                }
+                                              }
+                                            },
+                                            "next": {
+                                              "block": {
+                                                "type": "rover/turn",
+                                                "fields": {
+                                                  "direction": ""
+                                                },
+                                                "inputs": {
+                                                  "degrees": {
+                                                    "shadow": {
+                                                      "type": "math_number",
+                                                      "fields": {
+                                                        "NUM": 90
+                                                      }
+                                                    }
+                                                  }
+                                                },
+                                                "next": {
+                                                  "block": {
+                                                    "type": "rover/drive",
+                                                    "fields": {
+                                                      "direction": ""
+                                                    },
+                                                    "inputs": {
+                                                      "speed": {
+                                                        "shadow": {
+                                                          "type": "math_number",
+                                                          "fields": {
+                                                            "NUM": 50
+                                                          }
+                                                        }
+                                                      }
+                                                    },
+                                                    "next": {
+                                                      "block": {
+                                                        "type": "core/wait-until",
+                                                        "inputs": {
+                                                          "condition": {
+                                                            "block": {
+                                                              "type": "core/compare",
+                                                              "fields": {
+                                                                "is": "<"
+                                                              },
+                                                              "inputs": {
+                                                                "a": {
+                                                                  "block": {
+                                                                    "type": "parts/distance",
+                                                                    "fields": {
+                                                                      "sensor": "eyes"
+                                                                    }
+                                                                  }
+                                                                },
+                                                                "b": {
+                                                                  "shadow": {
+                                                                    "type": "math_number",
+                                                                    "fields": {
+                                                                      "NUM": 22
+                                                                    }
+                                                                  }
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        },
+                                                        "next": {
+                                                          "block": {
+                                                            "type": "rover/turn",
+                                                            "fields": {
+                                                              "direction": "-"
+                                                            },
+                                                            "inputs": {
+                                                              "degrees": {
+                                                                "shadow": {
+                                                                  "type": "math_number",
+                                                                  "fields": {
+                                                                    "NUM": 90
+                                                                  }
+                                                                }
+                                                              }
+                                                            },
+                                                            "next": {
+                                                              "block": {
+                                                                "type": "rover/go",
+                                                                "fields": {
+                                                                  "direction": ""
+                                                                },
+                                                                "inputs": {
+                                                                  "distance": {
+                                                                    "shadow": {
+                                                                      "type": "math_number",
+                                                                      "fields": {
+                                                                        "NUM": 60
+                                                                      }
+                                                                    }
+                                                                  }
+                                                                },
+                                                                "next": {
+                                                                  "block": {
+                                                                    "type": "rover/turn",
+                                                                    "fields": {
+                                                                      "direction": "-"
+                                                                    },
+                                                                    "inputs": {
+                                                                      "degrees": {
+                                                                        "shadow": {
+                                                                          "type": "math_number",
+                                                                          "fields": {
+                                                                            "NUM": 90
+                                                                          }
+                                                                        }
+                                                                      }
+                                                                    },
+                                                                    "next": {
+                                                                      "block": {
+                                                                        "type": "rover/drive",
+                                                                        "fields": {
+                                                                          "direction": ""
+                                                                        },
+                                                                        "inputs": {
+                                                                          "speed": {
+                                                                            "shadow": {
+                                                                              "type": "math_number",
+                                                                              "fields": {
+                                                                                "NUM": 50
+                                                                              }
+                                                                            }
+                                                                          }
+                                                                        },
+                                                                        "next": {
+                                                                          "block": {
+                                                                            "type": "core/wait-until",
+                                                                            "inputs": {
+                                                                              "condition": {
+                                                                                "block": {
+                                                                                  "type": "core/compare",
+                                                                                  "fields": {
+                                                                                    "is": "<"
+                                                                                  },
+                                                                                  "inputs": {
+                                                                                    "a": {
+                                                                                      "block": {
+                                                                                        "type": "parts/distance",
+                                                                                        "fields": {
+                                                                                          "sensor": "eyes"
+                                                                                        }
+                                                                                      }
+                                                                                    },
+                                                                                    "b": {
+                                                                                      "shadow": {
+                                                                                        "type": "math_number",
+                                                                                        "fields": {
+                                                                                          "NUM": 22
+                                                                                        }
+                                                                                      }
+                                                                                    }
+                                                                                  }
+                                                                                }
+                                                                              }
+                                                                            },
+                                                                            "next": {
+                                                                              "block": {
+                                                                                "type": "rover/stop",
+                                                                                "next": {
+                                                                                  "block": {
+                                                                                    "type": "core/say",
+                                                                                    "inputs": {
+                                                                                      "words": {
+                                                                                        "shadow": {
+                                                                                          "type": "text",
+                                                                                          "fields": {
+                                                                                            "TEXT": "I am out!"
+                                                                                          }
+                                                                                        }
+                                                                                      }
+                                                                                    }
+                                                                                  }
+                                                                                }
+                                                                              }
+                                                                            }
+                                                                          }
+                                                                        }
+                                                                      }
+                                                                    }
+                                                                  }
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

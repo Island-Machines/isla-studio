@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "name": "Turn an arm with a knob",
+  "board": "boards/uno",
+  "mode": "blocks",
+  "parts": [
+    {
+      "id": "knob",
+      "part": "parts/knob",
+      "name": "Knob",
+      "pins": {
+        "pin": "A0"
+      }
+    },
+    {
+      "id": "arm",
+      "part": "parts/servo",
+      "name": "Arm",
+      "pins": {
+        "pin": "9"
+      }
+    }
+  ],
+  "packs": {}
+}

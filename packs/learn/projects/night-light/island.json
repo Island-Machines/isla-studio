@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "name": "Night light",
+  "board": "boards/uno",
+  "mode": "blocks",
+  "parts": [
+    {
+      "id": "daylight",
+      "part": "parts/light-sensor",
+      "name": "Daylight",
+      "pins": {
+        "pin": "A0"
+      }
+    },
+    {
+      "id": "lamp",
+      "part": "parts/led",
+      "name": "Lamp",
+      "pins": {
+        "pin": "9"
+      }
+    }
+  ],
+  "packs": {}
+}

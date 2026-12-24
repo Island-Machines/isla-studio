@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "name": "Out of the maze",
+  "board": "rover/rover",
+  "mode": "blocks",
+  "parts": [],
+  "world": "rover/maze",
+  "packs": {}
+}

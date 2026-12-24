@@ -1,0 +1,33 @@
+{
+  "format": 1,
+  "name": "Reaction game",
+  "board": "boards/uno",
+  "mode": "blocks",
+  "parts": [
+    {
+      "id": "lamp",
+      "part": "parts/led",
+      "name": "Lamp",
+      "pins": {
+        "pin": "9"
+      }
+    },
+    {
+      "id": "button",
+      "part": "parts/button",
+      "name": "Button",
+      "pins": {
+        "pin": "2"
+      }
+    },
+    {
+      "id": "horn",
+      "part": "parts/buzzer",
+      "name": "Horn",
+      "pins": {
+        "pin": "8"
+      }
+    }
+  ],
+  "packs": {}
+}

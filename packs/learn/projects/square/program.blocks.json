@@ -1,0 +1,31 @@
+{
+  "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+      {
+        "type": "core/start",
+        "id": "start",
+        "x": 48,
+        "y": 40,
+        "next": {
+          "block": {
+            "type": "rover/go",
+            "fields": {
+              "direction": ""
+            },
+            "inputs": {
+              "distance": {
+                "shadow": {
+                  "type": "math_number",
+                  "fields": {
+                    "NUM": 30
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

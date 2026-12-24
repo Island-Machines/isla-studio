@@ -1,0 +1,33 @@
+{
+  "format": 1,
+  "name": "A traffic light",
+  "board": "boards/uno",
+  "mode": "blocks",
+  "parts": [
+    {
+      "id": "red",
+      "part": "parts/led",
+      "name": "Red light",
+      "pins": {
+        "pin": "10"
+      }
+    },
+    {
+      "id": "yellow",
+      "part": "parts/led",
+      "name": "Yellow light",
+      "pins": {
+        "pin": "9"
+      }
+    },
+    {
+      "id": "green",
+      "part": "parts/led",
+      "name": "Green light",
+      "pins": {
+        "pin": "8"
+      }
+    }
+  ],
+  "packs": {}
+}

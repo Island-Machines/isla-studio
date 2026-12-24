@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "name": "Weather station",
+  "board": "boards/uno",
+  "mode": "blocks",
+  "parts": [
+    {
+      "id": "thermometer",
+      "part": "parts/temperature-sensor",
+      "name": "Thermometer",
+      "pins": {
+        "pin": "A0"
+      }
+    },
+    {
+      "id": "screen",
+      "part": "parts/screen",
+      "name": "Text screen",
+      "pins": {
+        "sda": "A4",
+        "scl": "A5"
+      }
+    }
+  ],
+  "packs": {}
+}

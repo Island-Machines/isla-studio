@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "name": "Drive a square",
+  "board": "rover/rover",
+  "mode": "blocks",
+  "parts": [],
+  "world": "rover/open-floor",
+  "packs": {}
+}

@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "name": "Luma-1 on patrol",
+  "board": "luma-1/luma-1",
+  "mode": "blocks",
+  "parts": [],
+  "world": "rover/open-floor",
+  "packs": {}
+}

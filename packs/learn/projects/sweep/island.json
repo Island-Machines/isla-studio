@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "name": "Servo sweep in C++",
+  "board": "boards/uno",
+  "mode": "code",
+  "parts": [
+    {
+      "id": "arm",
+      "part": "parts/servo",
+      "name": "Arm",
+      "pins": {
+        "pin": "9"
+      }
+    }
+  ],
+  "packs": {}
+}

@@ -1,0 +1,199 @@
+{
+  "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+      {
+        "type": "core/start",
+        "id": "start",
+        "x": 48,
+        "y": 40,
+        "next": {
+          "block": {
+            "type": "core/forever",
+            "inputs": {
+              "do": {
+                "block": {
+                  "type": "core/say",
+                  "inputs": {
+                    "words": {
+                      "shadow": {
+                        "type": "text",
+                        "fields": {
+                          "TEXT": "Press the button when the lamp goes on."
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "core/wait",
+                      "inputs": {
+                        "seconds": {
+                          "block": {
+                            "type": "core/random",
+                            "inputs": {
+                              "low": {
+                                "shadow": {
+                                  "type": "math_number",
+                                  "fields": {
+                                    "NUM": 2
+                                  }
+                                }
+                              },
+                              "high": {
+                                "shadow": {
+                                  "type": "math_number",
+                                  "fields": {
+                                    "NUM": 5
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "parts/led-turn",
+                          "fields": {
+                            "led": "lamp",
+                            "state": "HIGH"
+                          },
+                          "next": {
+                            "block": {
+                              "type": "core/set",
+                              "fields": {
+                                "variable": {
+                                  "id": "start"
+                                }
+                              },
+                              "inputs": {
+                                "value": {
+                                  "block": {
+                                    "type": "core/seconds"
+                                  }
+                                }
+                              },
+                              "next": {
+                                "block": {
+                                  "type": "core/wait-until",
+                                  "inputs": {
+                                    "condition": {
+                                      "block": {
+                                        "type": "parts/button-pressed",
+                                        "fields": {
+                                          "button": "button"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "next": {
+                                    "block": {
+                                      "type": "core/say",
+                                      "inputs": {
+                                        "words": {
+                                          "block": {
+                                            "type": "core/join",
+                                            "inputs": {
+                                              "a": {
+                                                "shadow": {
+                                                  "type": "text",
+                                                  "fields": {
+                                                    "TEXT": "Your time in seconds: "
+                                                  }
+                                                }
+                                              },
+                                              "b": {
+                                                "block": {
+                                                  "type": "core/subtract",
+                                                  "inputs": {
+                                                    "a": {
+                                                      "block": {
+                                                        "type": "core/seconds"
+                                                      }
+                                                    },
+                                                    "b": {
+                                                      "block": {
+                                                        "type": "variables_get",
+                                                        "fields": {
+                                                          "VAR": {
+                                                            "id": "start"
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "next": {
+                                        "block": {
+                                          "type": "parts/led-turn",
+                                          "fields": {
+                                            "led": "lamp",
+                                            "state": "LOW"
+                                          },
+                                          "next": {
+                                            "block": {
+                                              "type": "parts/buzzer-note",
+                                              "fields": {
+                                                "note": "523",
+                                                "buzzer": "horn"
+                                              },
+                                              "inputs": {
+                                                "seconds": {
+                                                  "shadow": {
+                                                    "type": "math_number",
+                                                    "fields": {
+                                                      "NUM": 0.2
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              "next": {
+                                                "block": {
+                                                  "type": "core/wait",
+                                                  "inputs": {
+                                                    "seconds": {
+                                                      "shadow": {
+                                                        "type": "math_number",
+                                                        "fields": {
+                                                          "NUM": 1
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "variables": [
+    {
+      "id": "start",
+      "name": "start"
+    }
+  ]
+}

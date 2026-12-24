@@ -1,0 +1,28 @@
+{
+  "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+      {
+        "type": "core/start",
+        "id": "start",
+        "x": 48,
+        "y": 40,
+        "next": {
+          "block": {
+            "type": "core/say",
+            "inputs": {
+              "words": {
+                "shadow": {
+                  "type": "text",
+                  "fields": {
+                    "TEXT": "Hello, I am Luma-1."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

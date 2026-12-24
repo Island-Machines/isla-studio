@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "name": "A lamp with a button",
+  "board": "boards/uno",
+  "mode": "blocks",
+  "parts": [
+    {
+      "id": "lamp",
+      "part": "parts/led",
+      "name": "Lamp",
+      "pins": {
+        "pin": "9"
+      }
+    },
+    {
+      "id": "button",
+      "part": "parts/button",
+      "name": "Button",
+      "pins": {
+        "pin": "2"
+      }
+    }
+  ],
+  "packs": {}
+}

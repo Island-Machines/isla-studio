@@ -1,0 +1,68 @@
+{
+  "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+      {
+        "type": "core/start",
+        "id": "start",
+        "x": 48,
+        "y": 40,
+        "next": {
+          "block": {
+            "type": "core/forever",
+            "inputs": {
+              "do": {
+                "block": {
+                  "type": "parts/led-dim",
+                  "fields": {
+                    "led": "lamp"
+                  },
+                  "inputs": {
+                    "brightness": {
+                      "block": {
+                        "type": "core/subtract",
+                        "inputs": {
+                          "a": {
+                            "shadow": {
+                              "type": "math_number",
+                              "fields": {
+                                "NUM": 100
+                              }
+                            }
+                          },
+                          "b": {
+                            "block": {
+                              "type": "parts/light-read",
+                              "fields": {
+                                "sensor": "daylight"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "core/wait",
+                      "inputs": {
+                        "seconds": {
+                          "shadow": {
+                            "type": "math_number",
+                            "fields": {
+                              "NUM": 0.05
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

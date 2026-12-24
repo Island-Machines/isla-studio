@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "name": "A parking alarm",
+  "board": "boards/uno",
+  "mode": "blocks",
+  "parts": [
+    {
+      "id": "eyes",
+      "part": "parts/distance-sensor",
+      "name": "Eyes",
+      "pins": {
+        "trig": "7",
+        "echo": "8"
+      }
+    },
+    {
+      "id": "horn",
+      "part": "parts/buzzer",
+      "name": "Horn",
+      "pins": {
+        "pin": "12"
+      }
+    }
+  ],
+  "packs": {}
+}

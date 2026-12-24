@@ -1,0 +1,138 @@
+{
+  "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+      {
+        "type": "core/start",
+        "id": "start",
+        "x": 48,
+        "y": 40,
+        "next": {
+          "block": {
+            "type": "core/count",
+            "fields": {
+              "number": {
+                "id": "corner"
+              }
+            },
+            "inputs": {
+              "first": {
+                "shadow": {
+                  "type": "math_number",
+                  "fields": {
+                    "NUM": 1
+                  }
+                }
+              },
+              "last": {
+                "shadow": {
+                  "type": "math_number",
+                  "fields": {
+                    "NUM": 4
+                  }
+                }
+              },
+              "do": {
+                "block": {
+                  "type": "luma-1/walk",
+                  "inputs": {
+                    "distance": {
+                      "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 60
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "core/say",
+                      "inputs": {
+                        "words": {
+                          "block": {
+                            "type": "core/join",
+                            "inputs": {
+                              "a": {
+                                "shadow": {
+                                  "type": "text",
+                                  "fields": {
+                                    "TEXT": "Corner "
+                                  }
+                                }
+                              },
+                              "b": {
+                                "block": {
+                                  "type": "variables_get",
+                                  "fields": {
+                                    "VAR": {
+                                      "id": "corner"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "luma-1/arm",
+                          "fields": {
+                            "side": "\"right\"",
+                            "place": "\"out\""
+                          },
+                          "next": {
+                            "block": {
+                              "type": "luma-1/turn",
+                              "fields": {
+                                "direction": "\"right\""
+                              },
+                              "inputs": {
+                                "degrees": {
+                                  "shadow": {
+                                    "type": "math_number",
+                                    "fields": {
+                                      "NUM": 90
+                                    }
+                                  }
+                                }
+                              },
+                              "next": {
+                                "block": {
+                                  "type": "luma-1/arm",
+                                  "fields": {
+                                    "side": "\"right\"",
+                                    "place": "\"down\""
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "next": {
+              "block": {
+                "type": "luma-1/wave",
+                "fields": {
+                  "side": "\"right\""
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "variables": [
+    {
+      "id": "corner",
+      "name": "corner"
+    }
+  ]
+}
