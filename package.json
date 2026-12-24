@@ -1,0 +1,70 @@
+{
+  "name": "island-studio",
+  "productName": "Island Studio",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Program any board or robot with blocks or code, and try it in the simulator first.",
+  "author": "Island Machines",
+  "license": "MIT",
+  "homepage": "https://github.com/Island-Machines/island-studio",
+  "main": "out/main/index.js",
+  "desktopName": "island-studio.desktop",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "start": "electron-vite preview",
+    "check": "tsc --noEmit && prettier --check .",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "test:app": "node tests/app/run.mjs",
+    "schema": "node tools/schema.ts",
+    "pictures": "node tools/pictures.mjs",
+    "package": "npm run build && electron-builder --publish never"
+  },
+  "dependencies": {
+    "ssh2": "^2.0.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource/chakra-petch": "^5.3.1",
+    "@fontsource/michroma": "^5.3.1",
+    "@mujoco/mujoco": "4.2.0",
+    "@tabler/icons-react": "^3.61.0",
+    "@types/node": "^24.9.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/ssh2": "^1.15.6",
+    "@types/three": "^0.188.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "avr8js": "^0.21.1",
+    "blockly": "^13.5.1",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "fflate": "^0.8.4",
+    "monaco-editor": "^0.58.0",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
+    "pyodide": "314.0.8",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.188.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7",
+    "zustand": "^5.1.1"
+  },
+  "overrides": {
+    "dompurify": "^3.5.2",
+    "minimatch@9": "^11.0.22",
+    "minimatch@10": "^11.0.22",
+    "semver@7": "^7.8.6",
+    "tar": "^8.2.0"
+  }
+}

@@ -1,8 +1,9 @@
 * text=auto eol=lf
-*.cmd text eol=crlf
 *.png binary
+*.webp binary
 *.ico binary
 *.icns binary
-*.stl binary
-*.bin binary
-*.npz binary
+*.glb binary
+*.safetensors binary
+*.f32 binary
+*.islandpack binary
