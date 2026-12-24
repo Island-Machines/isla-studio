@@ -2,7 +2,7 @@
 
 Programs for these computers are Python. You write them in Studio, try them in the simulator, and then run them over your network. Studio copies the program there, starts it, shows what it says and stops it when you press **Stop**.
 
-> **Not tried on real hardware yet.** Everything here is tested over a real network connection, but without the hardware: the pins of the Jetson with NVIDIA's own library, and Luma-1 with its own movement program. If you are the first to try it on a real Jetson, Raspberry Pi or Luma-1, start with a single LED, and [tell us what happened](https://github.com/Island-Machines/island-studio/issues).
+> **Not tried on real hardware yet.** Everything here is tested over a real network connection, but without the hardware: the pins with the libraries that a Jetson and a Raspberry Pi 5 use, and Luma-1 with its own movement program. If you are the first to try it on a real Jetson, Raspberry Pi or Luma-1, start with a single LED, and [tell us what happened](https://github.com/Island-Machines/island-studio/issues).
 
 ## Prepare the computer once
 
@@ -13,7 +13,7 @@ You need a Jetson Orin Nano Super or a Raspberry Pi 4 or 5 with its usual system
 | System                    | JetPack 6.2.2 or newer. Before that, [many pins stay off][off]. [How to update][update]                  | Raspberry Pi OS                                                                                           |
 | Remote access (SSH)       | Is on already                                                                                            | Switch it on: `sudo raspi-config`, **Interface Options**, **SSH**                                         |
 | Library for the pins      | Usually there. If not: `sudo apt install python3-jetson-gpio`                                            | `sudo apt install python3-rpi-lgpio`                                                                      |
-| For the text screen       | `pip3 install smbus2`                                                                                    | `sudo apt install python3-smbus2`, and switch I2C on: `sudo raspi-config`, **Interface Options**, **I2C** |
+| For the text screen       | `sudo apt install python3-smbus2`                                                                        | `sudo apt install python3-smbus2`, and switch I2C on: `sudo raspi-config`, **Interface Options**, **I2C** |
 | Dimming, tones and servos | Only pins 15, 32 and 33, and only after you switch PWM on with `sudo /opt/nvidia/jetson-io/jetson-io.py` | Every pin                                                                                                 |
 | Address                   | On a USB-C cable always `192.168.55.1`. In your network, see the settings of your router                 | See the settings of your router, or try `raspberrypi.local`                                               |
 

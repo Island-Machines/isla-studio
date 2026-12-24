@@ -1,6 +1,6 @@
 """Pins of a Jetson or Raspberry Pi, numbered by their place on the 40-pin header.
 
-Tried with the real GPIO library of NVIDIA, but not on real hardware yet."""
+Tried with the GPIO libraries that a Jetson and a Raspberry Pi 5 use, but not on real hardware yet."""
 
 import contextlib
 import io
@@ -83,11 +83,12 @@ def _silent(n, e):
 
 
 def _setup(n, *way, **more):
+    g = _pins()
     try:
-        _pins().setup(n, *way, **more)
+        g.setup(n, *way, **more)
     except ValueError:  # what the GPIO libraries say about pins that are not theirs
         raise PinError(f"Pin {n} cannot be used by a program. It carries power, or the computer keeps it for itself.") from None
-    except (OSError, RuntimeError) as e:
+    except Exception as e:  # a Raspberry Pi has a kind of its own
         raise _silent(n, e) from e
 
 
@@ -107,7 +108,7 @@ def _pulse(pin, hz, percent):
                 f"Pin {n} cannot dim, play tones or move a servo. On a Jetson Orin Nano use pin 15, 32 or 33, "
                 "and switch PWM on for it with: sudo /opt/nvidia/jetson-io/jetson-io.py"
             ) from e
-        except OSError as e:
+        except Exception as e:
             raise _silent(n, e) from e
         pwm.start(percent)
         _ready[n], _pitch[n] = pwm, hz
@@ -131,7 +132,8 @@ def write(pin, level):
 
 
 def tone(pin, hz):
-    _pulse(pin, max(20, hz), 50 if hz > 0 else 0)  # a Jetson cannot go below 13 Hz
+    # A Jetson cannot go below 13 Hz, and a Raspberry Pi not above 10000.
+    _pulse(pin, min(10000, max(20, hz)), 50 if hz > 0 else 0)
 
 
 def servo(pin, us):
@@ -199,7 +201,7 @@ def _screen():
         try:
             from smbus import SMBus
         except ImportError:
-            raise PinError("The screen needs one more library. Run: pip3 install smbus2") from None
+            raise PinError("The screen needs one more library. Run: sudo apt install python3-smbus2") from None
     return SMBus(7 if _on_jetson() else 1)  # what pins 3 and 5 are on a Jetson Orin Nano and on a Raspberry Pi
 
 
