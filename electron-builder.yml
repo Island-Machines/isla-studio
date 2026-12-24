@@ -1,0 +1,53 @@
+# How the app is packed. Run: npm run package
+appId: com.islandmachines.studio
+productName: Island Studio
+copyright: Copyright © Island Machines
+artifactName: Island-Studio-${version}-${os}-${arch}.${ext}
+directories:
+  output: dist
+  buildResources: assets
+files:
+  - out/**
+  - package.json
+  # ssh2 works without its optional native part, so nobody needs a C++ compiler to build Studio.
+  - '!**/node_modules/{cpu-features,buildcheck,nan}/**'
+npmRebuild: false
+# The usual AppImage needs libfuse2, which new versions of Ubuntu no longer have.
+toolsets:
+  appimage: 1.0.3
+electronLanguages: [en, en-US]
+extraResources:
+  - from: packs
+    to: packs
+  - from: python
+    to: python
+    filter: ['**/*.py']
+  - from: docs/pack.schema.json
+    to: docs/pack.schema.json
+  - from: assets/icon.png
+    to: assets/icon.png
+  - from: node_modules/blockly/media
+    to: vendor/blockly
+  - from: node_modules/pyodide
+    to: vendor/pyodide
+    filter: ['*.mjs', '*.wasm', '*.zip', '*.json', LICENSE*]
+linux:
+  executableName: island-studio
+  category: Education
+  icon: assets/icon.png
+  syncDesktopName: true
+  synopsis: Program any board or robot with blocks or code
+  target: [deb, AppImage]
+deb:
+  packageName: island-studio
+  maintainer: Island Machines <https://github.com/Island-Machines>
+win:
+  icon: assets/icon.ico
+  target: nsis
+nsis:
+  oneClick: true
+  perMachine: false
+mac:
+  icon: assets/icon.icns
+  category: public.app-category.education
+  target: dmg
