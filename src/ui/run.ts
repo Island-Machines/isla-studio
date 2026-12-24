@@ -1,9 +1,9 @@
 // The Run and Stop buttons, for the simulator, a board on a cable and a computer in the network.
 import type { Mistake } from '../sim/python.ts'
-import type { Sketch } from '../shared/api.ts'
+import type { Port, Sketch } from '../shared/api.ts'
 import { generate, type Problem, used } from '../shared/generate.ts'
 import { onFrame, play, reset, typeToSim, warm } from './sim.ts'
-import { attempt, blocksOf, boardOf, call, get, note, save, say, set } from './store.ts'
+import { attempt, blocksOf, boardOf, call, get, note, save, say, set, useStore } from './store.ts'
 
 /** Marks the block that runs now. The block editor puts its own function here. */
 export const light: { block: (id?: string) => void } = { block: () => {} }
@@ -109,7 +109,9 @@ export async function run() {
       if (!(await tools())) return set({ phase: 'idle', work: '' })
       const built = await call('upload', sketch, address)
       if (!built.ok) return complain(place(built.problems))
-      await call('openMonitor', address, speedOf(program ? undefined : files['main.ino']))
+      set({ target: `port:${built.port}` })
+      const speed = speedOf(program ? undefined : files['main.ino'])
+      await call('openMonitor', built.port!, sketch.board.fqbn, speed)
       set({ phase: 'running', work: `Running on ${board.name}`, problems: place(built.problems) })
     } else {
       const computer = s.info!.settings.computers.find((c) => c.id === address)
@@ -154,7 +156,8 @@ export async function stop() {
     const done =
       board &&
       (await attempt(() => call('upload', { board, files: { 'main.ino': EMPTY }, libraries: [] }, address)))
-    if (!done?.ok) note('The board could not be stopped from here. Unplug it.', { bad: true })
+    if (done?.ok) set({ target: `port:${done.port}` })
+    else note('The board could not be stopped from here. Unplug it.', { bad: true })
     set({ phase: 'idle', work: '' })
   } else await attempt(() => call('stopComputer'))
 }
@@ -248,6 +251,56 @@ async function tools() {
   await call('installArduino')
   return true
 }
+/** Gets what a real board needs before Studio can find it: the Arduino tools, and the package of its maker. */
+export async function prepare() {
+  const { arduino, name } = boardOf()!
+  if (!idle()) return note('Press Stop first.')
+  set({ phase: 'starting', work: 'Getting the tools', panel: 'console' })
+  const done = await attempt(async () => {
+    if (!(await tools())) return false
+    await call('installCore', coreOf(arduino!.fqbn), arduino!.url)
+    return true
+  })
+  set({ phase: 'idle', work: '' })
+  if (done) note(`The tools for the ${name} are here. Plug it in, and choose it next to Run.`)
+}
+/** The package in an Arduino name such as "arduino:avr:nano" */
+export const coreOf = (fqbn: string) => fqbn.split(':').slice(0, 2).join(':')
+const kindOf = (fqbn?: string) => fqbn?.split(':').slice(0, 3).join(':')
+/** What a board on the cable is, for a project that is made for `fqbn` */
+export function look(port: Port, fqbn?: string) {
+  const same = port.boards.find((b) => fqbn && kindOf(b.fqbn) === kindOf(fqbn))
+  const other = !same && !!port.boards.length && port.boards.every((b) => b.fqbn)
+  return { same: !!same, other, name: (same ?? port.boards[0])?.name ?? port.loader }
+}
+
+/** Chooses where programs run. */
+export const aim = (target: string) =>
+  idle() ? set({ target, phase: 'idle', problems: [] }) : note('Press Stop first.')
+/** Offers a board on the cable that fits the open project. */
+function offer(ports: Port[]) {
+  const board = boardOf()
+  if (!board?.arduino || get().target !== 'sim' || !ports.length) return
+  const seen = ports.map((p) => ({ address: p.address, ...look(p, board.arduino!.fqbn) }))
+  const {
+    address,
+    name = 'A board',
+    other,
+  } = seen.find((p) => p.same) ?? seen.find((p) => !p.other) ?? seen[0]
+  if (other)
+    note(
+      `${name} is connected, but this project is for the ${board.name}. Press the name of the project to change that.`,
+    )
+  else
+    note(`${name} is connected.`, {
+      act: { label: 'Run programs on it', run: () => aim(`port:${address}`) },
+    })
+}
+/** The chosen board is not there, and no program is on its way to it. */
+const lost = () => {
+  const { target, ports } = get()
+  return target.startsWith('port:') && idle() && !ports.some((p) => `port:${p.address}` === target)
+}
 export async function password(id: string): Promise<string | undefined> {
   const computer = get().info!.settings.computers.find((c) => c.id === id)!
   if (computer.saved) return ''
@@ -266,16 +319,25 @@ export function listen() {
     say(`${line}\n`)
     if (get().phase === 'starting') set({ work: line.length > 60 ? `${line.slice(0, 60)}…` : line })
   })
-  window.island.on('ports', (ports) => {
-    const { ports: before, open, target } = get()
-    set({ ports })
-    if (target.startsWith('port:') && !ports.some((p) => `port:${p.address}` === target))
-      set({ target: 'sim' })
-    const fresh = ports.find((p) => !before.some((b) => b.address === p.address))
-    if (fresh && open && boardOf()?.arduino && target === 'sim')
-      note(`${fresh.name ?? 'A board'} is connected.`, {
-        act: { label: 'Run programs on it', run: () => set({ target: `port:${fresh.address}` }) },
-      })
+  window.island.on('plugged', ({ ports, cores }) => {
+    const before = get().ports
+    set({ ports, cores })
+    offer(ports.filter((p) => !before.some((b) => b.address === p.address)))
+  })
+  let waits = false
+  useStore.subscribe((now, before) => {
+    if (
+      now.open &&
+      (now.open.path !== before.open?.path || now.open.project.board !== before.open.project.board)
+    )
+      offer(now.ports)
+    // Many boards leave for a moment during an upload. One that stays away was unplugged.
+    if (waits || !lost()) return
+    waits = true
+    setTimeout(() => {
+      waits = false
+      if (lost()) set({ target: 'sim' })
+    }, 4000)
   })
   window.island.on('ended', (why) => {
     if (get().phase === 'stopping') set({ phase: 'idle', work: '' })

@@ -431,6 +431,7 @@ textarea.input {
   display: block;
   color: var(--dim);
 }
+.menu button[data-on] svg,
 .menu button[data-bad],
 .menu button[data-bad] svg {
   color: var(--signal);

@@ -28,7 +28,10 @@
         ]
       },
       "language": "arduino",
-      "arduino": { "fqbn": "arduino:avr:uno" },
+      "arduino": {
+        "fqbn": "arduino:avr:uno",
+        "plug": "A copy of this board may need the driver of its USB chip, often CH340."
+      },
       "chip": "atmega328p",
       "volts": 5,
       "analogMax": 1023,
@@ -89,7 +92,10 @@
         ]
       },
       "language": "arduino",
-      "arduino": { "fqbn": "arduino:avr:nano" },
+      "arduino": {
+        "fqbn": "arduino:avr:nano",
+        "plug": "A copy of this board may need the driver of its USB chip, often CH340."
+      },
       "chip": "atmega328p",
       "volts": 5,
       "analogMax": 1023,
@@ -158,7 +164,10 @@
         ]
       },
       "language": "arduino",
-      "arduino": { "fqbn": "arduino:avr:mega" },
+      "arduino": {
+        "fqbn": "arduino:avr:mega",
+        "plug": "A copy of this board may need the driver of its USB chip, often CH340."
+      },
       "chip": "atmega2560",
       "volts": 5,
       "analogMax": 1023,
@@ -273,6 +282,7 @@
       "language": "arduino",
       "arduino": {
         "fqbn": "esp32:esp32:esp32",
+        "plug": "It may need the driver of its USB chip, CP2102 or CH340.",
         "url": "https://espressif.github.io/arduino-esp32/package_esp32_index.json",
         "replace": {
           "Servo.h": { "include": "ESP32Servo.h", "library": "ESP32Servo" }
@@ -347,6 +357,7 @@
       "language": "arduino",
       "arduino": {
         "fqbn": "rp2040:rp2040:rpipico",
+        "plug": "A new Pico: hold its button BOOTSEL while you plug it in.",
         "url": "https://github.com/earlephilhower/arduino-pico/releases/download/global/package_rp2040_index.json"
       },
       "volts": 3.3,

@@ -103,6 +103,9 @@ const Board = z.strictObject({
           'use an Arduino board name, such as "arduino:avr:uno"',
         ),
       url: z.url().optional().describe('Boards Manager address, when the board is not in the Arduino index'),
+      plug: text
+        .optional()
+        .describe('What helps when the board does not show up, such as a button to hold or a driver'),
       replace: z
         .record(z.string(), z.strictObject({ include: z.string(), library: z.string() }))
         .optional()

@@ -36,8 +36,11 @@ interface State {
   /** The program that the blocks write, for this board */
   written?: Program
   problems: Problem[]
+  /** Where programs run: "sim", "port:" with an address, or "pc:" with a computer */
   target: string
   ports: Port[]
+  /** The Arduino board packages on this computer. Undefined without the Arduino tools. */
+  cores?: string[]
   phase: Phase
   /** What Studio is doing right now, in a few words */
   work: string

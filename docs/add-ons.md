@@ -165,6 +165,7 @@ The shortest way is **Make your own**, **A board**, and then **Edit as text** fo
 | `language`                | `arduino` or `python`                                                                                                              |
 | `arduino.fqbn`            | The Arduino name of the board, such as `arduino:avr:leonardo`                                                                      |
 | `arduino.url`             | The address for the Boards Manager, if the board is not in the list of Arduino itself                                              |
+| `arduino.plug`            | What helps when the board does not show up, such as a button to hold or a driver. Studio says it while it finds no board           |
 | `pins.top`, `pins.bottom` | The pins of both edges, from left to right. First the label, then what the pin can do: `"9 pwm"`, `"A4 analog sda"`, `"GND power"` |
 | `volts`, `analogMax`      | Such as `3.3` and `4095`                                                                                                           |
 | `weakPins`                | `true` if the pins give a signal but too little current for an LED, as on a Jetson                                                 |

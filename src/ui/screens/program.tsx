@@ -7,6 +7,7 @@ import {
   IconCopy,
   IconCpu,
   IconDeviceDesktop,
+  IconDownload,
   IconFileExport,
   IconFilePlus,
   IconFolder,
@@ -25,7 +26,7 @@ import { Button, Dialog, Field, IconButton, Menu, type MenuItem, Splitter, Text 
 import Lesson from '../Lesson.tsx'
 import Panel from '../Panel.tsx'
 import { changeBoard, enter } from '../projects.ts'
-import { emergency, run, stop } from '../run.ts'
+import { aim, coreOf, emergency, look, prepare, run, stop } from '../run.ts'
 import Stage from '../Stage.tsx'
 import { Picture } from './home.tsx'
 import {
@@ -45,39 +46,41 @@ import {
 const CodeEditor = lazy(() => import('../CodeEditor.tsx'))
 
 function Target() {
-  const { target, ports, info } = useStore()
+  const { target, ports, cores, info } = useStore()
   const board = useStore(boardOf)
   const computers = info!.settings.computers
   const port = ports.find((p) => `port:${p.address}` === target)
   const computer = computers.find((c) => `pc:${c.id}` === target)
-  const pick = (t: string) =>
-    ['idle', 'over'].includes(get().phase)
-      ? set({ target: t, phase: 'idle', problems: [] })
-      : note('Press Stop first.')
   const items: (MenuItem | string)[] = [
     {
       text: 'Simulator',
       hint: 'On this computer. Nothing can break',
       icon: IconDeviceDesktop,
       on: target === 'sim',
-      run: () => pick('sim'),
+      run: () => aim('sim'),
     },
   ]
   if (board?.arduino) {
     items.push('On the USB cable')
     for (const p of ports) {
-      const other =
-        p.fqbn &&
-        p.fqbn.split(':').slice(0, 3).join(':') !== board.arduino.fqbn.split(':').slice(0, 3).join(':')
+      const { name, other } = look(p, board.arduino.fqbn)
       items.push({
-        text: p.name ?? 'Unknown board',
-        hint: other ? `${p.address}. This project is for ${board.name}` : p.address,
+        text: name ?? 'Unknown board',
+        hint: other ? `${p.address}. This project is for the ${board.name}` : p.address,
         icon: IconUsb,
         on: target === `port:${p.address}`,
-        run: () => pick(`port:${p.address}`),
+        run: () => aim(`port:${p.address}`),
       })
     }
-    if (!ports.length) items.push('No board found. Plug one in, and it shows up here.')
+    if (!cores?.includes(coreOf(board.arduino.fqbn)))
+      items.push({
+        text: `Get the tools for the ${board.name}`,
+        hint: 'Needed once, from the internet, to use a real board',
+        icon: IconDownload,
+        run: () => void prepare(),
+      })
+    else if (!ports.length)
+      items.push(`No board found. Plug it in, and it shows up here. ${board.arduino.plug ?? ''}`)
   }
   if (board?.language === 'python') {
     items.push('In your network')
@@ -87,7 +90,7 @@ function Target() {
         hint: `${c.user} at ${c.host}`,
         icon: IconCpu,
         on: target === `pc:${c.id}`,
-        run: () => pick(`pc:${c.id}`),
+        run: () => aim(`pc:${c.id}`),
       })
     items.push({
       text: 'Add a computer',
@@ -106,7 +109,11 @@ function Target() {
       button={
         <>
           <I size={17} stroke={1.7} aria-hidden />
-          <span>{port ? (port.name ?? port.address) : (computer?.name ?? 'Simulator')}</span>
+          <span>
+            {(port && look(port, board?.arduino?.fqbn).name) ??
+              computer?.name ??
+              (target === 'sim' ? 'Simulator' : target.slice(5))}
+          </span>
           <IconChevronDown size={15} aria-hidden />
         </>
       }

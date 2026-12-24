@@ -322,10 +322,11 @@ const api: {
   },
   compile: (s) => withCore(s, () => arduino.compile(s)),
   upload: (s, port) => withCore(s, () => arduino.upload(s, port)),
-  watchPorts: () => arduino.watchPorts((ports) => send('ports', ports)),
-  openMonitor: (port, speed) =>
+  watchPorts: () => arduino.watchPorts((now) => send('plugged', now)),
+  openMonitor: (port, fqbn, speed) =>
     arduino.openMonitor(
       port,
+      fqbn,
       speed,
       (text) => send('text', text),
       (message) => send('ended', { message }),

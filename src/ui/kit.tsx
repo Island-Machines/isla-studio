@@ -242,6 +242,7 @@ export function Menu({
               type="button"
               role="menuitem"
               data-on={item.on || undefined}
+              aria-current={item.on || undefined}
               data-bad={item.bad || undefined}
               onClick={() => {
                 list.current?.hidePopover()

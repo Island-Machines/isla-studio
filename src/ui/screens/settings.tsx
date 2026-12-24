@@ -155,10 +155,7 @@ export default function Settings() {
   const install = async () => {
     setBusy(true)
     const t = await attempt(() => call('installArduino'))
-    if (t) {
-      setTools(t)
-      void call('watchPorts')
-    }
+    if (t) setTools(t)
     setBusy(false)
   }
   return (

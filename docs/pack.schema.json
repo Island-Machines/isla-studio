@@ -217,6 +217,11 @@
                 "type": "string",
                 "format": "uri"
               },
+              "plug": {
+                "description": "What helps when the board does not show up, such as a button to hold or a driver",
+                "type": "string",
+                "maxLength": 4000
+              },
               "replace": {
                 "description": "Header files that have another name on this board",
                 "type": "object",

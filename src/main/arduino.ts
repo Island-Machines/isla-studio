@@ -3,7 +3,8 @@ import { type ChildProcess, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { delimiter, join } from 'node:path'
-import type { Build, FoundBoard, Library, Port, Sketch } from '../shared/api.ts'
+import { setTimeout as sleep } from 'node:timers/promises'
+import type { Build, FoundBoard, Library, Plugged, Port, Sketch } from '../shared/api.ts'
 import type { Problem } from '../shared/generate.ts'
 import { inside } from './disk.ts'
 
@@ -18,6 +19,8 @@ const DOWNLOADS: Record<string, [file: string, sha256: string]> = {
   'darwin-arm64': ['macOS_ARM64.tar.gz', 'cd697d98d9ae4453e20d3858cb10526180a6cf1d56bf410894ffaee74a8e1c72'],
 }
 const EXE = process.platform === 'win32' ? 'arduino-cli.exe' : 'arduino-cli'
+/** The tool speaks the language of the computer. Studio has to understand what it says. */
+const english = { ...process.env, ARDUINO_LOCALE: 'en' }
 
 export class Arduino {
   private folder: string
@@ -25,6 +28,8 @@ export class Arduino {
   private work: (line: string) => void
   private monitor?: ChildProcess
   private watcher?: ChildProcess
+  private hear?: (now: Plugged) => void
+  private plugged = new Map<string, Port>()
   private cores?: Set<string>
   /** Ports with a Nano that has the old bootloader, as most copies do. It listens at another speed. */
   private oldNanos = new Set<string>()
@@ -47,7 +52,7 @@ export class Arduino {
   }
   private run(
     args: string[],
-    options: { loud?: boolean; trust?: boolean } = {},
+    options: { loud?: boolean; trust?: boolean; again?: boolean } = {},
   ): Promise<{ code: number; out: string; err: string }> {
     const cli = this.find()
     if (!cli) throw new Error('The Arduino tools are not installed yet.')
@@ -55,13 +60,18 @@ export class Arduino {
     return new Promise((done, fail) => {
       const p = spawn(cli, [...args, ...(urls.length ? ['--additional-urls', urls.join(',')] : [])], {
         windowsHide: true,
-        env: { ...process.env, ...(options.trust ? { ARDUINO_LIBRARY_ENABLE_UNSAFE_INSTALL: 'true' } : {}) },
+        env: { ...english, ...(options.trust ? { ARDUINO_LIBRARY_ENABLE_UNSAFE_INSTALL: 'true' } : {}) },
       })
       let [out, err] = ['', '']
       p.stdout.on('data', (d) => ((out += d), options.loud && this.tell(String(d))))
       p.stderr.on('data', (d) => ((err += d), options.loud && this.tell(String(d))))
       p.on('error', fail)
-      p.on('close', (code) => done({ code: code ?? 1, out, err }))
+      p.on('close', (code) => {
+        // It brings a package up to date that an older tool installed, and then it wants to be started again.
+        if (code && !options.again && /needs to be reinitialized/.test(out + err))
+          return done(this.run(args, { ...options, again: true }))
+        done({ code: code ?? 1, out, err })
+      })
     })
   }
   private tell(text: string) {
@@ -71,7 +81,7 @@ export class Arduino {
         .split('\r')
         .filter((l) => l.trim())
         .pop()
-      if (last) this.work(last.trim())
+      if (last && !last.startsWith('New upload port')) this.work(last.trim())
     }
   }
   private async json<T>(...args: string[]): Promise<T> {
@@ -124,6 +134,7 @@ export class Arduino {
     chmodSync(exe, 0o755)
     const s = await this.status()
     if (!s) throw new Error('The Arduino tools do not start on this computer.')
+    this.watchPorts()
     return s
   }
 
@@ -143,6 +154,7 @@ export class Arduino {
     const r = await this.run(['core', 'install', core, ...extra], { loud: true })
     this.cores = undefined
     if (r.code) throw new Error(explain(r.err || r.out))
+    this.watchPorts() // Some packages bring their own way to find a board, such as a new Pico.
   }
   async findBoards(words: string): Promise<FoundBoard[]> {
     type Found = {
@@ -303,6 +315,7 @@ export class Arduino {
     const built = await this.compile(s)
     if (!built.ok) return built
     this.work(`Uploading to ${port}`)
+    const before = new Set(this.plugged.keys())
     const send = (fqbn: string) =>
       this.run(['upload', '-b', fqbn, '-p', port, '--input-dir', join(this.place(s), 'out')], { loud: true })
     const nano = s.board.fqbn === 'arduino:avr:nano'
@@ -314,61 +327,93 @@ export class Arduino {
       r = await send(other)
       if (!r.code) this.oldNanos[other === old ? 'add' : 'delete'](port)
     }
-    if (r.code) return { ...built, ok: false, problems: [{ message: explain(r.err || r.out) }] }
-    return built
+    if (r.code) return { ...built, ok: false, problems: [{ message: explain(r.err + r.out) }] }
+    // Boards with USB in their chip leave during an upload, and some come back at another address. The tool misses a few.
+    const back = /^New upload port: (.+) \(serial\)/m.exec(r.out)?.[1] ?? port
+    for (let tries = 0; this.watcher && tries < 50; tries++) {
+      const here = [...this.plugged.values()].filter((p) => !p.loader)
+      const now = here.find((p) => p.address === back) ?? here.find((p) => !before.has(p.address))
+      if (now) return { ...built, port: now.address }
+      await sleep(100)
+    }
+    return { ...built, port: back }
   }
 
   // ---- the cable
-  async ports(): Promise<Port[]> {
-    type Found = {
-      detected_ports?: {
-        matching_boards?: { name: string; fqbn?: string }[]
-        port: { address: string; protocol: string; properties?: Record<string, string>; hardware_id?: string }
-      }[]
-    }
-    const r = await this.json<Found>('board', 'list')
-    return (r.detected_ports ?? [])
-      .filter(
-        (p) =>
-          p.port.protocol === 'serial' &&
-          (p.matching_boards?.length || p.port.properties?.vid || p.port.hardware_id),
-      )
-      .map((p) => ({
-        address: p.port.address,
-        name: p.matching_boards?.[0]?.name,
-        fqbn: p.matching_boards?.[0]?.fqbn,
-      }))
-  }
   /** Tells which boards are plugged in, now and after every change. */
-  watchPorts(hear: (ports: Port[]) => void) {
+  watchPorts(hear = this.hear) {
+    this.hear = hear
     this.watcher?.kill()
+    this.watcher = undefined
+    this.plugged.clear()
     const cli = this.find()
-    if (!cli) return hear([])
-    const look = () => this.ports().then(hear, () => hear([]))
-    void look()
-    // Only a sign that something changed. Asking all the time would keep the processor busy.
+    const tell = async () => {
+      const cores = cli && [...(await this.installedCores().catch(() => []))]
+      hear?.({ ports: [...this.plugged.values()], cores: cores || undefined })
+    }
+    void tell()
+    if (!cli) return
     const p = (this.watcher = spawn(cli, ['board', 'list', '--watch', '--json'], {
       windowsHide: true,
+      env: english,
       stdio: ['ignore', 'pipe', 'ignore'],
     }))
-    let wait: NodeJS.Timeout | undefined
-    p.stdout.on('data', () => {
-      clearTimeout(wait)
-      wait = setTimeout(look, 400)
+    let text = ''
+    p.stdout.setEncoding('utf8')
+    p.stdout.on('data', (d) => {
+      if (this.watcher !== p) return
+      // One object after the other, each over several lines
+      const events = (text + d).split(/^}\r?\n/m)
+      text = events.pop()!
+      for (const e of events) this.changed(JSON.parse(`${e}}`))
+      if (events.length) void tell()
     })
     p.on('error', () => {})
+  }
+  private changed(e: {
+    eventType: string
+    matching_boards?: { name: string; fqbn?: string }[]
+    port?: {
+      address: string
+      label?: string
+      protocol: string
+      properties?: Record<string, string>
+      hardware_id?: string
+    }
+  }) {
+    if (!e.port) return
+    const { address, label, protocol, properties, hardware_id } = e.port
+    if (e.eventType === 'remove') this.plugged.delete(address)
+    if (e.eventType !== 'add' || protocol === 'network') return
+    // "ESP32 Family Device" can be any ESP32.
+    const boards = (e.matching_boards ?? []).map(({ name, fqbn }) =>
+      fqbn?.endsWith('_family') ? { name } : { name, fqbn },
+    )
+    // A serial port that knows nothing about itself is a part of the computer, not a board.
+    if (protocol === 'serial' && !boards.length && !properties?.vid && !hardware_id) return
+    this.plugged.set(address, {
+      address,
+      loader: protocol === 'serial' ? undefined : (label ?? address),
+      boards,
+    })
   }
   close() {
     this.closeMonitor()
     this.watcher?.kill()
   }
-  openMonitor(port: string, speed: number, hear: (text: string) => void, ended: (why?: string) => void) {
+  openMonitor(
+    port: string,
+    fqbn: string,
+    speed: number,
+    hear: (text: string) => void,
+    ended: (why?: string) => void,
+  ) {
     this.closeMonitor()
     const cli = this.find()
     if (!cli) return
-    const p = spawn(cli, ['monitor', '-p', port, '--config', `baudrate=${speed}`, '--quiet'], {
-      windowsHide: true,
-    })
+    // It knows the kind of port and board, so it need not search. The first words of a program come early.
+    const about = ['-p', port, '-l', 'serial', '-b', fqbn, '--config', `baudrate=${speed}`]
+    const p = spawn(cli, ['monitor', ...about, '--quiet'], { windowsHide: true, env: english })
     this.monitor = p
     const decoder = new TextDecoder()
     let trouble = ''
@@ -439,6 +484,10 @@ export function explain(text: string) {
     return ['setup', 'loop'].includes(lost)
       ? `Every Arduino program needs void ${lost}() { }, even when nothing is in it.`
       : `The program uses ${lost}, but nothing says what it does.`
+  if (/no drive to deploy/i.test(text))
+    return 'The Pico does not answer. Unplug it, hold its button BOOTSEL while you plug it in again, and choose "UF2 Board" next to Run.'
+  if (/failed to connect to esp/i.test(text))
+    return 'The ESP32 does not answer. Press Run again, and hold its button BOOT until the upload begins.'
   if (/permission denied/i.test(text))
     return process.platform === 'linux'
       ? 'Your account may not use USB ports yet. Run this in a terminal, then log out and in again: sudo usermod -aG dialout $USER'

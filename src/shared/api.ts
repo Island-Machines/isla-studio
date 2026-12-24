@@ -49,9 +49,16 @@ export interface Info {
 }
 export interface Port {
   address: string
-  /** What the board says about itself */
-  name?: string
-  fqbn?: string
+  /** Set when this can only take a program, such as the drive of a new Pico, "UF2 Board". Others also talk. */
+  loader?: string
+  /** What it can be. Several boards share a USB number, and most copies tell nothing. */
+  boards: { name: string; fqbn?: string }[]
+}
+/** What is on the USB cable, and what Studio can talk to */
+export interface Plugged {
+  ports: Port[]
+  /** The board packages that are here. Left out: there are no Arduino tools yet, so no board can be found. */
+  cores?: string[]
 }
 export interface Library {
   name: string
@@ -74,6 +81,8 @@ export interface Build {
   /** Percent of the program memory and of the RAM */
   flash?: number
   ram?: number
+  /** Where the board is after an upload. Some come back at another address. */
+  port?: string
 }
 export interface Sketch {
   board: { fqbn: string; url?: string }
@@ -124,7 +133,7 @@ export interface Api {
   compile(sketch: Sketch): Build
   upload(sketch: Sketch, port: string): Build
   watchPorts(): void
-  openMonitor(port: string, speed: number): void
+  openMonitor(port: string, fqbn: string, speed: number): void
   writeMonitor(text: string): void
   closeMonitor(): void
 
@@ -143,7 +152,7 @@ export interface Events {
   work: string
   /** Text from the running program */
   text: string
-  ports: Port[]
+  plugged: Plugged
   /** The program or the connection ended, with the reason if it was not planned */
   ended: { message?: string; file?: string; line?: number }
 }
