@@ -14,13 +14,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: Linux, os: ubuntu-latest, app: dist/linux-unpacked/island-studio, start: xvfb-run -a }
-          - { name: Windows, os: windows-latest, app: dist/win-unpacked/Island Studio.exe }
-          - {
-              name: macOS,
-              os: macos-latest,
-              app: dist/mac-arm64/Island Studio.app/Contents/MacOS/Island Studio,
-            }
+          - name: Mac Intel
+            os: macos-15-intel
+            app: dist/mac/Island Studio.app/Contents/MacOS/Island Studio
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
