@@ -60,13 +60,13 @@ You do not need the Arduino tools. Studio offers to fetch them the first time a 
 
 Honest answers save you time, so here is what we know about this version:
 
-|                                          | State                                                                                                                                                                |
-| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Linux                                    | Built and tested on Ubuntu. Every step of the tutorial was followed in the real window                                                                               |
-| Windows, macOS                           | Built and tested by a machine after every change. Nobody has followed the tutorial there yet                                                                         |
-| Arduino Uno and Mega                     | Every block compiles, and the result runs on a simulated chip. The upload to a real board has not been tried yet                                                     |
-| ESP32 and Pico                           | Every block compiles. Not tried on a real board yet                                                                                                                  |
-| Jetson, Raspberry Pi and the real Luma-1 | Tested over a real network connection without the hardware: the pins with NVIDIA's own library, Luma-1 with its own movement program. Not tried on real hardware yet |
+|                                          | State                                                                                                                                                                                                            |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Linux                                    | Built and tested on Ubuntu. Every step of the tutorial was followed in the real window                                                                                                                           |
+| Windows, macOS                           | Built and tested by a machine after every change. Nobody has followed the tutorial there yet                                                                                                                     |
+| Arduino Uno and Mega                     | Every block compiles, and the result runs on a simulated chip. Finding the board, sending the program, listening and Stop were tried with Arduino's own tools and a simulated Uno. Not tried on a real board yet |
+| ESP32 and Pico                           | Every block compiles. The way of a new Pico, from its first program to Stop, was tried with the Pico's own tools and a simulated Pico. Not tried on a real board yet                                             |
+| Jetson, Raspberry Pi and the real Luma-1 | Tested over a real network connection without the hardware: the pins with the libraries that a Jetson and a Raspberry Pi 5 use, Luma-1 with its own movement program. Not tried on real hardware yet             |
 
 If you try one of these, please [tell us how it went](https://github.com/Island-Machines/island-studio/issues).
 

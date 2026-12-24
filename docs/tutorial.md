@@ -51,16 +51,17 @@ Press **Stop** when you have seen enough. To find a block without opening the li
 
 ## 3. Run it on a real Arduino
 
-1. Connect the board with a USB cable. Studio tells you when it sees it. Press **Run programs on it**, or choose the board in the list next to **Stop**, which says **Simulator** at first.
-2. Press **Run**.
+1. The first time, open the list next to **Stop**, which says **Simulator**, and choose **Get the tools for the Arduino Uno**. That needs an internet connection and takes a few minutes. After that, Studio works offline.
+2. Connect the board with a USB cable. Studio tells you when it sees it. Press **Run programs on it**, or choose the board in the same list.
+3. Press **Run**.
 
-The first time, Studio asks to fetch the Arduino tools. That needs an internet connection and takes a few minutes. After that, Studio works offline.
-
-Then Studio translates the program, sends it to the board and shows what it says in the **Console**. The program stays on the board, also after you unplug it. It starts again whenever the board gets power.
+Studio translates the program, sends it to the board and shows what it says in the **Console**. The program stays on the board, also after you unplug it. It starts again whenever the board gets power.
 
 **Stop** puts an empty program on the board, so that nothing keeps moving.
 
 > Choose **Simulator** in the same list to go back. A good habit: try it there first, then on the real thing.
+
+A new Raspberry Pi Pico needs one thing more: hold its button **BOOTSEL** while you plug it in. It then shows up as **UF2 Board**. After its first program you can leave the button alone.
 
 ## 4. Read a sensor and draw a curve
 
@@ -239,17 +240,17 @@ Would you like to write a whole add-on, with pictures, robots and lessons? Read 
 
 ## 11. When something goes wrong
 
-| What you see                                       | What helps                                                                                                         |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| My board is not in the list                        | Try another cable, many only charge. Cheap copies of the Uno and Nano need the driver for a chip called CH340      |
-| On Linux: "Your account may not use USB ports yet" | Type `sudo usermod -aG dialout $USER` in a terminal, then log out and in again                                     |
-| "Another program is using this port"               | Close the Arduino IDE, or any other program that talks to the board                                                |
-| "The board does not answer"                        | Is the project made for this kind of board? Press the project's name and **Change the board** if not               |
-| An ESP32 or Pico does not take the program         | ESP32: hold its button **BOOT** while Studio sends the program. Pico: hold **BOOTSEL** while you connect the cable |
-| The program does something odd                     | Turn on **Slow** and watch which block lights up. Put **say** where you are not sure                               |
-| The program does nothing                           | Is every block connected to **when the program starts**? Loose blocks do not run                                   |
-| "This board is missing"                            | The project uses an add-on you do not have. Ask the person you got it from for the `.islandpack` file              |
-| I moved something to the trash by mistake          | It is in the trash of your computer. Put it back from there                                                        |
+| What you see                                       | What helps                                                                                                                                                                                |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| My board is not in the list                        | Does the list offer **Get the tools for** your board? Choose that first. Then try another cable, many only charge. Copies of the Uno and Nano may need the driver for a chip called CH340 |
+| On Linux: "Your account may not use USB ports yet" | Type `sudo usermod -aG dialout $USER` in a terminal, then log out and in again                                                                                                            |
+| "Another program is using this port"               | Close the Arduino IDE, or any other program that talks to the board                                                                                                                       |
+| "The board does not answer"                        | Is the project made for this kind of board? Press the project's name and **Change the board** if not                                                                                      |
+| An ESP32 or Pico does not take the program         | ESP32: hold its button **BOOT** while Studio sends the program. Pico: unplug it, hold **BOOTSEL** while you plug it in again, and choose **UF2 Board** in the list                        |
+| The program does something odd                     | Turn on **Slow** and watch which block lights up. Put **say** where you are not sure                                                                                                      |
+| The program does nothing                           | Is every block connected to **when the program starts**? Loose blocks do not run                                                                                                          |
+| "This board is missing"                            | The project uses an add-on you do not have. Ask the person you got it from for the `.islandpack` file                                                                                     |
+| I moved something to the trash by mistake          | It is in the trash of your computer. Put it back from there                                                                                                                               |
 
 Something else? [Tell us](https://github.com/Island-Machines/island-studio/issues), and describe what you did and what you saw.
 
