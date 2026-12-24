@@ -1,0 +1,513 @@
+{
+  "$schema": "../../docs/pack.schema.json",
+  "format": 1,
+  "id": "core",
+  "name": "Basics",
+  "version": "1.0.0",
+  "author": "Island Machines",
+  "about": "The blocks every program needs: loops, decisions, numbers, text and pins.",
+  "license": "MIT",
+  "categories": [
+    { "id": "control", "name": "Control", "colour": "orange" },
+    { "id": "logic", "name": "Logic", "colour": "green" },
+    { "id": "math", "name": "Math", "colour": "grey" },
+    { "id": "text", "name": "Text", "colour": "brown" },
+    { "id": "variables", "name": "Variables", "colour": "brown" },
+    { "id": "pins", "name": "Pins", "colour": "grey" }
+  ],
+  "blocks": [
+    {
+      "id": "start",
+      "text": "when the program starts",
+      "category": "control",
+      "shape": "start",
+      "help": "Your program begins here. Snap blocks under it. Blocks that hang loose do not run."
+    },
+    {
+      "id": "wait",
+      "text": "wait {seconds} seconds",
+      "category": "control",
+      "inputs": { "seconds": { "type": "number", "default": 1 } },
+      "arduino": "delay({seconds:long} * 1000);",
+      "python": "wait({seconds})",
+      "help": "Does nothing for a while. Everything that is on stays on."
+    },
+    {
+      "id": "forever",
+      "text": "forever {do}",
+      "category": "control",
+      "shape": "end",
+      "inputs": { "do": { "type": "blocks" } },
+      "arduino": "while (true) {\n  {do}\n}",
+      "python": "while True:\n    {do}",
+      "help": "Repeats the blocks inside until you press Stop. Most robot programs live in one of these."
+    },
+    {
+      "id": "repeat",
+      "text": "repeat {times} times {do}",
+      "category": "control",
+      "inputs": { "times": { "type": "number", "default": 10 }, "do": { "type": "blocks" } },
+      "arduino": "for (long i = 0; i < {times:whole}; i++) {\n  {do}\n}",
+      "python": "for _ in range({times:whole}):\n    {do}"
+    },
+    {
+      "id": "if",
+      "text": "if {condition} then {do}",
+      "category": "control",
+      "inputs": { "condition": { "type": "boolean" }, "do": { "type": "blocks" } },
+      "arduino": "if ({condition}) {\n  {do}\n}",
+      "python": "if {condition}:\n    {do}"
+    },
+    {
+      "id": "if-else",
+      "text": "if {condition} then {do} else {otherwise}",
+      "category": "control",
+      "inputs": {
+        "condition": { "type": "boolean" },
+        "do": { "type": "blocks" },
+        "otherwise": { "type": "blocks" }
+      },
+      "arduino": "if ({condition}) {\n  {do}\n} else {\n  {otherwise}\n}",
+      "python": "if {condition}:\n    {do}\nelse:\n    {otherwise}"
+    },
+    {
+      "id": "while",
+      "text": "while {condition} repeat {do}",
+      "category": "control",
+      "inputs": { "condition": { "type": "boolean" }, "do": { "type": "blocks" } },
+      "arduino": "while ({condition}) {\n  {do}\n}",
+      "python": "while {condition}:\n    {do}"
+    },
+    {
+      "id": "wait-until",
+      "text": "wait until {condition}",
+      "category": "control",
+      "inputs": { "condition": { "type": "boolean" } },
+      "arduino": "while (!{condition}) {\n  delay(1);\n}",
+      "python": "while not {condition}:\n    wait(0.001)"
+    },
+    {
+      "id": "every",
+      "text": "every {seconds} seconds {do}",
+      "category": "control",
+      "inputs": { "seconds": { "type": "number", "default": 1 }, "do": { "type": "blocks" } },
+      "arduino": {
+        "code": "static unsigned long timer{#} = 0;\nif (every(timer{#}, {seconds:long} * 1000)) {\n  {do}\n}",
+        "functions": [
+          "bool every(unsigned long &last, unsigned long milliseconds) {\n  if (millis() - last < milliseconds) return false;\n  last = millis();\n  return true;\n}"
+        ]
+      },
+      "python": "if every({#}, {seconds}):\n    {do}",
+      "help": "Put it inside a forever block. The blocks inside run now and then, and the rest of the loop never has to wait. Use several to do several things at once."
+    },
+    {
+      "id": "count",
+      "text": "count {number} from {first} to {last} {do}",
+      "category": "control",
+      "inputs": {
+        "number": { "type": "variable", "default": "number", "gets": "whole" },
+        "first": { "type": "number", "default": 1 },
+        "last": { "type": "number", "default": 10 },
+        "do": { "type": "blocks" }
+      },
+      "arduino": "for ({number} = {first:whole}; {number} <= {last:whole}; {number}++) {\n  {do}\n}",
+      "python": "for {number} in range({first:whole}, {last:whole} + 1):\n    {do}"
+    },
+    {
+      "id": "stop",
+      "text": "stop the program",
+      "category": "control",
+      "shape": "end",
+      "arduino": "while (true) {\n  delay(1000);\n}",
+      "python": "raise SystemExit"
+    },
+    {
+      "id": "seconds",
+      "text": "seconds since the start",
+      "category": "control",
+      "shape": "value",
+      "gives": "number",
+      "arduino": "millis() / 1000.0",
+      "python": "seconds()"
+    },
+    {
+      "id": "compare",
+      "text": "{a} {is} {b}",
+      "category": "logic",
+      "shape": "value",
+      "gives": "boolean",
+      "inputs": {
+        "a": { "type": "any", "default": 0 },
+        "is": {
+          "type": "choice",
+          "options": [
+            { "text": "=", "value": "==" },
+            { "text": "≠", "value": "!=" },
+            { "text": "<", "value": "<" },
+            { "text": "≤", "value": "<=" },
+            { "text": ">", "value": ">" },
+            { "text": "≥", "value": ">=" }
+          ]
+        },
+        "b": { "type": "any", "default": 0 }
+      },
+      "arduino": "{a} {is} {b}",
+      "python": "{a} {is} {b}"
+    },
+    {
+      "id": "both",
+      "text": "{a} {how} {b}",
+      "category": "logic",
+      "shape": "value",
+      "gives": "boolean",
+      "inputs": {
+        "a": { "type": "boolean" },
+        "how": {
+          "type": "choice",
+          "options": [
+            { "text": "and", "value": "&&", "python": "and" },
+            { "text": "or", "value": "||", "python": "or" }
+          ]
+        },
+        "b": { "type": "boolean" }
+      },
+      "arduino": "{a} {how} {b}",
+      "python": "{a} {how} {b}"
+    },
+    {
+      "id": "not",
+      "text": "not {a}",
+      "category": "logic",
+      "shape": "value",
+      "gives": "boolean",
+      "inputs": { "a": { "type": "boolean" } },
+      "arduino": "!{a}",
+      "python": "not {a}"
+    },
+    {
+      "id": "true",
+      "text": "{value}",
+      "category": "logic",
+      "shape": "value",
+      "gives": "boolean",
+      "inputs": {
+        "value": {
+          "type": "choice",
+          "options": [
+            { "text": "true", "value": "true", "python": "True" },
+            { "text": "false", "value": "false", "python": "False" }
+          ]
+        }
+      },
+      "arduino": "{value}",
+      "python": "{value}"
+    },
+    {
+      "id": "add",
+      "text": "{a} + {b}",
+      "category": "math",
+      "shape": "value",
+      "gives": "same",
+      "inputs": { "a": { "type": "number", "default": 1 }, "b": { "type": "number", "default": 1 } },
+      "arduino": "{a} + {b}",
+      "python": "{a} + {b}"
+    },
+    {
+      "id": "subtract",
+      "text": "{a} − {b}",
+      "category": "math",
+      "shape": "value",
+      "gives": "same",
+      "inputs": { "a": { "type": "number", "default": 1 }, "b": { "type": "number", "default": 1 } },
+      "arduino": "{a} - {b}",
+      "python": "{a} - {b}"
+    },
+    {
+      "id": "multiply",
+      "text": "{a} × {b}",
+      "category": "math",
+      "shape": "value",
+      "gives": "same",
+      "inputs": { "a": { "type": "number", "default": 2 }, "b": { "type": "number", "default": 2 } },
+      "arduino": "{a:long} * {b}",
+      "python": "{a} * {b}"
+    },
+    {
+      "id": "divide",
+      "text": "{a} ÷ {b}",
+      "category": "math",
+      "shape": "value",
+      "gives": "number",
+      "inputs": { "a": { "type": "number", "default": 10 }, "b": { "type": "number", "default": 2 } },
+      "arduino": "{a:float} / {b}",
+      "python": "{a} / {b}"
+    },
+    {
+      "id": "remainder",
+      "text": "remainder of {a} ÷ {b}",
+      "category": "math",
+      "shape": "value",
+      "gives": "whole",
+      "inputs": { "a": { "type": "number", "default": 10 }, "b": { "type": "number", "default": 3 } },
+      "arduino": "{a:whole} % {b:whole}",
+      "python": "{a:whole} % {b:whole}",
+      "help": "What is left after dividing. The remainder of a number ÷ 2 is 0 when the number is even."
+    },
+    {
+      "id": "random",
+      "text": "random number from {low} to {high}",
+      "category": "math",
+      "shape": "value",
+      "gives": "whole",
+      "inputs": { "low": { "type": "number", "default": 1 }, "high": { "type": "number", "default": 10 } },
+      "arduino": { "code": "random({low:whole}, {high:whole} + 1)", "setup": "randomSeed(analogRead(A0));" },
+      "python": { "code": "random.randint({low:whole}, {high:whole})", "include": ["import random"] }
+    },
+    {
+      "id": "round",
+      "text": "{how} {number}",
+      "category": "math",
+      "shape": "value",
+      "gives": "whole",
+      "inputs": {
+        "how": {
+          "type": "choice",
+          "options": [
+            { "text": "round", "value": "round" },
+            { "text": "round up", "value": "ceil", "python": "math.ceil" },
+            { "text": "round down", "value": "floor", "python": "math.floor" }
+          ]
+        },
+        "number": { "type": "number", "default": 3.7 }
+      },
+      "arduino": "(long){how}({number})",
+      "python": { "code": "{how}({number})", "include": ["import math"] }
+    },
+    {
+      "id": "limit",
+      "text": "keep {number} between {low} and {high}",
+      "category": "math",
+      "shape": "value",
+      "gives": "same",
+      "inputs": {
+        "number": { "type": "number", "default": 50 },
+        "low": { "type": "number", "default": 0 },
+        "high": { "type": "number", "default": 100 }
+      },
+      "arduino": "constrain({number}, {low}, {high})",
+      "python": "max({low}, min({high}, {number}))"
+    },
+    {
+      "id": "scale",
+      "text": "change {number} from {a} … {b} to {c} … {d}",
+      "category": "math",
+      "shape": "value",
+      "gives": "number",
+      "inputs": {
+        "number": { "type": "number", "default": 50 },
+        "a": { "type": "number", "default": 0 },
+        "b": { "type": "number", "default": 100 },
+        "c": { "type": "number", "default": 0 },
+        "d": { "type": "number", "default": 180 }
+      },
+      "arduino": {
+        "code": "scale({number}, {a}, {b}, {c}, {d})",
+        "functions": [
+          "float scale(float x, float a, float b, float c, float d) {\n  return c + (x - a) * (d - c) / (b - a);\n}"
+        ]
+      },
+      "python": "scale({number}, {a}, {b}, {c}, {d})",
+      "help": "Stretches a number from one range to another. A knob gives 0 to 100 and a servo wants 0 to 180: this block turns one into the other."
+    },
+    {
+      "id": "function",
+      "text": "{what} {number}",
+      "category": "math",
+      "shape": "value",
+      "gives": "number",
+      "inputs": {
+        "what": {
+          "type": "choice",
+          "options": [
+            { "text": "square root of", "value": "sqrt", "python": "math.sqrt" },
+            { "text": "size of", "value": "fabs", "python": "abs" }
+          ]
+        },
+        "number": { "type": "number", "default": 9 }
+      },
+      "arduino": "{what}({number})",
+      "python": { "code": "{what}({number})", "include": ["import math"] }
+    },
+    {
+      "id": "angle",
+      "text": "{what} of {degrees}°",
+      "category": "math",
+      "shape": "value",
+      "gives": "number",
+      "inputs": {
+        "what": {
+          "type": "choice",
+          "options": [
+            { "text": "sin", "value": "sin", "python": "math.sin" },
+            { "text": "cos", "value": "cos", "python": "math.cos" },
+            { "text": "tan", "value": "tan", "python": "math.tan" }
+          ]
+        },
+        "degrees": { "type": "number", "default": 45 }
+      },
+      "arduino": "{what}(radians({degrees}))",
+      "python": { "code": "{what}(math.radians({degrees}))", "include": ["import math"] }
+    },
+    {
+      "id": "say",
+      "text": "say {words}",
+      "category": "text",
+      "inputs": { "words": { "type": "any", "default": "Hello!" } },
+      "arduino": { "code": "Serial.println({words});", "setup": "Serial.begin(115200);" },
+      "python": "say({words})",
+      "help": "Writes a line in the Console, below your program."
+    },
+    {
+      "id": "plot",
+      "text": "plot {value} as {name}",
+      "category": "text",
+      "inputs": {
+        "value": { "type": "number", "default": 0 },
+        "name": { "type": "text", "default": "value" }
+      },
+      "arduino": {
+        "code": "plot({name}, {value});",
+        "setup": "Serial.begin(115200);",
+        "functions": [
+          "void plot(String name, float value) {\n  Serial.print(name);\n  Serial.print(\":\");\n  Serial.println(value);\n}"
+        ]
+      },
+      "python": "plot({name}, {value})",
+      "help": "Draws the value as a line in the Plotter, below your program. Use it to watch a sensor."
+    },
+    {
+      "id": "join",
+      "text": "join {a} {b}",
+      "category": "text",
+      "shape": "value",
+      "gives": "text",
+      "inputs": { "a": { "type": "any", "default": "Count: " }, "b": { "type": "any", "default": 1 } },
+      "arduino": "{a:text} + {b:text}",
+      "python": "{a:text} + {b:text}"
+    },
+    {
+      "id": "length",
+      "text": "length of {words}",
+      "category": "text",
+      "shape": "value",
+      "gives": "whole",
+      "inputs": { "words": { "type": "text", "default": "robot" } },
+      "arduino": "{words:text}.length()",
+      "python": "len({words:text})"
+    },
+    {
+      "id": "to-number",
+      "text": "number in {words}",
+      "category": "text",
+      "shape": "value",
+      "gives": "number",
+      "inputs": { "words": { "type": "text", "default": "42" } },
+      "arduino": "{words:text}.toFloat()",
+      "python": "number({words})"
+    },
+    {
+      "id": "typed",
+      "text": "something was typed",
+      "category": "text",
+      "shape": "value",
+      "gives": "boolean",
+      "arduino": { "code": "Serial.available() > 0", "setup": "Serial.begin(115200);" },
+      "python": "typed()",
+      "help": "True when you typed a line in the Console and pressed Enter."
+    },
+    {
+      "id": "read-typed",
+      "text": "the typed line",
+      "category": "text",
+      "shape": "value",
+      "gives": "text",
+      "arduino": { "code": "Serial.readStringUntil('\\n')", "setup": "Serial.begin(115200);" },
+      "python": "read_line()"
+    },
+    {
+      "id": "set",
+      "text": "set {variable} to {value}",
+      "category": "variables",
+      "inputs": {
+        "variable": { "type": "variable", "default": "number", "gets": "value" },
+        "value": { "type": "any", "default": 0 }
+      },
+      "arduino": "{variable} = {value};",
+      "python": "{variable} = {value}",
+      "help": "A variable is a name for something the program remembers."
+    },
+    {
+      "id": "change",
+      "text": "change {variable} by {amount}",
+      "category": "variables",
+      "inputs": {
+        "variable": { "type": "variable", "default": "number", "gets": "amount" },
+        "amount": { "type": "number", "default": 1 }
+      },
+      "arduino": "{variable} += {amount};",
+      "python": "{variable} += {amount}",
+      "help": "Adds to a variable. A number below zero takes away."
+    },
+    {
+      "id": "pin-set",
+      "text": "turn pin {pin} {state}",
+      "category": "pins",
+      "inputs": {
+        "pin": { "type": "pin", "needs": "digital" },
+        "state": {
+          "type": "choice",
+          "options": [
+            { "text": "on", "value": "HIGH", "python": "True" },
+            { "text": "off", "value": "LOW", "python": "False" }
+          ]
+        }
+      },
+      "arduino": { "code": "digitalWrite({pin}, {state});", "setup": "pinMode({pin}, OUTPUT);" },
+      "python": "write_pin({pin}, {state})",
+      "help": "For anything that is not in the parts list. On means the pin gives voltage, off means it gives none."
+    },
+    {
+      "id": "pin-dim",
+      "text": "set pin {pin} to {level} %",
+      "category": "pins",
+      "inputs": { "pin": { "type": "pin", "needs": "pwm" }, "level": { "type": "number", "default": 50 } },
+      "arduino": {
+        "code": "analogWrite({pin}, map({level}, 0, 100, 0, 255));",
+        "setup": "pinMode({pin}, OUTPUT);"
+      },
+      "python": "dim_pin({pin}, {level})",
+      "help": "Switches the pin on and off very fast, so that it is on for this share of the time."
+    },
+    {
+      "id": "pin-on",
+      "text": "pin {pin} is on",
+      "category": "pins",
+      "shape": "value",
+      "gives": "boolean",
+      "inputs": { "pin": { "type": "pin", "needs": "input" } },
+      "arduino": { "code": "digitalRead({pin}) == HIGH", "setup": "pinMode({pin}, INPUT);" },
+      "python": "read_pin({pin})"
+    },
+    {
+      "id": "pin-measure",
+      "text": "measure pin {pin}",
+      "category": "pins",
+      "shape": "value",
+      "gives": "whole",
+      "inputs": { "pin": { "type": "pin", "needs": "analog" } },
+      "arduino": "analogRead({pin})",
+      "python": "measure_pin({pin})",
+      "help": "Measures the voltage on a pin. No voltage gives 0. Full voltage gives 1023 on an Arduino Uno and 4095 on an ESP32."
+    }
+  ]
+}

@@ -1,0 +1,486 @@
+{
+  "$schema": "../../docs/pack.schema.json",
+  "format": 1,
+  "id": "rover",
+  "name": "Rover",
+  "version": "1.0.0",
+  "author": "Island Machines",
+  "about": "A two-wheel robot with an Arduino Uno. It sees walls and lines. Drive it in the simulator, or build your own from kit parts.",
+  "license": "MIT",
+  "categories": [
+    {
+      "id": "drive",
+      "name": "Rover",
+      "colour": "red"
+    }
+  ],
+  "boards": [
+    {
+      "id": "rover",
+      "name": "Rover",
+      "maker": "Island Machines",
+      "kind": "robot",
+      "about": "A two-wheel robot with an Arduino Uno, a distance sensor in front and two line sensors below. Easy to build from a kit.",
+      "picture": "rover.webp",
+      "looks": {
+        "size": [68.6, 53.4],
+        "shapes": [
+          {
+            "at": [13.6, 7.9],
+            "size": [3.2, 3.2],
+            "round": true
+          },
+          {
+            "at": [64.4, 15.4],
+            "size": [3.2, 3.2],
+            "round": true
+          },
+          {
+            "at": [64.4, 36.4],
+            "size": [3.2, 3.2],
+            "round": true
+          },
+          {
+            "at": [12.4, 40.4],
+            "size": [3.2, 3.2],
+            "round": true
+          },
+          {
+            "at": [-6.3, 14],
+            "size": [15.5, 12]
+          },
+          {
+            "at": [-1.8, 34],
+            "size": [13.5, 9]
+          },
+          {
+            "at": [27, 32.5],
+            "size": [35.5, 8.5],
+            "text": "ATmega328P"
+          },
+          {
+            "at": [18.5, 17.5],
+            "size": [6.5, 6.5]
+          },
+          {
+            "at": [48, 19],
+            "size": [9, 6]
+          }
+        ]
+      },
+      "language": "arduino",
+      "arduino": {
+        "fqbn": "arduino:avr:uno"
+      },
+      "chip": "atmega328p",
+      "volts": 5,
+      "analogMax": 1023,
+      "pins": {
+        "top": [
+          "AREF power",
+          "GND power",
+          "13",
+          "12",
+          "11 pwm",
+          "10 pwm",
+          "9 pwm",
+          "8",
+          "7",
+          "6 pwm",
+          "5 pwm",
+          "4",
+          "3 pwm",
+          "2",
+          "1 serial careful",
+          "0 serial careful"
+        ],
+        "bottom": [
+          "RESET power",
+          "3V3 power",
+          "5V power",
+          "GND power",
+          "GND power",
+          "VIN power",
+          "A0 analog",
+          "A1 analog",
+          "A2 analog",
+          "A3 analog",
+          "A4 analog sda",
+          "A5 analog scl"
+        ]
+      },
+      "parts": [
+        {
+          "id": "left_motor",
+          "part": "parts/motor",
+          "name": "Left motor",
+          "pins": {
+            "in1": "5",
+            "in2": "6"
+          }
+        },
+        {
+          "id": "right_motor",
+          "part": "parts/motor",
+          "name": "Right motor",
+          "pins": {
+            "in1": "9",
+            "in2": "10"
+          }
+        },
+        {
+          "id": "eyes",
+          "part": "parts/distance-sensor",
+          "name": "Eyes",
+          "pins": {
+            "trig": "7",
+            "echo": "8"
+          }
+        },
+        {
+          "id": "left_line",
+          "part": "parts/line-sensor",
+          "name": "Left line sensor",
+          "pins": {
+            "pin": "2"
+          }
+        },
+        {
+          "id": "right_line",
+          "part": "parts/line-sensor",
+          "name": "Right line sensor",
+          "pins": {
+            "pin": "4"
+          }
+        },
+        {
+          "id": "horn",
+          "part": "parts/buzzer",
+          "name": "Horn",
+          "pins": {
+            "pin": "12"
+          }
+        },
+        {
+          "id": "headlight",
+          "part": "parts/led",
+          "name": "Headlight",
+          "pins": {
+            "pin": "3"
+          }
+        }
+      ],
+      "robot": {
+        "model": "rover.xml"
+      }
+    }
+  ],
+  "blocks": [
+    {
+      "id": "drive",
+      "text": "drive {direction} at {speed} %",
+      "category": "drive",
+      "boards": ["rover"],
+      "inputs": {
+        "direction": {
+          "type": "choice",
+          "options": [
+            {
+              "text": "forward",
+              "value": ""
+            },
+            {
+              "text": "back",
+              "value": "-"
+            }
+          ]
+        },
+        "speed": {
+          "type": "number",
+          "default": 50
+        }
+      },
+      "arduino": {
+        "code": "drive({direction}{speed}, {direction}{speed});",
+        "functions": [
+          "void drive(float left, float right) {\n  runMotor(left_motor_in1, left_motor_in2, left);\n  runMotor(right_motor_in1, right_motor_in2, right);\n}"
+        ]
+      },
+      "python": {
+        "code": "drive({direction}{speed}, {direction}{speed})",
+        "functions": ["def drive(left, right):\n    left_motor.run(left)\n    right_motor.run(right)"]
+      },
+      "help": "The Rover starts to drive and the program goes on at once. It keeps driving until another block changes that."
+    },
+    {
+      "id": "steer",
+      "text": "drive with left wheel {left} % right wheel {right} %",
+      "category": "drive",
+      "boards": ["rover"],
+      "inputs": {
+        "left": {
+          "type": "number",
+          "default": 50
+        },
+        "right": {
+          "type": "number",
+          "default": 30
+        }
+      },
+      "arduino": {
+        "code": "drive({left}, {right});",
+        "functions": [
+          "void drive(float left, float right) {\n  runMotor(left_motor_in1, left_motor_in2, left);\n  runMotor(right_motor_in1, right_motor_in2, right);\n}"
+        ]
+      },
+      "python": {
+        "code": "drive({left}, {right})",
+        "functions": ["def drive(left, right):\n    left_motor.run(left)\n    right_motor.run(right)"]
+      },
+      "help": "The Rover curves towards the slower wheel. One wheel forward and one back turns it on the spot."
+    },
+    {
+      "id": "stop",
+      "text": "stop driving",
+      "category": "drive",
+      "boards": ["rover"],
+      "arduino": {
+        "code": "drive(0, 0);",
+        "functions": [
+          "void drive(float left, float right) {\n  runMotor(left_motor_in1, left_motor_in2, left);\n  runMotor(right_motor_in1, right_motor_in2, right);\n}"
+        ]
+      },
+      "python": {
+        "code": "drive(0, 0)",
+        "functions": ["def drive(left, right):\n    left_motor.run(left)\n    right_motor.run(right)"]
+      }
+    },
+    {
+      "id": "go",
+      "text": "go {direction} {distance} cm",
+      "category": "drive",
+      "boards": ["rover"],
+      "inputs": {
+        "direction": {
+          "type": "choice",
+          "options": [
+            {
+              "text": "forward",
+              "value": ""
+            },
+            {
+              "text": "back",
+              "value": "-"
+            }
+          ]
+        },
+        "distance": {
+          "type": "number",
+          "default": 30
+        }
+      },
+      "arduino": {
+        "code": "go({direction}{distance});",
+        "declare": "// What the Rover does in one second at half speed\nfloat CM_PER_SECOND = 23;\nfloat DEGREES_PER_SECOND = 190;",
+        "functions": [
+          "void drive(float left, float right) {\n  runMotor(left_motor_in1, left_motor_in2, left);\n  runMotor(right_motor_in1, right_motor_in2, right);\n}",
+          "void go(float cm) {\n  drive(cm > 0 ? 50 : -50, cm > 0 ? 50 : -50);\n  delay(fabs(cm) / CM_PER_SECOND * 1000);\n  drive(0, 0);\n  delay(200);\n}"
+        ]
+      },
+      "python": {
+        "code": "go({direction}{distance})",
+        "declare": "# What the Rover does in one second at half speed\nCM_PER_SECOND = 23\nDEGREES_PER_SECOND = 190",
+        "functions": [
+          "def drive(left, right):\n    left_motor.run(left)\n    right_motor.run(right)",
+          "def go(cm):\n    speed = 50 if cm > 0 else -50\n    drive(speed, speed)\n    wait(abs(cm) / CM_PER_SECOND)\n    drive(0, 0)\n    wait(0.2)"
+        ]
+      },
+      "help": "The Rover has no wheel counters, so it measures the way by time. Tell it how fast your real Rover is with the block “my Rover drives … in a second”."
+    },
+    {
+      "id": "turn",
+      "text": "turn {direction} {degrees}°",
+      "category": "drive",
+      "boards": ["rover"],
+      "inputs": {
+        "direction": {
+          "type": "choice",
+          "options": [
+            {
+              "text": "left",
+              "value": "-"
+            },
+            {
+              "text": "right",
+              "value": ""
+            }
+          ]
+        },
+        "degrees": {
+          "type": "number",
+          "default": 90
+        }
+      },
+      "arduino": {
+        "code": "turn({direction}{degrees});",
+        "declare": "// What the Rover does in one second at half speed\nfloat CM_PER_SECOND = 23;\nfloat DEGREES_PER_SECOND = 190;",
+        "functions": [
+          "void drive(float left, float right) {\n  runMotor(left_motor_in1, left_motor_in2, left);\n  runMotor(right_motor_in1, right_motor_in2, right);\n}",
+          "void turn(float degrees) {\n  drive(degrees > 0 ? 50 : -50, degrees > 0 ? -50 : 50);\n  delay(fabs(degrees) / DEGREES_PER_SECOND * 1000);\n  drive(0, 0);\n  delay(200);\n}"
+        ]
+      },
+      "python": {
+        "code": "turn({direction}{degrees})",
+        "declare": "# What the Rover does in one second at half speed\nCM_PER_SECOND = 23\nDEGREES_PER_SECOND = 190",
+        "functions": [
+          "def drive(left, right):\n    left_motor.run(left)\n    right_motor.run(right)",
+          "def turn(degrees):\n    speed = 50 if degrees > 0 else -50\n    drive(speed, -speed)\n    wait(abs(degrees) / DEGREES_PER_SECOND)\n    drive(0, 0)\n    wait(0.2)"
+        ]
+      },
+      "help": "Turns on the spot, then stops. It measures by time. Tell it how fast your real Rover is with the block “my Rover drives … in a second”."
+    },
+    {
+      "id": "tune",
+      "text": "my Rover drives {cm} cm and turns {degrees}° in a second",
+      "category": "drive",
+      "boards": ["rover"],
+      "inputs": {
+        "cm": {
+          "type": "number",
+          "default": 23
+        },
+        "degrees": {
+          "type": "number",
+          "default": 190
+        }
+      },
+      "arduino": {
+        "code": "tune({cm}, {degrees});",
+        "declare": "// What the Rover does in one second at half speed\nfloat CM_PER_SECOND = 23;\nfloat DEGREES_PER_SECOND = 190;",
+        "functions": [
+          "void tune(float cm, float degrees) {\n  CM_PER_SECOND = max(1, cm);\n  DEGREES_PER_SECOND = max(1, degrees);\n}"
+        ]
+      },
+      "python": {
+        "code": "tune({cm}, {degrees})",
+        "declare": "# What the Rover does in one second at half speed\nCM_PER_SECOND = 23\nDEGREES_PER_SECOND = 190",
+        "functions": [
+          "def tune(cm, degrees):\n    global CM_PER_SECOND, DEGREES_PER_SECOND\n    CM_PER_SECOND = max(1, cm)\n    DEGREES_PER_SECOND = max(1, degrees)"
+        ]
+      },
+      "help": "For a real Rover, at the start of the program. Let it go 100 cm and measure. If it came 80 cm far, the first number is 23 × 80 ÷ 100. Do the same with a turn of 360°."
+    }
+  ],
+  "worlds": [
+    {
+      "id": "open-floor",
+      "name": "Open floor"
+    },
+    {
+      "id": "room",
+      "name": "Room",
+      "boxes": [
+        {
+          "at": [1.2, 0],
+          "size": [0.04, 2.4, 0.2]
+        },
+        {
+          "at": [-1.2, 0],
+          "size": [0.04, 2.4, 0.2]
+        },
+        {
+          "at": [0, 1.2],
+          "size": [2.44, 0.04, 0.2]
+        },
+        {
+          "at": [0, -1.2],
+          "size": [2.44, 0.04, 0.2]
+        },
+        {
+          "at": [0.55, 0.6],
+          "size": [0.24, 0.24, 0.2],
+          "turn": 20
+        },
+        {
+          "at": [-0.6, -0.55],
+          "size": [0.24, 0.24, 0.2],
+          "turn": 40
+        },
+        {
+          "at": [0.5, -0.6],
+          "size": [0.08, 0.08, 0.08],
+          "loose": true
+        },
+        {
+          "at": [-0.5, 0.6],
+          "size": [0.08, 0.08, 0.08],
+          "loose": true
+        }
+      ]
+    },
+    {
+      "id": "track",
+      "name": "Line track",
+      "start": [0, -0.6, 0],
+      "line": [
+        [-0.5, -0.6],
+        [0.5, -0.6],
+        [0.67, -0.57],
+        [0.82, -0.48],
+        [0.92, -0.33],
+        [0.95, -0.15],
+        [0.9, 0.02],
+        [0.77, 0.14],
+        [0.6, 0.2],
+        [0.35, 0.22],
+        [0.15, 0.3],
+        [0, 0.45],
+        [-0.17, 0.57],
+        [-0.4, 0.62],
+        [-0.63, 0.57],
+        [-0.82, 0.43],
+        [-0.93, 0.22],
+        [-0.96, 0],
+        [-0.93, -0.22],
+        [-0.83, -0.42],
+        [-0.68, -0.55],
+        [-0.5, -0.6]
+      ]
+    },
+    {
+      "id": "maze",
+      "name": "Maze",
+      "start": [-0.9, -0.9, 0],
+      "boxes": [
+        {
+          "at": [1.2, 0],
+          "size": [0.04, 2.4, 0.2]
+        },
+        {
+          "at": [-1.2, 0],
+          "size": [0.04, 2.4, 0.2]
+        },
+        {
+          "at": [0, 1.2],
+          "size": [2.44, 0.04, 0.2]
+        },
+        {
+          "at": [0, -1.2],
+          "size": [2.44, 0.04, 0.2]
+        },
+        {
+          "at": [-0.3, -0.6],
+          "size": [1.8, 0.04, 0.2]
+        },
+        {
+          "at": [0.3, 0],
+          "size": [1.8, 0.04, 0.2]
+        },
+        {
+          "at": [-0.3, 0.6],
+          "size": [1.8, 0.04, 0.2]
+        }
+      ]
+    }
+  ]
+}

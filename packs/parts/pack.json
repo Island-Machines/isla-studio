@@ -1,0 +1,506 @@
+{
+  "$schema": "../../docs/pack.schema.json",
+  "format": 1,
+  "id": "parts",
+  "name": "Common parts",
+  "version": "1.0.0",
+  "author": "Island Machines",
+  "about": "Lights, sound, motors and sensors that come in almost every starter kit.",
+  "license": "MIT",
+  "categories": [
+    { "id": "lights", "name": "Lights and sound", "colour": "red" },
+    { "id": "motors", "name": "Motors", "colour": "red" },
+    { "id": "sensors", "name": "Sensors", "colour": "yellow" }
+  ],
+  "parts": [
+    {
+      "id": "led",
+      "name": "LED",
+      "kind": "light",
+      "wiring": "Long leg to the pin through a 220 ohm resistor, short leg to GND.",
+      "weakWiring": "This pin is too weak for an LED, so a 2N3904 transistor switches it. Flat side towards you: left leg to GND, middle leg through a 6.8 kilo-ohm resistor to the pin, right leg to the short leg of the LED. The long leg of the LED goes through a 220 ohm resistor to 5V.",
+      "pins": { "pin": { "name": "Pin", "likes": "pwm" } },
+      "arduino": { "declare": "const int {id} = {pin};", "setup": "pinMode({id}, OUTPUT);" },
+      "python": { "declare": "{id} = LED({pin})" }
+    },
+    {
+      "id": "rgb-led",
+      "name": "Color LED",
+      "kind": "rgb",
+      "about": "Three small lights in one: red, green and blue. Mixed together they make any color.",
+      "wiring": "Longest leg to GND. The other three legs to their pins, each through a 220 ohm resistor.",
+      "weakWiring": "These pins are too weak for an LED, so three 2N3904 transistors switch it. Take a color LED whose longest leg is plus (common anode), and connect that leg to 5V. Each other leg goes through a 220 ohm resistor to the right leg of its transistor. Flat side towards you: left leg to GND, middle leg through a 6.8 kilo-ohm resistor to the pin.",
+      "pins": {
+        "red": { "name": "Red", "needs": "pwm" },
+        "green": { "name": "Green", "needs": "pwm" },
+        "blue": { "name": "Blue", "needs": "pwm" }
+      },
+      "arduino": {
+        "declare": "const int {id}_red = {red};\nconst int {id}_green = {green};\nconst int {id}_blue = {blue};",
+        "setup": "pinMode({id}_red, OUTPUT);\npinMode({id}_green, OUTPUT);\npinMode({id}_blue, OUTPUT);"
+      },
+      "python": { "declare": "{id} = ColorLED({red}, {green}, {blue})" }
+    },
+    {
+      "id": "buzzer",
+      "name": "Buzzer",
+      "kind": "sound",
+      "about": "A passive buzzer or a small speaker. It plays the tone you ask for.",
+      "wiring": "Plus to the pin, minus to GND.",
+      "weakWiring": "This pin is too weak for a buzzer, so a 2N3904 transistor switches it. Flat side towards you: left leg to GND, middle leg through a 6.8 kilo-ohm resistor to the pin, right leg to the minus of the buzzer. Plus of the buzzer to 5V, and a 1 kilo-ohm resistor between its plus and minus.",
+      "pins": { "pin": { "name": "Pin" } },
+      "unit": "Hz",
+      "arduino": { "declare": "const int {id} = {pin};", "setup": "pinMode({id}, OUTPUT);" },
+      "python": { "declare": "{id} = Buzzer({pin})" }
+    },
+    {
+      "id": "servo",
+      "name": "Servo",
+      "kind": "servo",
+      "about": "A motor that turns to an angle and holds it.",
+      "wiring": "Orange or yellow to the pin, red to 5V, brown or black to GND. More than one servo needs its own power supply.",
+      "pins": { "pin": { "name": "Signal", "needs": "pwm" } },
+      "unit": "°",
+      "min": 0,
+      "max": 180,
+      "start": 90,
+      "arduino": {
+        "include": ["Servo.h"],
+        "library": ["Servo"],
+        "declare": "Servo {id};",
+        "setup": "{id}.attach({pin});"
+      },
+      "python": { "declare": "{id} = Servo({pin})" }
+    },
+    {
+      "id": "motor",
+      "name": "Motor",
+      "kind": "motor",
+      "about": "A motor with a driver board such as the DRV8833, L9110S, TB6612 or L298N.",
+      "wiring": "The two pins go to the IN1 and IN2 inputs of the driver. The motor and its battery connect to the driver, never to the board. Join all grounds.",
+      "weakWiring": "Take a driver whose inputs need hardly any current, such as an L298N, TB6612 or DRV8833. The two pins go to its IN1 and IN2 inputs. The motor and its battery connect to the driver, never to the board. Join all grounds.",
+      "pins": { "in1": { "name": "IN1", "needs": "pwm" }, "in2": { "name": "IN2", "needs": "pwm" } },
+      "unit": "%",
+      "min": -100,
+      "max": 100,
+      "arduino": {
+        "declare": "const int {id}_in1 = {in1};\nconst int {id}_in2 = {in2};",
+        "setup": "pinMode({id}_in1, OUTPUT);\npinMode({id}_in2, OUTPUT);",
+        "functions": [
+          "// Speed in percent: 100 is full speed forward, -100 is full speed back.\nvoid runMotor(int in1, int in2, float speed) {\n  int power = constrain(speed, -100, 100) * 2.55;\n  analogWrite(in1, power > 0 ? power : 0);\n  analogWrite(in2, power < 0 ? -power : 0);\n}"
+        ]
+      },
+      "python": { "declare": "{id} = Motor({in1}, {in2})" }
+    },
+    {
+      "id": "relay",
+      "name": "Relay",
+      "kind": "output",
+      "about": "A switch your program can press. For pumps, fans and other things with their own power.",
+      "wiring": "Signal to the pin, plus to 5V, minus to GND. Stay below 24 V. Mains voltage can kill.",
+      "weakWiring": "This pin is too weak for a relay, so a 2N3904 transistor switches it. Flat side towards you: left leg to GND, middle leg through a 6.8 kilo-ohm resistor to the pin, right leg to the signal of a relay board that switches on at low level. Its plus to 5V, minus to GND. Stay below 24 V. Mains voltage can kill.",
+      "pins": { "pin": { "name": "Signal" } },
+      "arduino": { "declare": "const int {id} = {pin};", "setup": "pinMode({id}, OUTPUT);" },
+      "python": { "declare": "{id} = Output({pin})" }
+    },
+    {
+      "id": "screen",
+      "name": "Text screen",
+      "kind": "screen",
+      "about": "An LCD with two lines of 16 letters and an I2C backpack.",
+      "wiring": "SDA to SDA, SCL to SCL, plus to 5V, minus to GND. On a 3.3 V board, SDA and SCL need a level shifter in between. If it stays blank, turn the small screw on its back.",
+      "pins": { "sda": { "name": "SDA", "needs": "sda" }, "scl": { "name": "SCL", "needs": "scl" } },
+      "arduino": {
+        "include": ["LiquidCrystal_I2C.h"],
+        "library": ["LiquidCrystal I2C"],
+        "declare": "LiquidCrystal_I2C {id}(0x27, 16, 2);",
+        "setup": "{id}.init();\n{id}.backlight();",
+        "functions": [
+          "// Writes one line and clears what was there before.\nvoid showLine(LiquidCrystal_I2C &screen, int line, String text) {\n  while (text.length() < 16) text += ' ';\n  screen.setCursor(0, line);\n  screen.print(text.substring(0, 16));\n}"
+        ]
+      },
+      "python": { "declare": "{id} = Screen()" }
+    },
+    {
+      "id": "button",
+      "name": "Button",
+      "kind": "button",
+      "wiring": "One leg to the pin, the opposite leg to GND.",
+      "weakWiring": "One leg to the pin, the opposite leg to GND, and a 1.5 kilo-ohm resistor between the pin and 3V3.",
+      "pins": { "pin": { "name": "Pin" } },
+      "arduino": { "declare": "const int {id} = {pin};", "setup": "pinMode({id}, INPUT_PULLUP);" },
+      "python": { "declare": "{id} = Button({pin})" }
+    },
+    {
+      "id": "distance-sensor",
+      "name": "Distance sensor",
+      "kind": "distance",
+      "about": "An HC-SR04. It sends out a sound you cannot hear and times the echo.",
+      "wiring": "VCC to 5V, GND to GND, Trig and Echo to their pins. On a 3.3 V board, Echo needs a voltage divider: 1 kilo-ohm from Echo to the pin, and 2 kilo-ohm from the pin to GND.",
+      "pins": { "trig": { "name": "Trig" }, "echo": { "name": "Echo", "needs": "input" } },
+      "unit": "cm",
+      "min": 2,
+      "max": 400,
+      "start": 100,
+      "arduino": {
+        "declare": "const int {id}_trig = {trig};\nconst int {id}_echo = {echo};",
+        "setup": "pinMode({id}_trig, OUTPUT);\npinMode({id}_echo, INPUT);",
+        "functions": [
+          "// Distance in centimetres. Sound needs 58 microseconds for 1 cm there and back.\nfloat readDistance(int trig, int echo) {\n  digitalWrite(trig, LOW);\n  delayMicroseconds(2);\n  digitalWrite(trig, HIGH);\n  delayMicroseconds(10);\n  digitalWrite(trig, LOW);\n  unsigned long time = pulseIn(echo, HIGH, 30000);\n  return time == 0 ? 400 : time / 58.0;\n}"
+        ]
+      },
+      "python": { "declare": "{id} = DistanceSensor({trig}, {echo})" }
+    },
+    {
+      "id": "knob",
+      "name": "Knob",
+      "kind": "analog",
+      "about": "A potentiometer.",
+      "wiring": "Middle leg to the pin, one outer leg to the board's supply (5V or 3V3), the other to GND.",
+      "pins": { "pin": { "name": "Pin", "needs": "analog" } },
+      "unit": "%",
+      "min": 0,
+      "max": 100,
+      "start": 50,
+      "arduino": { "declare": "const int {id} = {pin};" },
+      "python": { "declare": "{id} = AnalogSensor({pin}, 0, 100)" }
+    },
+    {
+      "id": "light-sensor",
+      "name": "Light sensor",
+      "kind": "analog",
+      "about": "A photoresistor. More light gives a higher number.",
+      "wiring": "One leg to the board's supply (5V or 3V3). The other leg to the pin, and from the pin a 10 kilo-ohm resistor to GND.",
+      "pins": { "pin": { "name": "Pin", "needs": "analog" } },
+      "unit": "%",
+      "min": 0,
+      "max": 100,
+      "start": 60,
+      "arduino": { "declare": "const int {id} = {pin};" },
+      "python": { "declare": "{id} = AnalogSensor({pin}, 0, 100)" }
+    },
+    {
+      "id": "temperature-sensor",
+      "name": "Temperature sensor",
+      "kind": "analog",
+      "about": "A TMP36.",
+      "wiring": "Flat side towards you: left leg to the board's supply (5V or 3V3), middle leg to the pin, right leg to GND.",
+      "pins": { "pin": { "name": "Pin", "needs": "analog" } },
+      "unit": "°C",
+      "min": -40,
+      "max": 125,
+      "start": 22,
+      "volts": [0.1, 1.75],
+      "arduino": { "declare": "const int {id} = {pin};" },
+      "python": { "declare": "{id} = AnalogSensor({pin}, -40, 125, volts=(0.1, 1.75))" }
+    },
+    {
+      "id": "motion-sensor",
+      "name": "Motion sensor",
+      "kind": "digital",
+      "about": "A PIR sensor. It notices people and animals that move.",
+      "wiring": "VCC to 5V, GND to GND, OUT to the pin.",
+      "pins": { "pin": { "name": "OUT", "needs": "input" } },
+      "arduino": { "declare": "const int {id} = {pin};", "setup": "pinMode({id}, INPUT);" },
+      "python": { "declare": "{id} = DigitalSensor({pin})" }
+    },
+    {
+      "id": "line-sensor",
+      "name": "Line sensor",
+      "kind": "digital",
+      "about": "A TCRT5000 board. It sees whether the floor below it is dark.",
+      "wiring": "VCC to the board's supply (5V or 3V3), GND to GND, DO to the pin. Turn the small screw until the light on it changes over the line.",
+      "weakWiring": "VCC to 3V3, GND to GND, DO to the pin, and a 1.5 kilo-ohm resistor between the pin and 3V3. Turn the small screw until the light on it changes over the line.",
+      "pins": { "pin": { "name": "DO", "needs": "input" } },
+      "arduino": { "declare": "const int {id} = {pin};", "setup": "pinMode({id}, INPUT);" },
+      "python": { "declare": "{id} = DigitalSensor({pin})" }
+    }
+  ],
+  "blocks": [
+    {
+      "id": "led-turn",
+      "text": "turn {led} {state}",
+      "category": "lights",
+      "inputs": {
+        "led": { "type": "part", "part": "led" },
+        "state": {
+          "type": "choice",
+          "options": [
+            { "text": "on", "value": "HIGH", "python": "on" },
+            { "text": "off", "value": "LOW", "python": "off" }
+          ]
+        }
+      },
+      "arduino": "digitalWrite({led}, {state});",
+      "python": "{led}.{state}()"
+    },
+    {
+      "id": "led-dim",
+      "text": "set {led} to {brightness} % brightness",
+      "category": "lights",
+      "inputs": {
+        "led": { "type": "part", "part": "led", "needs": "pwm" },
+        "brightness": { "type": "number", "default": 50 }
+      },
+      "arduino": "analogWrite({led}, map({brightness}, 0, 100, 0, 255));",
+      "python": "{led}.dim({brightness})"
+    },
+    {
+      "id": "led-toggle",
+      "text": "switch {led} over",
+      "category": "lights",
+      "inputs": { "led": { "type": "part", "part": "led" } },
+      "arduino": "digitalWrite({led}, !digitalRead({led}));",
+      "python": "{led}.toggle()",
+      "help": "Turns the LED on when it is off, and off when it is on."
+    },
+    {
+      "id": "rgb-set",
+      "text": "set {light} to {color}",
+      "category": "lights",
+      "inputs": {
+        "light": { "type": "part", "part": "rgb-led" },
+        "color": {
+          "type": "choice",
+          "options": [
+            { "text": "red", "value": "255, 0, 0", "python": "100, 0, 0" },
+            { "text": "orange", "value": "255, 80, 0", "python": "100, 31, 0" },
+            { "text": "yellow", "value": "255, 200, 0", "python": "100, 78, 0" },
+            { "text": "green", "value": "0, 255, 0", "python": "0, 100, 0" },
+            { "text": "blue", "value": "0, 0, 255", "python": "0, 0, 100" },
+            { "text": "purple", "value": "160, 0, 255", "python": "63, 0, 100" },
+            { "text": "white", "value": "255, 255, 255", "python": "100, 100, 100" },
+            { "text": "off", "value": "0, 0, 0", "python": "0, 0, 0" }
+          ]
+        }
+      },
+      "arduino": {
+        "code": "setColor({light}_red, {light}_green, {light}_blue, {color});",
+        "functions": [
+          "void setColor(int redPin, int greenPin, int bluePin, int red, int green, int blue) {\n  analogWrite(redPin, red);\n  analogWrite(greenPin, green);\n  analogWrite(bluePin, blue);\n}"
+        ]
+      },
+      "python": "{light}.color({color})"
+    },
+    {
+      "id": "rgb-mix",
+      "text": "set {light} to red {red} % green {green} % blue {blue} %",
+      "category": "lights",
+      "inputs": {
+        "light": { "type": "part", "part": "rgb-led" },
+        "red": { "type": "number", "default": 100 },
+        "green": { "type": "number", "default": 50 },
+        "blue": { "type": "number", "default": 0 }
+      },
+      "arduino": {
+        "code": "setColor({light}_red, {light}_green, {light}_blue, map({red}, 0, 100, 0, 255), map({green}, 0, 100, 0, 255), map({blue}, 0, 100, 0, 255));",
+        "functions": [
+          "void setColor(int redPin, int greenPin, int bluePin, int red, int green, int blue) {\n  analogWrite(redPin, red);\n  analogWrite(greenPin, green);\n  analogWrite(bluePin, blue);\n}"
+        ]
+      },
+      "python": "{light}.color({red}, {green}, {blue})"
+    },
+    {
+      "id": "buzzer-note",
+      "text": "play {note} on {buzzer} for {seconds} seconds",
+      "category": "lights",
+      "inputs": {
+        "note": {
+          "type": "choice",
+          "options": [
+            { "text": "C4", "value": "262" },
+            { "text": "D4", "value": "294" },
+            { "text": "E4", "value": "330" },
+            { "text": "F4", "value": "349" },
+            { "text": "G4", "value": "392" },
+            { "text": "A4", "value": "440" },
+            { "text": "B4", "value": "494" },
+            { "text": "C5", "value": "523" },
+            { "text": "D5", "value": "587" },
+            { "text": "E5", "value": "659" },
+            { "text": "F5", "value": "698" },
+            { "text": "G5", "value": "784" },
+            { "text": "A5", "value": "880" }
+          ]
+        },
+        "buzzer": { "type": "part", "part": "buzzer" },
+        "seconds": { "type": "number", "default": 0.5 }
+      },
+      "arduino": {
+        "code": "playTone({buzzer}, {note}, {seconds:long} * 1000);",
+        "functions": [
+          "void playTone(int pin, int pitch, unsigned long milliseconds) {\n  tone(pin, pitch);\n  delay(milliseconds);\n  noTone(pin);\n}"
+        ]
+      },
+      "python": "{buzzer}.play({note}, {seconds})"
+    },
+    {
+      "id": "buzzer-tone",
+      "text": "start a {pitch} Hz tone on {buzzer}",
+      "category": "lights",
+      "inputs": {
+        "pitch": { "type": "number", "default": 440 },
+        "buzzer": { "type": "part", "part": "buzzer" }
+      },
+      "arduino": "tone({buzzer}, {pitch});",
+      "python": "{buzzer}.start({pitch})",
+      "help": "The tone goes on until another block stops it."
+    },
+    {
+      "id": "buzzer-stop",
+      "text": "stop the sound on {buzzer}",
+      "category": "lights",
+      "inputs": { "buzzer": { "type": "part", "part": "buzzer" } },
+      "arduino": "noTone({buzzer});",
+      "python": "{buzzer}.stop()"
+    },
+    {
+      "id": "screen-show",
+      "text": "show {words} on line {line} of {screen}",
+      "category": "lights",
+      "inputs": {
+        "words": { "type": "any", "default": "Hello!" },
+        "line": {
+          "type": "choice",
+          "options": [
+            { "text": "1", "value": "0", "python": "1" },
+            { "text": "2", "value": "1", "python": "2" }
+          ]
+        },
+        "screen": { "type": "part", "part": "screen" }
+      },
+      "arduino": "showLine({screen}, {line}, {words:text});",
+      "python": "{screen}.show({line}, {words})"
+    },
+    {
+      "id": "servo-turn",
+      "text": "turn {servo} to {angle}°",
+      "category": "motors",
+      "inputs": {
+        "servo": { "type": "part", "part": "servo" },
+        "angle": { "type": "number", "default": 90 }
+      },
+      "arduino": "{servo}.write({angle});",
+      "python": "{servo}.turn({angle})",
+      "help": "The servo starts to turn and the program goes on at once. Add a wait block to give it time to arrive."
+    },
+    {
+      "id": "motor-run",
+      "text": "run {motor} at {speed} %",
+      "category": "motors",
+      "inputs": {
+        "motor": { "type": "part", "part": "motor" },
+        "speed": { "type": "number", "default": 50 }
+      },
+      "arduino": "runMotor({motor}_in1, {motor}_in2, {speed});",
+      "python": "{motor}.run({speed})",
+      "help": "100 is full speed. A number below zero turns it the other way."
+    },
+    {
+      "id": "motor-stop",
+      "text": "stop {motor}",
+      "category": "motors",
+      "inputs": { "motor": { "type": "part", "part": "motor" } },
+      "arduino": "runMotor({motor}_in1, {motor}_in2, 0);",
+      "python": "{motor}.stop()"
+    },
+    {
+      "id": "relay-turn",
+      "text": "turn {relay} {state}",
+      "category": "motors",
+      "inputs": {
+        "relay": { "type": "part", "part": "relay" },
+        "state": {
+          "type": "choice",
+          "options": [
+            { "text": "on", "value": "HIGH", "python": "on" },
+            { "text": "off", "value": "LOW", "python": "off" }
+          ]
+        }
+      },
+      "arduino": "digitalWrite({relay}, {state});",
+      "python": "{relay}.{state}()"
+    },
+    {
+      "id": "button-pressed",
+      "text": "{button} is pressed",
+      "category": "sensors",
+      "shape": "value",
+      "gives": "boolean",
+      "inputs": { "button": { "type": "part", "part": "button" } },
+      "arduino": "digitalRead({button}) == LOW",
+      "python": "{button}.pressed"
+    },
+    {
+      "id": "distance",
+      "text": "distance from {sensor} in cm",
+      "category": "sensors",
+      "shape": "value",
+      "gives": "number",
+      "inputs": { "sensor": { "type": "part", "part": "distance-sensor" } },
+      "arduino": "readDistance({sensor}_trig, {sensor}_echo)",
+      "python": "{sensor}.distance"
+    },
+    {
+      "id": "knob-read",
+      "text": "position of {knob} in %",
+      "category": "sensors",
+      "shape": "value",
+      "gives": "number",
+      "inputs": { "knob": { "type": "part", "part": "knob" } },
+      "arduino": {
+        "code": "readPercent({knob})",
+        "functions": ["float readPercent(int pin) {\n  return analogRead(pin) * 100.0 / {steps};\n}"]
+      },
+      "python": "{knob}.value"
+    },
+    {
+      "id": "light-read",
+      "text": "light on {sensor} in %",
+      "category": "sensors",
+      "shape": "value",
+      "gives": "number",
+      "inputs": { "sensor": { "type": "part", "part": "light-sensor" } },
+      "arduino": {
+        "code": "readPercent({sensor})",
+        "functions": ["float readPercent(int pin) {\n  return analogRead(pin) * 100.0 / {steps};\n}"]
+      },
+      "python": "{sensor}.value"
+    },
+    {
+      "id": "temperature-read",
+      "text": "temperature on {sensor} in °C",
+      "category": "sensors",
+      "shape": "value",
+      "gives": "number",
+      "inputs": { "sensor": { "type": "part", "part": "temperature-sensor" } },
+      "arduino": {
+        "code": "readTemperature({sensor})",
+        "functions": [
+          "// The TMP36 gives 0.5 V at 0 °C and 0.01 V more for every degree.\nfloat readTemperature(int pin) {\n  float volts = analogRead(pin) * {volts} / {steps}.0;\n  return (volts - 0.5) * 100;\n}"
+        ]
+      },
+      "python": "{sensor}.value"
+    },
+    {
+      "id": "motion-seen",
+      "text": "{sensor} sees motion",
+      "category": "sensors",
+      "shape": "value",
+      "gives": "boolean",
+      "inputs": { "sensor": { "type": "part", "part": "motion-sensor" } },
+      "arduino": "digitalRead({sensor}) == HIGH",
+      "python": "{sensor}.on"
+    },
+    {
+      "id": "line-seen",
+      "text": "{sensor} sees the line",
+      "category": "sensors",
+      "shape": "value",
+      "gives": "boolean",
+      "inputs": { "sensor": { "type": "part", "part": "line-sensor" } },
+      "arduino": "digitalRead({sensor}) == HIGH",
+      "python": "{sensor}.on"
+    }
+  ]
+}

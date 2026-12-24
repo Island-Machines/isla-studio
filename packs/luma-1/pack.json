@@ -1,0 +1,251 @@
+{
+  "$schema": "../../docs/pack.schema.json",
+  "format": 1,
+  "id": "luma-1",
+  "name": "Luma-1",
+  "version": "1.0.0",
+  "author": "Island Machines",
+  "about": "The walking robot of Island Machines, with the balance controller and the trained network of the real one.",
+  "license": "MIT",
+  "categories": [{ "id": "luma", "name": "Luma-1", "colour": "red" }],
+  "boards": [
+    {
+      "id": "luma-1",
+      "name": "Luma-1",
+      "maker": "Island Machines",
+      "kind": "robot",
+      "about": "An open-source humanoid, 95 cm tall, with 19 motors. Its computer is a Jetson Orin Nano, so programs are Python. Its arms move in the simulator only, for now.",
+      "picture": "luma-1.webp",
+      "looks": {
+        "size": [103, 90.5],
+        "header": true,
+        "shapes": [
+          { "at": [20, 33], "size": [62, 37] },
+          { "at": [26, 34], "size": [35, 35], "round": true },
+          { "at": [38.5, 46.5], "size": [10, 10], "round": true },
+          { "at": [2.4, 36.4], "size": [3.2, 3.2], "round": true },
+          { "at": [97.4, 36.4], "size": [3.2, 3.2], "round": true },
+          { "at": [2.4, 70.4], "size": [3.2, 3.2], "round": true },
+          { "at": [97.4, 70.4], "size": [3.2, 3.2], "round": true },
+          { "at": [5, 79], "size": [9, 14] },
+          { "at": [18, 83], "size": [9, 10] },
+          { "at": [32, 77], "size": [16, 16.5] },
+          { "at": [52, 77], "size": [16, 16.5] },
+          { "at": [74, 76], "size": [18, 17] }
+        ]
+      },
+      "language": "python",
+      "volts": 3.3,
+      "analogMax": 1,
+      "pins": {
+        "top": [
+          "2:5V power",
+          "4:5V power",
+          "6:GND power",
+          "8:TX power",
+          "10:RX power",
+          "12",
+          "14:GND power",
+          "16",
+          "18",
+          "20:GND power",
+          "22",
+          "24",
+          "26",
+          "28:SCL power",
+          "30:GND power",
+          "32 pwm",
+          "34:GND power",
+          "36",
+          "38",
+          "40"
+        ],
+        "bottom": [
+          "1:3V3 power",
+          "3 sda only",
+          "5 scl only",
+          "7",
+          "9:GND power",
+          "11",
+          "13",
+          "15 pwm",
+          "17:3V3 power",
+          "19",
+          "21",
+          "23",
+          "25:GND power",
+          "27:SDA power",
+          "29",
+          "31",
+          "33 pwm",
+          "35",
+          "37",
+          "39:GND power"
+        ]
+      },
+      "robot": { "model": "luma-1.xml", "visual": "luma-1.glb", "driver": "luma" }
+    }
+  ],
+  "blocks": [
+    {
+      "id": "walk",
+      "text": "walk {distance} cm",
+      "category": "luma",
+      "boards": ["luma-1"],
+      "inputs": {
+        "distance": { "type": "number", "default": 50 }
+      },
+      "python": "robot.walk({distance} / 100)",
+      "help": "Walks forward, stops, and goes on when both feet stand still. Luma-1 has only learned to walk forward."
+    },
+    {
+      "id": "turn",
+      "text": "turn {direction} {degrees}°",
+      "category": "luma",
+      "boards": ["luma-1"],
+      "inputs": {
+        "direction": {
+          "type": "choice",
+          "options": [
+            { "text": "left", "value": "\"left\"" },
+            { "text": "right", "value": "\"right\"" }
+          ]
+        },
+        "degrees": { "type": "number", "default": 90 }
+      },
+      "python": "robot.turn({direction}, {degrees})",
+      "help": "Turns with small steps. It creeps forward while it turns, about 60 cm in a quarter turn."
+    },
+    {
+      "id": "go",
+      "text": "keep walking at {speed} cm/s and turn right {turn}°/s",
+      "category": "luma",
+      "boards": ["luma-1"],
+      "inputs": {
+        "speed": { "type": "number", "default": 20 },
+        "turn": { "type": "number", "default": 0 }
+      },
+      "python": "robot.go({speed} / 100, {turn})",
+      "help": "Starts to walk and goes on with the program at once. It walks up to 30 cm a second and turns up to 22 degrees a second. A turn below zero goes left."
+    },
+    {
+      "id": "halt",
+      "text": "stop walking",
+      "category": "luma",
+      "boards": ["luma-1"],
+      "python": "robot.halt()",
+      "help": "Puts both feet down and stands."
+    },
+    {
+      "id": "arm",
+      "text": "move {side} {place}",
+      "category": "luma",
+      "boards": ["luma-1"],
+      "inputs": {
+        "side": {
+          "type": "choice",
+          "options": [
+            { "text": "left arm", "value": "\"left\"" },
+            { "text": "right arm", "value": "\"right\"" },
+            { "text": "both arms", "value": "\"both\"" }
+          ]
+        },
+        "place": {
+          "type": "choice",
+          "options": [
+            { "text": "up", "value": "\"up\"" },
+            { "text": "forward", "value": "\"forward\"" },
+            { "text": "to the side", "value": "\"out\"" },
+            { "text": "down", "value": "\"down\"" }
+          ]
+        }
+      },
+      "python": "robot.arm({side}, {place})",
+      "help": "Works in the simulator. The arms of the real Luma-1 cannot be moved from Studio yet."
+    },
+    {
+      "id": "wave",
+      "text": "wave with the {side} arm",
+      "category": "luma",
+      "boards": ["luma-1"],
+      "inputs": {
+        "side": {
+          "type": "choice",
+          "options": [
+            { "text": "right", "value": "\"right\"" },
+            { "text": "left", "value": "\"left\"" }
+          ]
+        }
+      },
+      "python": {
+        "code": "wave({side})",
+        "functions": [
+          "def wave(side):\n    robot.arm(side, \"up\")\n    for _ in range(3):\n        robot.move(side + \" elbow\", 40, 0.4)\n        robot.move(side + \" elbow\", -20, 0.4)\n    robot.arm(side, \"down\")"
+        ]
+      },
+      "help": "Works in the simulator. The arms of the real Luma-1 cannot be moved from Studio yet."
+    },
+    {
+      "id": "joint",
+      "text": "move {joint} to {angle}° in {seconds} seconds",
+      "category": "luma",
+      "boards": ["luma-1"],
+      "inputs": {
+        "joint": {
+          "type": "choice",
+          "options": [
+            { "text": "left shoulder pitch", "value": "\"left shoulder pitch\"" },
+            { "text": "left shoulder roll", "value": "\"left shoulder roll\"" },
+            { "text": "left shoulder yaw", "value": "\"left shoulder yaw\"" },
+            { "text": "left elbow", "value": "\"left elbow\"" },
+            { "text": "left wrist", "value": "\"left wrist\"" },
+            { "text": "right shoulder pitch", "value": "\"right shoulder pitch\"" },
+            { "text": "right shoulder roll", "value": "\"right shoulder roll\"" },
+            { "text": "right shoulder yaw", "value": "\"right shoulder yaw\"" },
+            { "text": "right elbow", "value": "\"right elbow\"" },
+            { "text": "right wrist", "value": "\"right wrist\"" }
+          ]
+        },
+        "angle": { "type": "number", "default": 45 },
+        "seconds": { "type": "number", "default": 0.5 }
+      },
+      "python": "robot.move({joint}, {angle}, {seconds})",
+      "help": "Moves one joint of an arm. It stops at the end of its range. Works in the simulator only."
+    },
+    {
+      "id": "angle",
+      "text": "angle of {joint}",
+      "category": "luma",
+      "shape": "value",
+      "gives": "number",
+      "boards": ["luma-1"],
+      "inputs": {
+        "joint": {
+          "type": "choice",
+          "options": [
+            { "text": "left shoulder pitch", "value": "\"left shoulder pitch\"" },
+            { "text": "left shoulder roll", "value": "\"left shoulder roll\"" },
+            { "text": "left shoulder yaw", "value": "\"left shoulder yaw\"" },
+            { "text": "left elbow", "value": "\"left elbow\"" },
+            { "text": "left wrist", "value": "\"left wrist\"" },
+            { "text": "right shoulder pitch", "value": "\"right shoulder pitch\"" },
+            { "text": "right shoulder roll", "value": "\"right shoulder roll\"" },
+            { "text": "right shoulder yaw", "value": "\"right shoulder yaw\"" },
+            { "text": "right elbow", "value": "\"right elbow\"" },
+            { "text": "right wrist", "value": "\"right wrist\"" }
+          ]
+        }
+      },
+      "python": "robot.angle({joint})"
+    },
+    {
+      "id": "fallen",
+      "text": "Luma-1 has fallen",
+      "category": "luma",
+      "shape": "value",
+      "gives": "boolean",
+      "boards": ["luma-1"],
+      "python": "robot.fallen"
+    }
+  ]
+}

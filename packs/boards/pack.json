@@ -1,0 +1,549 @@
+{
+  "$schema": "../../docs/pack.schema.json",
+  "format": 1,
+  "id": "boards",
+  "name": "Popular boards",
+  "version": "1.0.0",
+  "author": "Island Machines",
+  "about": "Arduino boards, ESP32, Raspberry Pi Pico, and computers such as the NVIDIA Jetson Orin Nano.",
+  "license": "MIT",
+  "boards": [
+    {
+      "id": "uno",
+      "name": "Arduino Uno",
+      "maker": "Arduino",
+      "about": "The board most people start with. The simulator runs its real machine code.",
+      "looks": {
+        "size": [68.6, 53.4],
+        "shapes": [
+          { "at": [13.6, 7.9], "size": [3.2, 3.2], "round": true },
+          { "at": [64.4, 15.4], "size": [3.2, 3.2], "round": true },
+          { "at": [64.4, 36.4], "size": [3.2, 3.2], "round": true },
+          { "at": [12.4, 40.4], "size": [3.2, 3.2], "round": true },
+          { "at": [-6.3, 14], "size": [15.5, 12] },
+          { "at": [-1.8, 34], "size": [13.5, 9] },
+          { "at": [27, 32.5], "size": [35.5, 8.5], "text": "ATmega328P" },
+          { "at": [18.5, 17.5], "size": [6.5, 6.5] },
+          { "at": [48, 19], "size": [9, 6] }
+        ]
+      },
+      "language": "arduino",
+      "arduino": { "fqbn": "arduino:avr:uno" },
+      "chip": "atmega328p",
+      "volts": 5,
+      "analogMax": 1023,
+      "pins": {
+        "top": [
+          "AREF power",
+          "GND power",
+          "13",
+          "12",
+          "11 pwm",
+          "10 pwm",
+          "9 pwm",
+          "8",
+          "7",
+          "6 pwm",
+          "5 pwm",
+          "4",
+          "3 pwm",
+          "2",
+          "1 serial careful",
+          "0 serial careful"
+        ],
+        "bottom": [
+          "RESET power",
+          "3V3 power",
+          "5V power",
+          "GND power",
+          "GND power",
+          "VIN power",
+          "A0 analog",
+          "A1 analog",
+          "A2 analog",
+          "A3 analog",
+          "A4 analog sda",
+          "A5 analog scl"
+        ]
+      },
+      "parts": [
+        {
+          "id": "board_led",
+          "part": "parts/led",
+          "name": "Board LED",
+          "pins": { "pin": "13" }
+        }
+      ]
+    },
+    {
+      "id": "nano",
+      "name": "Arduino Nano",
+      "maker": "Arduino",
+      "about": "An Uno in a small format, for a breadboard.",
+      "looks": {
+        "size": [45, 18],
+        "shapes": [
+          { "at": [-1.6, 5.2], "size": [8.5, 7.6] },
+          { "at": [17, 5.4], "size": [7.2, 7.2], "turn": 45 },
+          { "at": [30.5, 7], "size": [4, 4] }
+        ]
+      },
+      "language": "arduino",
+      "arduino": { "fqbn": "arduino:avr:nano" },
+      "chip": "atmega328p",
+      "volts": 5,
+      "analogMax": 1023,
+      "pins": {
+        "top": [
+          "12",
+          "11 pwm",
+          "10 pwm",
+          "9 pwm",
+          "8",
+          "7",
+          "6 pwm",
+          "5 pwm",
+          "4",
+          "3 pwm",
+          "2",
+          "GND power",
+          "RST power",
+          "0 serial careful",
+          "1 serial careful"
+        ],
+        "bottom": [
+          "13",
+          "3V3 power",
+          "AREF power",
+          "A0 analog",
+          "A1 analog",
+          "A2 analog",
+          "A3 analog",
+          "A4 analog sda",
+          "A5 analog scl",
+          "A6 analog input",
+          "A7 analog input",
+          "5V power",
+          "RST power",
+          "GND power",
+          "VIN power"
+        ]
+      },
+      "parts": [
+        {
+          "id": "board_led",
+          "part": "parts/led",
+          "name": "Board LED",
+          "pins": { "pin": "13" }
+        }
+      ]
+    },
+    {
+      "id": "mega",
+      "name": "Arduino Mega 2560",
+      "maker": "Arduino",
+      "about": "Many more pins and more memory, for big projects.",
+      "looks": {
+        "size": [101.5, 53.3],
+        "shapes": [
+          { "at": [13.6, 7.9], "size": [3.2, 3.2], "round": true },
+          { "at": [88.4, 7.9], "size": [3.2, 3.2], "round": true },
+          { "at": [95.4, 40.4], "size": [3.2, 3.2], "round": true },
+          { "at": [12.4, 40.4], "size": [3.2, 3.2], "round": true },
+          { "at": [-6.3, 14], "size": [15.5, 12] },
+          { "at": [-1.8, 34], "size": [13.5, 9] },
+          { "at": [43, 18.5], "size": [16.5, 16.5], "text": "ATmega2560" },
+          { "at": [18.5, 17.5], "size": [6.5, 6.5] },
+          { "at": [86, 20], "size": [7, 14] }
+        ]
+      },
+      "language": "arduino",
+      "arduino": { "fqbn": "arduino:avr:mega" },
+      "chip": "atmega2560",
+      "volts": 5,
+      "analogMax": 1023,
+      "pins": {
+        "top": [
+          "GND power",
+          "13 pwm",
+          "12 pwm",
+          "11 pwm",
+          "10 pwm",
+          "9 pwm",
+          "8 pwm",
+          "7 pwm",
+          "6 pwm",
+          "5 pwm",
+          "4 pwm",
+          "3 pwm",
+          "2 pwm",
+          "1 serial careful",
+          "0 serial careful",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18",
+          "19",
+          "20 sda",
+          "21 scl",
+          "22",
+          "23",
+          "24",
+          "25",
+          "26",
+          "27",
+          "28",
+          "29",
+          "30",
+          "31",
+          "32",
+          "33",
+          "34",
+          "35",
+          "36",
+          "37"
+        ],
+        "bottom": [
+          "RESET power",
+          "3V3 power",
+          "5V power",
+          "GND power",
+          "GND power",
+          "VIN power",
+          "A0 analog",
+          "A1 analog",
+          "A2 analog",
+          "A3 analog",
+          "A4 analog",
+          "A5 analog",
+          "A6 analog",
+          "A7 analog",
+          "A8 analog",
+          "A9 analog",
+          "A10 analog",
+          "A11 analog",
+          "A12 analog",
+          "A13 analog",
+          "A14 analog",
+          "A15 analog",
+          "38",
+          "39",
+          "40",
+          "41",
+          "42",
+          "43",
+          "44 pwm",
+          "45 pwm",
+          "46 pwm",
+          "47",
+          "48",
+          "49",
+          "50",
+          "51",
+          "52",
+          "53"
+        ]
+      },
+      "parts": [
+        {
+          "id": "board_led",
+          "part": "parts/led",
+          "name": "Board LED",
+          "pins": { "pin": "13" }
+        }
+      ]
+    },
+    {
+      "id": "esp32",
+      "name": "ESP32 DevKit",
+      "maker": "Espressif",
+      "about": "Fast, with Wi-Fi and Bluetooth. Works with 3.3 V.",
+      "looks": {
+        "size": [51.5, 28.3],
+        "shapes": [
+          { "at": [-1.2, 10.2], "size": [6.5, 7.8] },
+          { "at": [27, 5.8], "size": [18, 16.7], "text": "ESP32" },
+          { "at": [45, 5.8], "size": [6.5, 16.7] },
+          { "at": [8, 6.2], "size": [3.6, 3.6] },
+          { "at": [8, 18.6], "size": [3.6, 3.6] },
+          { "at": [14, 9.5], "size": [6, 6] }
+        ]
+      },
+      "language": "arduino",
+      "arduino": {
+        "fqbn": "esp32:esp32:esp32",
+        "url": "https://espressif.github.io/arduino-esp32/package_esp32_index.json",
+        "replace": {
+          "Servo.h": { "include": "ESP32Servo.h", "library": "ESP32Servo" }
+        }
+      },
+      "volts": 3.3,
+      "analogMax": 4095,
+      "pins": {
+        "top": [
+          "GND power",
+          "23 pwm",
+          "22 pwm scl",
+          "1 serial careful",
+          "3 serial careful",
+          "21 pwm sda",
+          "GND power",
+          "19 pwm",
+          "18 pwm",
+          "5 pwm careful",
+          "17 pwm",
+          "16 pwm",
+          "4 pwm",
+          "0 careful",
+          "2 pwm careful",
+          "15 pwm careful"
+        ],
+        "bottom": [
+          "3V3 power",
+          "EN power",
+          "36 analog input",
+          "39 analog input",
+          "34 analog input",
+          "35 analog input",
+          "32 analog pwm",
+          "33 analog pwm",
+          "25 pwm",
+          "26 pwm",
+          "27 pwm",
+          "14 pwm",
+          "12 careful",
+          "GND power",
+          "13 pwm",
+          "5V power"
+        ]
+      },
+      "parts": [
+        {
+          "id": "board_led",
+          "part": "parts/led",
+          "name": "Board LED",
+          "pins": { "pin": "2" }
+        }
+      ]
+    },
+    {
+      "id": "pico",
+      "name": "Raspberry Pi Pico",
+      "maker": "Raspberry Pi",
+      "about": "Small, cheap and quick. Works with 3.3 V. Hold BOOTSEL while you plug it in for the first upload.",
+      "looks": {
+        "size": [51, 21],
+        "shapes": [
+          { "at": [-1.4, 6.4], "size": [6, 8.2] },
+          { "at": [21.5, 6.8], "size": [7.2, 7.2], "text": "RP2040" },
+          { "at": [12.6, 5.2], "size": [4.6, 3.6] },
+          { "at": [12.8, 11.6], "size": [2, 2] },
+          { "at": [47.6, 4.0], "size": [2, 2], "round": true },
+          { "at": [47.6, 15.0], "size": [2, 2], "round": true },
+          { "at": [36, 8], "size": [5, 5] }
+        ]
+      },
+      "language": "arduino",
+      "arduino": {
+        "fqbn": "rp2040:rp2040:rpipico",
+        "url": "https://github.com/earlephilhower/arduino-pico/releases/download/global/package_rp2040_index.json"
+      },
+      "volts": 3.3,
+      "analogMax": 1023,
+      "pins": {
+        "top": [
+          "VBUS power",
+          "VSYS power",
+          "GND power",
+          "3V3 power",
+          "A2 analog",
+          "A1 analog",
+          "A0 analog",
+          "22 pwm",
+          "21 pwm",
+          "20 pwm",
+          "19 pwm",
+          "18 pwm",
+          "17 pwm",
+          "16 pwm"
+        ],
+        "bottom": [
+          "0 pwm serial careful",
+          "1 pwm serial careful",
+          "2 pwm",
+          "3 pwm",
+          "4 pwm sda",
+          "5 pwm scl",
+          "6 pwm",
+          "7 pwm",
+          "8 pwm",
+          "9 pwm",
+          "10 pwm",
+          "11 pwm",
+          "12 pwm",
+          "13 pwm",
+          "14 pwm",
+          "15 pwm",
+          "25"
+        ]
+      },
+      "parts": [
+        {
+          "id": "board_led",
+          "part": "parts/led",
+          "name": "Board LED",
+          "pins": { "pin": "25" }
+        }
+      ]
+    },
+    {
+      "id": "jetson-orin-nano",
+      "name": "Jetson Orin Nano Super",
+      "maker": "NVIDIA",
+      "kind": "computer",
+      "about": "A small computer for robots that see and think. Programs are Python. Pins are numbered by their place on the 40-pin header, work with 3.3 V, and cannot measure a voltage. They give a signal, but too little current for an LED. Pins 15, 32 and 33 can dim lights and move servos once you switch PWM on with jetson-io.",
+      "looks": {
+        "size": [103, 90.5],
+        "header": true,
+        "shapes": [
+          { "at": [20, 33], "size": [62, 37] },
+          { "at": [26, 34], "size": [35, 35], "round": true },
+          { "at": [38.5, 46.5], "size": [10, 10], "round": true },
+          { "at": [2.4, 36.4], "size": [3.2, 3.2], "round": true },
+          { "at": [97.4, 36.4], "size": [3.2, 3.2], "round": true },
+          { "at": [2.4, 70.4], "size": [3.2, 3.2], "round": true },
+          { "at": [97.4, 70.4], "size": [3.2, 3.2], "round": true },
+          { "at": [5, 79], "size": [9, 14] },
+          { "at": [18, 83], "size": [9, 10] },
+          { "at": [32, 77], "size": [16, 16.5] },
+          { "at": [52, 77], "size": [16, 16.5] },
+          { "at": [74, 76], "size": [18, 17] }
+        ]
+      },
+      "language": "python",
+      "volts": 3.3,
+      "analogMax": 1,
+      "weakPins": true,
+      "pins": {
+        "top": [
+          "2:5V power",
+          "4:5V power",
+          "6:GND power",
+          "8:TX power",
+          "10:RX power",
+          "12",
+          "14:GND power",
+          "16",
+          "18",
+          "20:GND power",
+          "22",
+          "24",
+          "26",
+          "28:SCL power",
+          "30:GND power",
+          "32 pwm",
+          "34:GND power",
+          "36",
+          "38",
+          "40"
+        ],
+        "bottom": [
+          "1:3V3 power",
+          "3 sda only",
+          "5 scl only",
+          "7",
+          "9:GND power",
+          "11",
+          "13",
+          "15 pwm",
+          "17:3V3 power",
+          "19",
+          "21",
+          "23",
+          "25:GND power",
+          "27:SDA power",
+          "29",
+          "31",
+          "33 pwm",
+          "35",
+          "37",
+          "39:GND power"
+        ]
+      }
+    },
+    {
+      "id": "raspberry-pi",
+      "name": "Raspberry Pi 4 or 5",
+      "maker": "Raspberry Pi",
+      "kind": "computer",
+      "about": "A small computer. Programs are Python. Pins are numbered by their place on the 40-pin header, work with 3.3 V, and cannot measure a voltage.",
+      "looks": {
+        "size": [85, 56],
+        "header": true,
+        "shapes": [
+          { "at": [2.1, 24.6], "size": [2.8, 2.8], "round": true },
+          { "at": [60.1, 24.6], "size": [2.8, 2.8], "round": true },
+          { "at": [2.1, 50.6], "size": [2.8, 2.8], "round": true },
+          { "at": [60.1, 50.6], "size": [2.8, 2.8], "round": true },
+          { "at": [24, 25], "size": [16, 16] },
+          { "at": [46, 26], "size": [10, 12] },
+          { "at": [7, 50], "size": [9, 7.5] },
+          { "at": [22, 50], "size": [7, 7.5] },
+          { "at": [34, 50], "size": [7, 7.5] },
+          { "at": [70, 20], "size": [18, 14] },
+          { "at": [70, 37], "size": [18, 14] }
+        ]
+      },
+      "language": "python",
+      "volts": 3.3,
+      "analogMax": 1,
+      "pins": {
+        "top": [
+          "2:5V power",
+          "4:5V power",
+          "6:GND power",
+          "8 pwm serial careful",
+          "10 pwm serial careful",
+          "12 pwm",
+          "14:GND power",
+          "16 pwm",
+          "18 pwm",
+          "20:GND power",
+          "22 pwm",
+          "24 pwm",
+          "26 pwm",
+          "28 careful",
+          "30:GND power",
+          "32 pwm",
+          "34:GND power",
+          "36 pwm",
+          "38 pwm",
+          "40 pwm"
+        ],
+        "bottom": [
+          "1:3V3 power",
+          "3 sda careful",
+          "5 scl careful",
+          "7 pwm",
+          "9:GND power",
+          "11 pwm",
+          "13 pwm",
+          "15 pwm",
+          "17:3V3 power",
+          "19 pwm",
+          "21 pwm",
+          "23 pwm",
+          "25:GND power",
+          "27 careful",
+          "29 pwm",
+          "31 pwm",
+          "33 pwm",
+          "35 pwm",
+          "37 pwm",
+          "39:GND power"
+        ]
+      }
+    }
+  ]
+}

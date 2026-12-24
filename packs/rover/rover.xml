@@ -1,0 +1,66 @@
+<!-- A small two-wheel robot. x is forward, z is up, metres and kilograms.
+     The actuators and sites have the names of the parts they belong to: that is how Studio connects them. -->
+<mujoco model="Rover">
+  <compiler angle="degree"/>
+  <option timestep="0.002" integrator="implicitfast"/>
+  <default>
+    <geom density="0"/>
+    <default class="wheel">
+      <geom type="cylinder" size="0.033 0.013" rgba="0.09 0.09 0.09 1" friction="1.1 0.005 0.0001" density="600"/>
+      <joint type="hinge" axis="0 1 0" damping="0.0005" armature="0.0002"/>
+    </default>
+    <default class="hub">
+      <geom type="cylinder" size="0.018 0.0135" rgba="0.85 0.12 0.12 1" contype="0" conaffinity="0"/>
+    </default>
+    <default class="look">
+      <geom contype="0" conaffinity="0"/>
+    </default>
+  </default>
+  <worldbody>
+    <body name="rover" pos="0 0 0.033">
+      <freejoint name="rover"/>
+      <inertial mass="0.55" pos="-0.012 0 0.012" diaginertia="0.0009 0.0012 0.0017"/>
+      <geom name="plate" type="box" size="0.085 0.055 0.003" pos="0 0 0.006" rgba="0.93 0.93 0.93 1"/>
+      <geom name="battery" class="look" type="box" size="0.03 0.034 0.011" pos="-0.045 0 0.02" rgba="0.13 0.13 0.13 1"/>
+      <geom name="uno" class="look" type="box" size="0.034 0.027 0.0016" pos="0.025 0 0.024" rgba="0.05 0.32 0.28 1"/>
+      <geom name="usb" class="look" type="box" size="0.008 0.006 0.0055" pos="-0.008 0.012 0.031" rgba="0.72 0.73 0.75 1"/>
+      <geom name="chip" class="look" type="box" size="0.017 0.004 0.002" pos="0.036 -0.008 0.0275" rgba="0.05 0.05 0.05 1"/>
+      <geom name="headers_left" class="look" type="box" size="0.026 0.0013 0.004" pos="0.029 0.0245 0.0295" rgba="0.05 0.05 0.05 1"/>
+      <geom name="headers_right" class="look" type="box" size="0.026 0.0013 0.004" pos="0.029 -0.0245 0.0295" rgba="0.05 0.05 0.05 1"/>
+      <geom name="post1" class="look" type="cylinder" size="0.002 0.007" pos="0.052 0.021 0.016" rgba="0.72 0.73 0.75 1"/>
+      <geom name="post2" class="look" type="cylinder" size="0.002 0.007" pos="0.052 -0.021 0.016" rgba="0.72 0.73 0.75 1"/>
+      <geom name="post3" class="look" type="cylinder" size="0.002 0.007" pos="0 0.021 0.016" rgba="0.72 0.73 0.75 1"/>
+      <geom name="post4" class="look" type="cylinder" size="0.002 0.007" pos="0 -0.021 0.016" rgba="0.72 0.73 0.75 1"/>
+      <geom name="motor_left" class="look" type="box" size="0.032 0.0095 0.011" pos="0.008 0.041 -0.008" rgba="0.94 0.76 0.13 1"/>
+      <geom name="motor_right" class="look" type="box" size="0.032 0.0095 0.011" pos="0.008 -0.041 -0.008" rgba="0.94 0.76 0.13 1"/>
+      <geom name="eyes_board" class="look" type="box" size="0.0012 0.0225 0.01" pos="0.079 0 0.021" rgba="0.12 0.12 0.12 1"/>
+      <geom name="eye_left" class="look" type="cylinder" size="0.008 0.006" pos="0.0862 0.013 0.021" euler="0 90 0" rgba="0.75 0.76 0.78 1"/>
+      <geom name="eye_right" class="look" type="cylinder" size="0.008 0.006" pos="0.0862 -0.013 0.021" euler="0 90 0" rgba="0.75 0.76 0.78 1"/>
+      <geom name="pupil_left" class="look" type="cylinder" size="0.0055 0.0062" pos="0.0862 0.013 0.021" euler="0 90 0" rgba="0.03 0.03 0.03 1"/>
+      <geom name="pupil_right" class="look" type="cylinder" size="0.0055 0.0062" pos="0.0862 -0.013 0.021" euler="0 90 0" rgba="0.03 0.03 0.03 1"/>
+      <geom name="line_board" class="look" type="box" size="0.006 0.022 0.001" pos="0.072 0 -0.016" rgba="0.12 0.12 0.12 1"/>
+      <geom name="bumper" type="box" size="0.005 0.05 0.008" pos="0.083 0 0.004" rgba="0 0 0 0"/>
+      <geom name="caster" type="sphere" size="0.012" pos="-0.068 0 -0.021" rgba="0.72 0.73 0.75 1" friction="0.02 0.001 0.0001" priority="1"/>
+      <site name="eyes" pos="0.0925 0 0.021"/>
+      <site name="left_line" pos="0.072 0.012 -0.017"/>
+      <site name="right_line" pos="0.072 -0.012 -0.017"/>
+      <site name="headlight" pos="0.088 0 0.008"/>
+      <body name="left_wheel" pos="0.02 0.066 0">
+        <joint name="left_wheel" class="wheel"/>
+        <geom class="wheel" euler="90 0 0"/>
+        <geom class="hub" euler="90 0 0"/>
+        <geom name="spoke_left" class="look" type="box" size="0.022 0.0139 0.003" rgba="0.95 0.95 0.95 1"/>
+      </body>
+      <body name="right_wheel" pos="0.02 -0.066 0">
+        <joint name="right_wheel" class="wheel"/>
+        <geom class="wheel" euler="90 0 0"/>
+        <geom class="hub" euler="90 0 0"/>
+        <geom name="spoke_right" class="look" type="box" size="0.022 0.0139 0.003" rgba="0.95 0.95 0.95 1"/>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <velocity name="left_motor" joint="left_wheel" kv="0.05" ctrlrange="-14 14" forcerange="-0.12 0.12"/>
+    <velocity name="right_motor" joint="right_wheel" kv="0.05" ctrlrange="-14 14" forcerange="-0.12 0.12"/>
+  </actuator>
+</mujoco>
